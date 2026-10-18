@@ -16,8 +16,22 @@ public record EmbarcacionSolicitud(
         matricula = normalizar(matricula);
         if (matricula != null)
             matricula = matricula.toUpperCase(Locale.ROOT);
+        matricula = formatearMatricula(matricula);
         tipo = normalizar(tipo);
         imagenUrl = imagenUrl == null ? null : imagenUrl.strip();
+    }
+
+    public static String formatearMatricula(String valor) {
+        if (valor == null) return null;
+        String limpio = normalizar(valor).toUpperCase(Locale.ROOT);
+        if (limpio.matches("[A-Z]{2}[0-9]{5}[A-Z]{2}")) {
+            return limpio.substring(0, 2) + "-" + limpio.substring(2, 7) + "-" + limpio.substring(7);
+        }
+        return limpio;
+    }
+
+    public static boolean matriculaValida(String valor) {
+        return valor != null && valor.matches("[A-Z]{2}-[0-9]{5}-[A-Z]{2}");
     }
 
     private static String normalizar(String valor) {

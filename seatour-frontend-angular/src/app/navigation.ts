@@ -9,6 +9,7 @@ export function reservasPorRol(rol?: RolUsuario): string {
 // Retomar solo destinos conocidos del mismo rol, incluidos enlaces antiguos.
 export function destinoTrasLogin(rol: RolUsuario, destino: string | null): string {
   if (!destino) return inicioPorRol(rol);
+  if (/^\/experiencias(?:\/[1-9]\d*)?(?:[?#].*)?$/.test(destino)) return destino;
   destino = destino.replace(/^\/reservar\//, '/app/reservar/')
     .replace(/^\/salidas(?=[?#]|$)/, '/app/tours')
     .replace(/^\/mis-reservas(?=[?#]|$)/, '/app/mis-reservas')

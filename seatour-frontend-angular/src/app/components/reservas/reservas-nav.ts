@@ -1,6 +1,6 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { catchError, EMPTY, filter, forkJoin, Subscription, switchMap } from 'rxjs';
+import { catchError, EMPTY, filter, forkJoin, interval, merge, Subscription, switchMap } from 'rxjs';
 import { NotificacionesService, Notificacion } from '../../services/notificaciones.service';
 import { PerfilCliente } from '../perfil-cliente/perfil-cliente';
 import {
@@ -23,6 +23,7 @@ interface NavLink {
 @Component({
   selector: 'app-reservas-nav',
   standalone: true,
+  host: { '[class.nav-solido]': "variante() === 'solido'" },
 
   imports: [
     RouterLink,
@@ -158,6 +159,11 @@ interface NavLink {
                             @if (!aviso.leida) {
                               <button type="button" class="notification-read" (click)="marcarNotificacion(aviso)"
                                 [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
+                            }
+                            @if (aviso.publicacionId) {
+                              <a class="notification-read" [routerLink]="['/experiencias', aviso.publicacionId]"
+                                (click)="marcarNotificacion(aviso)"
+                                >Ver publicación</a>
                             }
                           </div>
                         </article>
@@ -1319,9 +1325,49 @@ styles: [`
 
     }
 
+    /* Variante optativa: conserva el navbar transparente de los demás consumidores. */
+    :host.nav-solido {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-fondo, #07354d);
+      box-shadow: 0 2px 12px rgba(2, 20, 33, 0.16);
+    }
+
+    :host.nav-solido .nav-shell {
+      background: transparent;
+      min-height: var(--nav-altura-minima, auto);
+      box-sizing: border-box;
+      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    :host.nav-solido .brand,
+    :host.nav-solido .brand-text small,
+    :host.nav-solido .nav-links a,
+    :host.nav-solido .logout-btn {
+      color: white;
+    }
+
+    :host.nav-solido .brand-icon svg { stroke: white; }
+
+    @media (max-width: 980px) {
+      :host.nav-solido .nav-shell { align-items: stretch; }
+      :host.nav-solido .nav-links,
+      :host.nav-solido .nav-right { flex-wrap: wrap; min-width: 0; }
+      :host.nav-solido .nav-right { gap: 12px; }
+    }
+
+    @media (max-width: 520px) {
+      :host.nav-solido .notifications-panel {
+        top: calc(var(--experiencias-nav-height, 184px) + 8px);
+        max-height: max(80px, calc(100dvh - var(--experiencias-nav-height, 184px) - 24px));
+      }
+    }
   `]
 })
 export class ReservasNav implements OnDestroy {
+  readonly variante = input<'transparente' | 'solido'>('transparente');
   private readonly notificacionesApi = inject(NotificacionesService);
   readonly notificacionesAbiertas = signal(false);
   readonly noLeidas = signal(0);
@@ -1355,8 +1401,10 @@ export class ReservasNav implements OnDestroy {
           error: () => this.errorNotificaciones.set('No se pudo consultar el contador de notificaciones.')
         });
         this.peticiones.add(this.refresco);
-        this.peticiones.add(this.notificacionesApi.refrescosContador.pipe(
-          filter(usuarioId => usuarioId === usuario.id),
+        this.peticiones.add(merge(
+          this.notificacionesApi.refrescosContador.pipe(filter(usuarioId => usuarioId === usuario.id)),
+          interval(30_000)
+        ).pipe(
           switchMap(() => this.notificacionesApi.contarNoLeidas().pipe(
             catchError(() => {
               this.errorNotificaciones.set('No se pudo consultar el contador de notificaciones.');
@@ -1485,6 +1533,7 @@ export class ReservasNav implements OnDestroy {
       if (!usuario) {
 
         return [
+          { label: 'Experiencias', route: '/experiencias' },
           {
             label: 'Inicio',
             route: '/'
@@ -1506,6 +1555,7 @@ export class ReservasNav implements OnDestroy {
       ) {
 
         return [
+          { label: 'Experiencias', route: '/experiencias' },
           {
             label: 'Inicio',
             route: '/app/dashboard'
@@ -1527,6 +1577,7 @@ export class ReservasNav implements OnDestroy {
 
 
       return [
+        { label: 'Experiencias', route: '/experiencias' },
         {
           label: 'Inicio',
           route:

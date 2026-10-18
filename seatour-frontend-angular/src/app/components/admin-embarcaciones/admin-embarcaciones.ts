@@ -487,15 +487,35 @@ export class AdminEmbarcaciones implements OnInit {
     return imagen;
   }
 
+  formatearMatricula(valor: string): string {
+    const limpio = valor.trim().replace(/[\s\p{Z}\uFEFF]+/gu, ' ').normalize('NFC').toUpperCase();
+    return /^[A-Z]{2}[0-9]{5}[A-Z]{2}$/.test(limpio)
+      ? `${limpio.slice(0, 2)}-${limpio.slice(2, 7)}-${limpio.slice(7)}` : limpio;
+  }
+
+  get matriculaHistorica(): boolean {
+    const original = this.embarcacionSeleccionada()?.matricula;
+    return this.modoEdicion() && !!original &&
+      !/^[A-Z]{2}-[0-9]{5}-[A-Z]{2}$/.test(this.formatearMatricula(original)) &&
+      this.formatearMatricula(original) === this.formatearMatricula(this.formulario.matricula);
+  }
+
+  get errorMatricula(): string | null {
+    const matricula = this.formatearMatricula(this.formulario.matricula);
+    if (!matricula) return 'Ingresa la matrícula.';
+    if (matricula.length > 255) return 'La matrícula no puede superar los 255 caracteres.';
+    return /^[A-Z]{2}-[0-9]{5}-[A-Z]{2}$/.test(matricula) || this.matriculaHistorica
+      ? null : 'Usa el formato AA-12345-AA: dos letras, cinco números y dos letras. Puedes omitir los guiones.';
+  }
+
   private validarFormulario(): string | null {
 
     if (!this.formulario.nombre.trim()) {
       return 'Ingresa el nombre de la embarcación.';
     }
 
-    if (!this.formulario.matricula.trim()) {
-      return 'Ingresa la matrícula.';
-    }
+    this.formulario.matricula = this.formatearMatricula(this.formulario.matricula);
+    if (this.errorMatricula) return this.errorMatricula;
 
     if (!this.tiposPermitidos.some(opcion => opcion.valor === this.formulario.tipo)) {
       return 'Selecciona un tipo de embarcación válido.';

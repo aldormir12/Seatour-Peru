@@ -18,14 +18,12 @@ import { ModoDemoService } from '../../services/modo-demo.service';
 import { ConfirmacionService } from '../../services/confirmacion.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
-import { ToastContainer } from '../../components/toast-container/toast-container';
 import { ConfirmacionModal } from '../../components/confirmacion-modal/confirmacion-modal';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
   imports: [
-    ToastContainer,
     ConfirmacionModal,
     RouterOutlet,
     RouterLink,

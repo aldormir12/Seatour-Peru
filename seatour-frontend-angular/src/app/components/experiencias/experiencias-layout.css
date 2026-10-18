@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  --experiencias-nav-height: 96px;
+  --nav-altura-minima: 96px;
+  --nav-fondo: transparent;
+  --experiencias-hero-fondo:
+    linear-gradient(
+      90deg,
+      rgba(2, 20, 33, 0.72) 0%,
+      rgba(3, 28, 43, 0.48) 42%,
+      rgba(3, 31, 44, 0.12) 74%,
+      rgba(0, 0, 0, 0.02) 100%
+    ),
+    url('/images/dashboard/hero-cliente.png') center 80% / cover no-repeat;
+}
+
+/* Mismo lienzo del hero: recortar arriba, sin volver a encuadrar en 110px.
+   Se recorta solo el fondo para no ocultar los menús del navbar. */
+:host ::ng-deep app-reservas-nav.nav-solido {
+  isolation: isolate;
+}
+
+:host ::ng-deep app-reservas-nav.nav-solido::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 680px;
+  background: var(--experiencias-hero-fondo);
+  clip-path: inset(0 0 max(0px, calc(100% - var(--experiencias-nav-height))) 0);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Solo los descendientes de este layout: no cambia el HTML ni el dashboard. */
+:host ::ng-deep app-experiencias-feed .sticky,
+:host ::ng-deep app-experiencia-detalle .sticky {
+  top: calc(var(--experiencias-nav-height) + 1.5rem);
+}
+
+@media (max-width: 980px) {
+  :host { --experiencias-nav-height: 184px; }
+}
+
+@media (max-width: 720px) {
+  :host {
+    --experiencias-hero-fondo:
+      linear-gradient(
+        90deg,
+        rgba(2, 20, 33, 0.72) 0%,
+        rgba(3, 28, 43, 0.48) 42%,
+        rgba(3, 31, 44, 0.12) 74%,
+        rgba(0, 0, 0, 0.02) 100%
+      ),
+      url('/images/dashboard/hero-cliente.png') 58% center / cover no-repeat;
+  }
+
+  :host ::ng-deep app-reservas-nav.nav-solido::before { height: 760px; }
+}

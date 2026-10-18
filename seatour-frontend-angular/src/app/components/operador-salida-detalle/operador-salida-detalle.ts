@@ -25,7 +25,6 @@ import {
 import { ToastService } from '../../services/toast.service';
 import { ConfirmacionService } from '../../services/confirmacion.service';
 import { ConfirmacionModal } from '../confirmacion-modal/confirmacion-modal';
-import { ToastContainer } from '../toast-container/toast-container';
 import { finalize, forkJoin, of, switchMap } from 'rxjs';
 import { OperadorLive } from '../operador-live/operador-live';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,7 +36,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   imports: [
     CommonModule,
     ConfirmacionModal,
-    ToastContainer,
     OperadorLive
   ],
   templateUrl: './operador-salida-detalle.html',

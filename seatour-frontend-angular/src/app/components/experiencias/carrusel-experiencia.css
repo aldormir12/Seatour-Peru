@@ -1,0 +1,24 @@
+:host { display: block; }
+
+.carrusel-pista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 300ms ease-in-out;
+}
+
+.carrusel-diapositiva {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrusel-pista,
+  button,
+  button span { transition: none !important; }
+}

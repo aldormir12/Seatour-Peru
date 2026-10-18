@@ -52,6 +52,20 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/usuarios").permitAll()
 
+                        .requestMatchers("/api/admin/experiencias", "/api/admin/experiencias/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/experiencias", "/api/experiencias/{id}",
+                                "/api/experiencias/{id}/comentarios",
+                                "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/experiencias", "/api/experiencias/{id}",
+                                "/api/experiencias/{id}/comentarios",
+                                "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/experiencias/{id}/me-gusta",
+                                "/api/experiencias/{id}/comentarios/{comentarioId}").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/experiencias/{id}/comentarios").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/experiencias/{id}/me-gusta",
+                                "/api/experiencias/{id}/comentarios/{comentarioId}").authenticated()
+                        .requestMatchers("/api/experiencias", "/api/experiencias/**").hasRole("CLIENTE")
+
                         .requestMatchers("/api/admin/modo-demo", "/api/salidas/demo").hasRole("ADMIN")
                         .requestMatchers("/api/admin/adicionales", "/api/admin/adicionales/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/dashboard", "/api/admin/dashboard/**").hasRole("ADMIN")

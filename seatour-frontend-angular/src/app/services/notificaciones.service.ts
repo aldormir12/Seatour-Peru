@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 export interface Notificacion {
   id: number; tipo: string; titulo: string; mensaje: string;
   creadaEn: string; leida: boolean; leidaEn: string | null;
+  publicacionId?: number | null;
 }
 export interface NotificacionesPagina {
   notificaciones: Notificacion[]; pagina: number; tamanio: number;

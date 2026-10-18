@@ -1,0 +1,446 @@
+<dialog
+  #dialogo
+  (cancel)="cancelarDialogo($event)"
+  aria-labelledby="titulo-editor-experiencia"
+  class="fixed inset-0 m-auto h-auto max-h-[94dvh] w-[calc(100%-24px)] max-w-[920px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_28px_90px_rgba(15,23,42,0.28)] backdrop:bg-slate-950/65 backdrop:backdrop-blur-[5px]"
+>
+  <div class="flex max-h-[94dvh] min-h-0 flex-col">
+    <!-- ENCABEZADO -->
+    <header
+      class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6"
+    >
+      <div class="min-w-0">
+        <h2
+          id="titulo-editor-experiencia"
+          class="text-[17px] font-semibold tracking-tight text-slate-900"
+        >
+          {{ esEdicion() ? 'Editar publicación' : 'Nueva publicación' }}
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">Comparte tus recuerdos con la comunidad SeaTour</p>
+      </div>
+
+      <button
+        type="button"
+        (click)="cerrar()"
+        [disabled]="guardando()"
+        aria-label="Cerrar editor"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40"
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- CUERPO DESPLAZABLE -->
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      @if (error()) {
+        <div
+          role="alert"
+          class="mx-5 mt-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6"
+        >
+          <svg
+            class="mt-0.5 h-5 w-5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6M12 17h.01" />
+          </svg>
+          <p class="min-w-0 flex-1 break-words">
+            {{ error() }}
+          </p>
+        </div>
+      }
+
+      <div class="grid min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <!-- IZQUIERDA: FOTOGRAFÍAS -->
+        <section
+          class="flex min-h-[320px] flex-col bg-[#F1F5F9] md:min-h-[490px] md:border-r md:border-slate-200"
+          aria-label="Fotografías de la publicación"
+        >
+          <!-- BARRA DE FOTOS -->
+          <div class="flex items-center justify-between gap-3 px-5 py-4">
+            <div class="flex items-center gap-2">
+              <svg
+                class="h-5 w-5 text-sky-700"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m3 17 5-5 4 4 4-6 5 7" />
+              </svg>
+
+              <h3 class="text-sm font-semibold text-slate-800">Tus fotografías</h3>
+            </div>
+
+            <span
+              class="rounded-full bg-white px-3 py-1 text-xs font-semibold tabular-nums text-slate-600"
+            >
+              {{ fotografias().length + pendientes().length }} / 5
+            </span>
+          </div>
+
+          <!-- SIN FOTOGRAFÍAS -->
+          @if (fotografias().length === 0 && pendientes().length === 0) {
+            <div class="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+              <div
+                class="flex h-[88px] w-[88px] items-center justify-center rounded-[24px] bg-white text-sky-600 shadow-[0_8px_30px_rgba(15,23,42,0.05)]"
+              >
+                <svg
+                  class="h-10 w-10"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m3 17 5-5 4 4 4-6 5 7" />
+                </svg>
+              </div>
+
+              <h4 class="mt-5 text-base font-semibold text-slate-800">Revive ese momento</h4>
+
+              <p class="mt-2 max-w-[270px] text-sm leading-6 text-slate-500">
+                Añade las fotografías que mejor cuenten la historia de tu viaje.
+              </p>
+
+              <label
+                for="fotos-experiencia"
+                class="mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#0877C6] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0669AE] focus-within:ring-2 focus-within:ring-sky-500 focus-within:ring-offset-2"
+                [class.pointer-events-none]="guardando()"
+                [class.opacity-50]="guardando()"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Seleccionar fotografías
+              </label>
+            </div>
+          }
+
+          <!-- FOTOGRAFÍAS SELECCIONADAS -->
+          @if (fotografias().length > 0 || pendientes().length > 0) {
+            <div class="flex-1 space-y-4 px-4 pb-5 sm:px-5">
+              <div class="grid grid-cols-2 gap-3">
+                <!-- FOTOGRAFÍAS GUARDADAS -->
+                @for (foto of fotografias(); track foto.id) {
+                  <div class="relative min-w-0">
+                    <div class="aspect-square overflow-hidden rounded-xl bg-slate-200">
+                      <img
+                        [src]="foto.url"
+                        alt="Fotografía guardada"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-medium text-slate-500"> Guardada </span>
+
+                      <details class="relative">
+                        <summary
+                          class="cursor-pointer list-none rounded-md px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 [&::-webkit-details-marker]:hidden"
+                        >
+                          Quitar
+                        </summary>
+
+                        <div
+                          class="absolute bottom-full right-0 z-30 mb-2 w-44 rounded-xl border border-slate-200 bg-white p-3 shadow-xl"
+                        >
+                          <p class="text-xs leading-5 text-slate-600">¿Eliminar esta fotografía?</p>
+                          <button
+                            type="button"
+                            (click)="eliminarFoto(foto.id)"
+                            [disabled]="guardando()"
+                            class="mt-3 w-full rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            Sí, eliminar
+                          </button>
+                        </div>
+                      </details>
+                    </div>
+                  </div>
+                }
+
+                <!-- FOTOGRAFÍAS PENDIENTES -->
+                @for (foto of pendientes(); track foto.preview; let i = $index) {
+                  <div class="relative min-w-0">
+                    <div class="aspect-square overflow-hidden rounded-xl bg-slate-200">
+                      <img
+                        [src]="foto.preview"
+                        alt="Vista previa de fotografía"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-medium text-sky-700"> Nueva </span>
+
+                      <button
+                        type="button"
+                        (click)="quitarPendiente(i)"
+                        [disabled]="guardando()"
+                        class="rounded-md px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Quitar
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- AÑADIR MÁS FOTOS -->
+          @if (cuposFotos() > 0 && (fotografias().length > 0 || pendientes().length > 0)) {
+            <div class="px-5 pb-5">
+              <label
+                for="fotos-experiencia"
+                class="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-sky-300 bg-white/70 px-4 py-3 text-sm font-semibold text-sky-700 transition-colors hover:border-sky-500 hover:bg-white"
+                [class.pointer-events-none]="guardando()"
+                [class.opacity-50]="guardando()"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Añadir más fotografías
+              </label>
+            </div>
+          }
+
+          <!-- INPUT COMPARTIDO -->
+          <input
+            id="fotos-experiencia"
+            type="file"
+            accept="image/jpeg,image/png"
+            multiple
+            (change)="seleccionarFotos($event)"
+            [disabled]="guardando() || cuposFotos() <= 0"
+            class="sr-only"
+          />
+
+          <p class="px-5 pb-4 text-center text-[11px] text-slate-500">
+            Hasta 5 fotografías · JPG o PNG · Máximo 5 MB por imagen
+          </p>
+        </section>
+
+        <!-- DERECHA: HISTORIA Y RESERVA -->
+        <section class="flex min-w-0 flex-col px-5 py-6 sm:px-6">
+          <!-- EXPERIENCIA VINCULADA -->
+          <div>
+            <div class="mb-4 flex items-center gap-2">
+              <span
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"
+              >
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8 12 3 3 5-6" />
+                </svg>
+              </span>
+
+              <div>
+                <p class="text-sm font-semibold text-slate-900">Experiencia verificada</p>
+                <p class="mt-0.5 text-xs text-slate-500">Vinculada a una excursión completada</p>
+              </div>
+            </div>
+
+            @if (!esEdicion()) {
+              <label
+                for="reserva-experiencia"
+                class="mb-2 block text-xs font-semibold text-slate-600"
+              >
+                Selecciona tu viaje
+              </label>
+
+              <div class="relative">
+                <select
+                  id="reserva-experiencia"
+                  name="reservaId"
+                  [(ngModel)]="reservaId"
+                  [disabled]="guardando() || cargandoReservas()"
+                  class="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm text-slate-800 outline-none transition-colors focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-100 disabled:opacity-50"
+                >
+                  <option [ngValue]="null" disabled>Elige una reserva completada</option>
+
+                  @for (reserva of reservas(); track reserva.id) {
+                    <option [ngValue]="reserva.id">
+                      {{ reserva.tourNombre }} · {{ reserva.fecha | date: 'dd/MM/yyyy' }}
+                    </option>
+                  }
+                </select>
+
+                <svg
+                  class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            } @else {
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3">
+                <p class="text-sm font-semibold text-slate-800">
+                  {{ publicacion()?.tourNombre }}
+                </p>
+                <p class="mt-1 text-xs text-emerald-700">Excursión realizada</p>
+              </div>
+            }
+          </div>
+
+          <div class="my-6 h-px bg-slate-100"></div>
+
+          <!-- DESCRIPCIÓN -->
+          <div class="flex min-h-[220px] flex-1 flex-col">
+            <label
+              for="descripcion-experiencia"
+              class="mb-3 block text-sm font-semibold text-slate-900"
+            >
+              ¿Qué te gustaría contar?
+            </label>
+
+            <textarea
+              id="descripcion-experiencia"
+              name="descripcion"
+              [(ngModel)]="descripcion"
+              [disabled]="guardando()"
+              maxlength="1000"
+              rows="8"
+              placeholder="Cuéntanos ese momento especial, lo que sentiste o lo que más te sorprendió durante tu viaje..."
+              class="min-h-[180px] w-full flex-1 resize-none rounded-xl border border-transparent bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-200 focus:bg-white focus:ring-2 focus:ring-sky-100 disabled:opacity-60"
+            ></textarea>
+
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400"> Tu historia, con tus propias palabras. </span>
+
+              <span class="text-xs tabular-nums text-slate-400">
+                {{ descripcion.length }} / 1000
+              </span>
+            </div>
+          </div>
+
+          <!-- NOTA -->
+          <div class="mt-5 flex items-start gap-2 rounded-xl bg-sky-50/70 px-3 py-3">
+            <svg
+              class="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+
+            <p class="text-xs leading-5 text-slate-600">
+              Tu publicación será visible para quienes exploren Experiencias.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- PIE FIJO FUERA DEL SCROLL -->
+    <footer
+      class="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200 bg-white px-5 py-4 sm:px-6"
+    >
+      <span class="hidden text-xs text-slate-500 sm:block"> Comunidad SeaTour </span>
+
+      <div class="ml-auto flex items-center gap-3">
+        <button
+          type="button"
+          (click)="cerrar()"
+          [disabled]="guardando()"
+          class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="guardar()"
+          [disabled]="guardando() || !descripcion.trim() || (!esEdicion() && !reservaId)"
+          class="inline-flex min-w-[130px] items-center justify-center gap-2 rounded-xl bg-[#0877C6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0669AE] disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          @if (guardando()) {
+            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25" />
+              <path
+                d="M12 3a9 9 0 0 1 9 9"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Guardando...
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Compartir' }}
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          }
+        </button>
+      </div>
+    </footer>
+  </div>
+</dialog>

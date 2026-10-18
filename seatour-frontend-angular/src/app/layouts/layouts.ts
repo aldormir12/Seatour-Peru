@@ -2,11 +2,12 @@ import { Component, effect, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ReservasNav } from '../components/reservas/reservas-nav';
+import { EntradaSeccion } from '../directives/entrada-seccion';
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet],
-  template: '<router-outlet />'
+  imports: [RouterOutlet, EntradaSeccion],
+  template: '<router-outlet appEntradaSeccion />'
 })
 export class PublicLayout {}
 
@@ -37,7 +38,7 @@ export class PrivateLayout {
 
 @Component({
   selector: 'app-role-layout',
-  imports: [RouterOutlet],
-  template: '<router-outlet />'
+  imports: [RouterOutlet, EntradaSeccion],
+  template: '<router-outlet appEntradaSeccion />'
 })
 export class RoleLayout {}

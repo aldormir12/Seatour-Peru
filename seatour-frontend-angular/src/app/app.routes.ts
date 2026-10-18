@@ -193,7 +193,17 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        component: Inicio
+        component: Inicio,
+        data: { entradaSeccion: true }
+      },
+
+      {
+        path: 'experiencias',
+        loadComponent: () => import('./components/experiencias/experiencias-layout').then(m => m.ExperienciasLayout),
+        children: [
+          { path: '', pathMatch: 'full', data: { entradaSeccion: true }, loadComponent: () => import('./components/experiencias/experiencias-feed').then(m => m.ExperienciasFeed) },
+          { path: ':id', data: { entradaSeccion: true }, loadComponent: () => import('./components/experiencias/experiencia-detalle').then(m => m.ExperienciaDetalle) }
+        ]
       },
 
       {
@@ -346,16 +356,19 @@ export const routes: Routes = [
                 children: [
                   {
                     path: 'dashboard',
+                    data: { entradaSeccion: true },
                     loadComponent: () => import('./components/dashboard-cliente/dashboard-cliente')
                       .then(m => m.DashboardClienteComponent)
                   },
                   {
                     path: 'live',
+                    data: { entradaSeccion: true },
                     loadComponent: () => import('./components/cliente-live/cliente-live')
                       .then(m => m.ClienteLive)
                   },
                   {
                     path: 'mis-reservas',
+                    data: { entradaSeccion: true },
                     loadComponent: reservas
                   }
                 ]
@@ -363,6 +376,7 @@ export const routes: Routes = [
 
               {
                 path: 'tours',
+                data: { entradaSeccion: true },
                 loadComponent: () =>
                   import('./components/tours-cliente/tours-cliente')
                     .then(m => m.ToursCliente)

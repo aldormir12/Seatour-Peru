@@ -14,7 +14,7 @@
     ></div>
 
     <!-- Contenido -->
-    <div class="relative z-10 mx-auto flex h-full w-[min(1200px,calc(100%-64px))] items-center">
+    <div data-entrada-seccion class="relative z-10 mx-auto flex h-full w-[min(1200px,calc(100%-64px))] items-center">
       <div class="max-w-[620px]">
         <p class="mb-3 text-[10px] font-bold uppercase tracking-[4px] text-[#79e4ff]">
           EXPLORA SEATOUR
@@ -106,7 +106,7 @@
 
   <!-- FILTROS POR CATEGORÍA -->
   <section class="border-b border-slate-100 bg-white">
-    <div class="mx-auto w-[min(1200px,calc(100%-64px))] py-5">
+    <div data-entrada-seccion class="mx-auto w-[min(1200px,calc(100%-64px))] py-5">
       <div class="flex items-center gap-3 overflow-x-auto pb-1">
         <!-- TODOS -->
         <button
@@ -185,7 +185,8 @@
   <!-- ================================================== -->
 
   <section
-    class="cliente-contenido-entrada mx-auto w-[min(1200px,calc(100%-64px))] pt-5 pb-12 sm:pt-6 sm:pb-14 lg:pt-6 lg:pb-16"
+    data-entrada-seccion
+    class="mx-auto w-[min(1200px,calc(100%-64px))] pt-5 pb-12 sm:pt-6 sm:pb-14 lg:pt-6 lg:pb-16"
     aria-label="Catálogo de tours"
     [attr.aria-busy]="cargando()"
   >

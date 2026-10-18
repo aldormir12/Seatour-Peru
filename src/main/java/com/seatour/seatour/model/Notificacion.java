@@ -45,4 +45,13 @@ public class Notificacion {
     public Instant getCreadaEn() { return creadaEn; }
     public Instant getLeidaEn() { return leidaEn; }
     public boolean isLeida() { return leidaEn != null; }
+
+    /** Destino social derivado de la clave interna, sin cambiar el esquema ni los avisos anteriores. */
+    public Long getPublicacionExperienciaId() {
+        if (!("EXPERIENCIA_ME_GUSTA".equals(tipo) || "EXPERIENCIA_COMENTARIO".equals(tipo))) return null;
+        if (claveDeduplicacion == null || !claveDeduplicacion.matches(tipo + ":[1-9][0-9]*:[1-9][0-9]*")) return null;
+        try {
+            return Long.valueOf(claveDeduplicacion.split(":")[1]);
+        } catch (NumberFormatException error) { return null; }
+    }
 }

@@ -16,15 +16,15 @@ public class Notificacion {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false, updatable = false)
     private Usuario usuario;
-    @Column(name = "clave_deduplicacion", nullable = false, updatable = false, length = 200)
+    @Column(name = "clave_deduplicacion", nullable = false, length = 200)
     private String claveDeduplicacion;
     @Column(nullable = false, updatable = false, length = 100)
     private String tipo;
-    @Column(nullable = false, updatable = false, length = 200)
+    @Column(nullable = false, length = 200)
     private String titulo;
-    @Column(nullable = false, updatable = false, length = 2000)
+    @Column(nullable = false, length = 2000)
     private String mensaje;
-    @Column(name = "creada_en", nullable = false, updatable = false)
+    @Column(name = "creada_en", nullable = false)
     private Instant creadaEn;
     @Column(name = "leida_en")
     private Instant leidaEn;
@@ -38,6 +38,18 @@ public class Notificacion {
         this.mensaje = mensaje;
         this.creadaEn = Instant.now();
     }
+    public String getClaveDeduplicacion() { return claveDeduplicacion; }
+    /** Solo los avisos sociales actualizan contenido y fecha; el resto conserva su historial. */
+    public void actualizarGrupoExperiencia(String clave, String titulo, String mensaje,
+            Instant actividad, Instant lectura) {
+        if (!("EXPERIENCIA_ME_GUSTA".equals(tipo) || "EXPERIENCIA_COMENTARIO".equals(tipo)))
+            throw new IllegalStateException("La notificacion no es social");
+        this.claveDeduplicacion = clave;
+        this.titulo = titulo;
+        this.mensaje = mensaje;
+        this.creadaEn = actividad;
+        this.leidaEn = lectura;
+    }
     public Long getId() { return id; }
     public String getTipo() { return tipo; }
     public String getTitulo() { return titulo; }
@@ -49,7 +61,7 @@ public class Notificacion {
     /** Destino social derivado de la clave interna, sin cambiar el esquema ni los avisos anteriores. */
     public Long getPublicacionExperienciaId() {
         if (!("EXPERIENCIA_ME_GUSTA".equals(tipo) || "EXPERIENCIA_COMENTARIO".equals(tipo))) return null;
-        if (claveDeduplicacion == null || !claveDeduplicacion.matches(tipo + ":[1-9][0-9]*:[1-9][0-9]*")) return null;
+        if (claveDeduplicacion == null || !claveDeduplicacion.matches(tipo + ":[1-9][0-9]*:([1-9][0-9]*|GRUPO)")) return null;
         try {
             return Long.valueOf(claveDeduplicacion.split(":")[1]);
         } catch (NumberFormatException error) { return null; }

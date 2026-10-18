@@ -1,50 +1,118 @@
-<section class="min-w-0 space-y-5" aria-label="Comentarios de la experiencia">
-  <h2 class="text-sm font-semibold text-slate-900">Comentarios</h2>
+<section aria-label="Comentarios de la experiencia" class="flex min-h-0 flex-1 flex-col">
+  <!-- Lista de comentarios -->
+  <div
+    class="comentarios-desplazables min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-6"
+    aria-live="polite"
+    [attr.aria-busy]="cargando()"
+  >
+    <ng-content select="[cabeceraComentarios]" />
 
-  @if (error()) {
-    <div role="alert" class="flex flex-wrap items-center gap-2 text-xs text-red-600">
-      <p class="min-w-0 break-words">{{ error() }}</p>
-      <button type="button" (click)="recargar()" [disabled]="ocupado() || cargando()"
-        class="font-semibold underline underline-offset-2 disabled:opacity-50">Actualizar comentarios</button>
-    </div>
-  }
+    @if (error()) {
+      <div role="alert" class="rounded-xl bg-rose-50 px-3 py-2.5 text-xs leading-5 text-rose-700">
+        <p class="break-words">{{ error() }}</p>
 
-  <div class="space-y-5" aria-live="polite" [attr.aria-busy]="cargando()">
+        <button
+          type="button"
+          (click)="recargar()"
+          [disabled]="ocupado() || cargando()"
+          class="mt-1 font-semibold underline underline-offset-2 disabled:opacity-40"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+
     @for (comentario of comentarios(); track comentario.id) {
       <article class="flex min-w-0 items-start gap-3">
-        <div aria-hidden="true"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-semibold uppercase text-sky-800">
+        <!-- Avatar -->
+        <div
+          aria-hidden="true"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-semibold uppercase text-sky-800"
+        >
           {{ (comentario.autorNombre || 'V').charAt(0) }}
         </div>
+
+        <!-- Contenido -->
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span class="break-words text-xs font-semibold text-slate-900">{{ comentario.autorNombre }}</span>
-            <time class="text-[10px] text-slate-400" [attr.datetime]="comentario.creadaEn">
-              {{ comentario.creadaEn | date: 'dd/MM, HH:mm' }}
+            <span class="break-words text-xs font-semibold text-slate-900">
+              {{ comentario.autorNombre }}
+            </span>
+            @if (comentario.autorId !== null && comentario.autorId === autorPublicacionId()) {
+              <span class="text-[10px] font-semibold text-sky-700">Autor</span>
+            }
+
+            <time
+              [attr.datetime]="comentario.creadaEn"
+              [title]="fechasComentarios().get(comentario.id)?.completa ?? ''"
+              class="text-[10px] text-slate-400"
+            >
+              {{ fechasComentarios().get(comentario.id)?.texto }}
             </time>
           </div>
 
           @if (editando()?.id === comentario.id) {
+            <!-- Editar -->
             <form (ngSubmit)="guardarEdicion()" class="mt-2 space-y-2">
-              <textarea name="textoEdicion" [(ngModel)]="textoEdicion" maxlength="500" rows="2"
-                aria-label="Editar tu comentario" [disabled]="ocupado()"
-                class="w-full resize-y rounded-xl border border-sky-200 bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></textarea>
-              <div class="flex flex-wrap items-center justify-end gap-3 text-xs">
-                <span class="mr-auto text-[10px] tabular-nums text-slate-400">{{ textoEdicion.length }}/500</span>
-                <button type="button" (click)="cancelarEdicion()" [disabled]="ocupado()"
-                  class="text-slate-500 hover:text-slate-800 disabled:opacity-40">Cancelar</button>
-                <button type="submit" [disabled]="ocupado() || !textoEdicion.trim()"
-                  class="font-semibold text-sky-700 hover:text-sky-900 disabled:opacity-40">Guardar</button>
+              <textarea
+                name="textoEdicion"
+                [(ngModel)]="textoEdicion"
+                maxlength="500"
+                rows="3"
+                aria-label="Editar comentario"
+                [disabled]="ocupado()"
+                class="block w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm leading-5 text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-100 disabled:opacity-50"
+              ></textarea>
+
+              <div class="flex items-center gap-3">
+                <span class="mr-auto text-[10px] tabular-nums text-slate-400">
+                  {{ textoEdicion.length }}/500
+                </span>
+
+                <button
+                  type="button"
+                  (click)="cancelarEdicion()"
+                  [disabled]="ocupado()"
+                  class="text-xs font-medium text-slate-500 transition hover:text-slate-800 disabled:opacity-40"
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  [disabled]="ocupado() || !textoEdicion.trim()"
+                  class="text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
+                >
+                  Guardar
+                </button>
               </div>
             </form>
           } @else {
-            <p class="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-600">{{ comentario.texto }}</p>
+            <p
+              class="mt-1 whitespace-pre-line break-words text-[13px] leading-[1.65] text-slate-700"
+            >
+              {{ comentario.texto }}
+            </p>
+
             @if (permisos.esAutor(comentario.autorId)) {
-              <div class="mt-1.5 flex items-center gap-3 text-[11px]">
-                <button type="button" (click)="comenzarEdicion(comentario)" [disabled]="ocupado()"
-                  class="text-slate-400 hover:text-sky-700 disabled:opacity-40">Editar</button>
-                <button type="button" (click)="eliminar(comentario)" [disabled]="ocupado()"
-                  class="text-slate-400 hover:text-red-600 disabled:opacity-40">Eliminar</button>
+              <div class="mt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  (click)="comenzarEdicion(comentario)"
+                  [disabled]="ocupado()"
+                  class="text-[11px] font-medium text-slate-400 transition hover:text-sky-700 disabled:opacity-40"
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  (click)="eliminar(comentario)"
+                  [disabled]="ocupado()"
+                  class="text-[11px] font-medium text-slate-400 transition hover:text-rose-600 disabled:opacity-40"
+                >
+                  Eliminar
+                </button>
               </div>
             }
           }
@@ -52,40 +120,108 @@
       </article>
     } @empty {
       @if (!cargando() && !error()) {
-        <p class="text-sm text-slate-400">Sé la primera persona en comentar esta experiencia.</p>
+        <div class="flex flex-col items-center justify-center gap-2 py-10 text-center">
+          <svg
+            class="h-7 w-7 text-slate-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.4-4.6a8 8 0 1 1 15.6-3.9Z" />
+          </svg>
+          <p class="text-sm font-medium text-slate-600">Todavía no hay comentarios</p>
+          <p class="text-xs text-slate-400">Sé la primera persona en compartir algo.</p>
+        </div>
       }
     }
-    @if (cargando()) { <p role="status" class="text-xs text-slate-400">Cargando comentarios…</p> }
+
+    @if (cargando()) {
+      <p role="status" class="py-3 text-center text-xs text-slate-400">Cargando comentarios...</p>
+    }
+
+    @if (haySiguiente()) {
+      <button
+        type="button"
+        (click)="cargarMas()"
+        [disabled]="cargando() || ocupado()"
+        class="w-full py-2 text-center text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
+      >
+        Ver más comentarios
+      </button>
+    }
   </div>
 
-  @if (haySiguiente()) {
-    <button type="button" (click)="cargarMas()" [disabled]="cargando() || ocupado()"
-      class="text-xs font-medium text-sky-700 hover:text-sky-900 disabled:opacity-40">Ver más comentarios</button>
-  }
+  <!-- Formulario siempre visible al fondo -->
+  <div class="shrink-0 border-t border-slate-100 bg-white px-4 py-2">
+    @if (permisos.puedeInteractuar()) {
+      <form (ngSubmit)="crear()" class="flex min-w-0 items-center gap-2">
+      <button
+        #botonEmojis
+        type="button"
+        [disabled]="ocupado()"
+        (click)="abrirEmojis(campoComentario, selectorEmojis, botonEmojis, contenidoEmojis)"
+        aria-label="Elegir emoji"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="emojisAbiertos()"
+        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01" stroke-linecap="round" />
+        </svg>
+      </button>
+        <textarea
+          name="texto"
+          #campoComentario
+          [(ngModel)]="texto"
+          maxlength="500"
+          rows="1"
+          [disabled]="ocupado()"
+          aria-label="Escribir comentario (maximo 500 caracteres)"
+          placeholder="Añade un comentario..."
+          class="campo-comentario min-w-0 flex-1 resize-none border-0 bg-transparent p-0 text-[13px] leading-5 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-0 disabled:opacity-50"
+        ></textarea>
+      <button
+        type="submit"
+        [disabled]="ocupado() || !texto.trim()"
+        class="shrink-0 cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+      >
+        {{ ocupado() ? 'Publicando...' : 'Publicar' }}
+      </button>
+      <div
+        #selectorEmojis
+        popover="auto"
+        role="dialog"
+        aria-label="Buscar y elegir emojis"
+        (toggle)="emojisAbiertos.set(selectorEmojis.matches(':popover-open'))"
+        (keydown.escape)="$event.stopPropagation()"
+        class="selector-emojis rounded-xl border border-slate-200 bg-white text-slate-800 shadow-xl"
+      >
+        <div #contenidoEmojis class="contenido-emojis"></div>
+        @if (cargandoEmojis()) {
+          <p role="status" class="p-4 text-sm text-slate-500">Cargando emojis...</p>
+        }
+        @if (errorEmojis()) {
+          <p role="alert" class="p-4 text-sm text-rose-600">{{ errorEmojis() }}</p>
+        }
 
-  @if (permisos.puedeInteractuar()) {
-    <form (ngSubmit)="crear()" class="flex min-w-0 items-start gap-3 border-t border-slate-100 pt-4">
-      <div aria-hidden="true"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-semibold uppercase text-sky-800">
-        {{ (permisos.usuario()?.nombre || 'V').charAt(0) }}
       </div>
-      <div class="min-w-0 flex-1">
-        <textarea name="texto" [(ngModel)]="texto" maxlength="500" rows="2" [disabled]="ocupado()"
-          aria-label="Escribe un comentario" placeholder="Añade un comentario…"
-          class="block w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-100"></textarea>
-        <div class="mt-2 flex items-center justify-between gap-3">
-          <span class="text-[10px] tabular-nums text-slate-400">{{ texto.length }}/500</span>
-          <button type="submit" [disabled]="ocupado() || !texto.trim()"
-            class="text-xs font-semibold text-sky-700 hover:text-sky-900 disabled:cursor-default disabled:opacity-40">
-            {{ ocupado() ? 'Procesando…' : 'Publicar comentario' }}
-          </button>
-        </div>
-      </div>
-    </form>
-  } @else {
-    <p class="border-t border-slate-100 pt-4 text-sm text-slate-500">
-      <button type="button" (click)="permisos.iniciarSesion()"
-        class="font-semibold text-sky-700 hover:text-sky-900">Inicia sesión</button> para unirte a la conversación.
-    </p>
-  }
+      </form>
+    } @else {
+      <p class="text-center text-xs leading-5 text-slate-500">
+        <button
+          type="button"
+          (click)="permisos.iniciarSesion()"
+          class="font-semibold text-sky-700 hover:text-sky-900"
+        >
+          Inicia sesión
+        </button>
+        para participar en la conversación.
+      </p>
+    }
+  </div>
 </section>

@@ -6,11 +6,13 @@ import { UbicacionTour } from '../../ubicacion-tour/ubicacion-tour';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   HostListener,
   Input,
   PLATFORM_ID,
   inject,
-  signal
+  signal,
+  output
 } from '@angular/core';
 
 import {
@@ -129,6 +131,9 @@ interface TourDestacadoConSalida {
 export class RecomendacionesComponent {
 
   @Input() soloDetalle = false;
+  @Input() modoConsulta = false;
+  readonly detalleCerrado = output<void>();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly destroyRef =
     inject(DestroyRef);
@@ -710,7 +715,7 @@ private consultaPlanDia?: Subscription;
       this.cargarPlanDia();
     }
 
-    this.cargarTarifas();
+    if (!this.modoConsulta) this.cargarTarifas();
   }
 
 
@@ -1063,12 +1068,15 @@ ringOffset(score: number): number {
     this.cerrarFichaEmbarcacion();
 
     this.reiniciarFormularioPago();
+    this.detalleCerrado.emit();
   }
 
 
   seleccionarSalida(
     salida: SalidaProgramada
   ): void {
+
+    if (this.modoConsulta) return;
 
     if (
       !this.reservasService.admiteNuevaReserva(salida) ||
@@ -1815,10 +1823,28 @@ ringOffset(score: number): number {
   }
 
 
+  @HostListener('document:keydown', ['$event'])
+  mantenerFocoConsulta(evento: KeyboardEvent): void {
+    if (!this.modoConsulta || !this.modalAbierto() || evento.key !== 'Tab') return;
+    const dialogo = this.host.nativeElement.querySelector<HTMLElement>('[data-consulta-tour]');
+    if (!dialogo) return;
+    const elementos = Array.from(dialogo.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]'))
+      .filter(elemento => elemento.getClientRects().length > 0);
+    const primero = elementos[0];
+    const ultimo = elementos[elementos.length - 1];
+    if (!primero) { evento.preventDefault(); return; }
+    const actual = dialogo.ownerDocument.activeElement;
+    if (evento.shiftKey && (actual === primero || actual === dialogo)) {
+      evento.preventDefault(); ultimo.focus();
+    } else if (!evento.shiftKey && (actual === ultimo || !dialogo.contains(actual))) {
+      evento.preventDefault(); primero.focus();
+    }
+  }
+
   @HostListener(
-    'document:keydown.escape'
+    'document:keydown.escape', ['$event']
   )
-  cerrarConEscape(): void {
+  cerrarConEscape(evento?: Event): void {
 
     if (
       this.fichaEmbarcacionAbierta()
@@ -1833,6 +1859,7 @@ ringOffset(score: number): number {
       this.modalAbierto()
     ) {
 
+      if (this.modoConsulta) evento?.preventDefault();
       this.cerrarDetalle();
     }
   }

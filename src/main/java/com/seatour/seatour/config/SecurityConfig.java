@@ -53,10 +53,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/usuarios").permitAll()
 
                         .requestMatchers("/api/admin/experiencias", "/api/admin/experiencias/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/experiencias", "/api/experiencias/{id}",
+                        .requestMatchers(HttpMethod.GET, "/api/experiencias", "/api/experiencias/tours-mas-compartidos", "/api/experiencias/{id}",
                                 "/api/experiencias/{id}/comentarios",
                                 "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
-                        .requestMatchers(HttpMethod.HEAD, "/api/experiencias", "/api/experiencias/{id}",
+                        .requestMatchers(HttpMethod.HEAD, "/api/experiencias", "/api/experiencias/tours-mas-compartidos", "/api/experiencias/{id}",
                                 "/api/experiencias/{id}/comentarios",
                                 "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/experiencias/{id}/me-gusta",

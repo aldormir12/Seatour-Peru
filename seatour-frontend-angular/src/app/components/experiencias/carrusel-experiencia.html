@@ -10,7 +10,7 @@
   >
     <!-- Fotografía principal -->
     <div
-      class="relative aspect-[16/10] w-full overflow-hidden"
+      class="carrusel-ventana relative aspect-[16/10] w-full overflow-hidden"
     >
       <div class="carrusel-pista" [style.transform]="'translateX(-' + indiceActual() * 100 + '%)'">
         @for (fotografia of fotografias(); track fotografia.id; let i = $index) {
@@ -21,7 +21,7 @@
             <img [src]="fotografia.url"
               [alt]="'Fotografía ' + (i + 1) + ' de ' + total() + ' de la experiencia'"
               [attr.loading]="i <= indiceActual() + 1 ? 'eager' : 'lazy'"
-              class="relative h-full w-full object-contain" />
+              class="carrusel-fotografia relative h-full w-full object-contain" />
           </div>
         }
       </div>

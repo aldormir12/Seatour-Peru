@@ -6,6 +6,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PublicacionExperienciaRepository extends JpaRepository<PublicacionExperiencia, Long> {
     boolean existsByReserva_IdAndEliminadaEnIsNull(Long reservaId);
 
+    @org.springframework.data.jpa.repository.Query(
+            "select new com.seatour.seatour.dto.experiencias.TourMasCompartidoRespuesta("
+            + "t.id, t.nombre, t.imagenUrl, count(p.id)) "
+            + "from PublicacionExperiencia p join p.reserva r join r.salida s join s.tour t "
+            + "where p.eliminadaEn is null and p.oculta = false "
+            + "group by t.id, t.nombre, t.imagenUrl "
+            + "order by count(p.id) desc, t.id asc")
+    java.util.List<com.seatour.seatour.dto.experiencias.TourMasCompartidoRespuesta> buscarToursMasCompartidos(
+            org.springframework.data.domain.Pageable limite);
+
+
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"reserva.cliente", "reserva.salida.tour"})
     org.springframework.data.domain.Slice<PublicacionExperiencia> findByEliminadaEnIsNullOrderByCreadaEnDescIdDesc(
             org.springframework.data.domain.Pageable pagina);

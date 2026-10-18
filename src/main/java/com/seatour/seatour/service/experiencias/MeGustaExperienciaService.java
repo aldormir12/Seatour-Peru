@@ -32,6 +32,7 @@ public class MeGustaExperienciaService {
         } else if (!dar && existente.isPresent()) {
             meGusta.delete(existente.get());
             meGusta.flush();
+            avisos.retirarMeGusta(publicacion);
         }
         return new MeGustaRespuesta(id, dar, meGusta.countByPublicacion_Id(id));
     }

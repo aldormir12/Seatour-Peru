@@ -23,6 +23,9 @@ public class ConsultaPublicacionService {
         var resultado = publicaciones.findByEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(PageRequest.of(pagina, tamanio));
         return new PublicacionesPagina(respuestas.convertir(resultado.getContent()), pagina, tamanio, resultado.hasNext());
     }
+    public List<TourMasCompartidoRespuesta> toursMasCompartidos() {
+        return publicaciones.buscarToursMasCompartidos(PageRequest.of(0, 3));
+    }
     public PublicacionRespuesta detalle(Long id) {
         PropiedadPublicacionService.validarId(id);
         var publicacion = publicaciones.findByIdAndEliminadaEnIsNullAndOcultaFalse(id)

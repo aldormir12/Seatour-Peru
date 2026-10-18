@@ -83,3 +83,11 @@
 :host ::ng-deep .recomendacion-resenas .review-card-summary button:hover {
   text-decoration: underline;
 }
+.detalle-consulta-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.detalle-consulta-scroll::-webkit-scrollbar { width: 5px; }
+.detalle-consulta-scroll::-webkit-scrollbar-track { background: transparent; }
+.detalle-consulta-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+

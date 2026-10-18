@@ -62,6 +62,7 @@ public class ComentarioExperienciaService {
         // El autor puede eliminar su comentario moderado sin restaurarlo.
         comentario.eliminar();
         comentarios.flush();
+        avisos.retirarComentario(comentario.getPublicacion());
     }
     private ComentarioExperiencia bloquearPropio(Long id, Long comentarioId, LoginRespuesta actor) {
         PropiedadPublicacionService.exigirAutenticado(actor);

@@ -750,6 +750,11 @@
 
     <!-- CONTENEDOR -->
     <div
+      [attr.data-consulta-tour]="modoConsulta ? '' : null"
+      [attr.role]="modoConsulta ? 'dialog' : null"
+      [attr.aria-modal]="modoConsulta ? 'true' : null"
+      [attr.aria-label]="modoConsulta ? tour.nombre : null"
+      [attr.tabindex]="modoConsulta ? -1 : null"
       class="cliente-panel relative z-10 w-full overflow-hidden bg-white shadow-[0_30px_90px_rgba(0,0,0,0.20)]" [class.cliente-panel-derecha]="modoReserva()"
       [class]="modoReserva() ? 'max-w-[430px] h-full rounded-none' : 'max-w-[660px] rounded-[26px]'"
     >
@@ -758,7 +763,7 @@
       <!-- ================================================== -->
 
       @if (!modoReserva()) {
-        <div class="max-h-[88vh] overflow-y-auto">
+        <div class="max-h-[88vh] overflow-y-auto" [class.detalle-consulta-scroll]="modoConsulta">
           <!-- HERO -->
           <div class="relative h-[240px] overflow-hidden bg-slate-100">
             @if (tour.imagenUrl && !imagenesToursFallidas().has(tour.id)) {
@@ -855,6 +860,17 @@
               </div>
             </div>
 
+            @if (modoConsulta) {
+              <div class="mt-6 flex justify-end">
+              <a [routerLink]="['/app/tours']" [queryParams]="{ tour: tour.id }"
+                class="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#087BA8] transition-colors hover:text-[#075C80] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+                Explorar en Tours
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10" />
+                </svg>
+              </a>
+              </div>
+            } @else {
             <!-- SALIDAS -->
             <div class="mt-7">
               <div class="flex items-end justify-between gap-4">
@@ -967,6 +983,7 @@
                 }
               </div>
             </div>
+            }
           </div>
         </div>
       }

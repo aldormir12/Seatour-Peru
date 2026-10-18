@@ -17,8 +17,42 @@
   overflow: hidden;
 }
 
+/* Todas las diapositivas comparten la altura de la fotografía más alta.
+   El desplazamiento conserva esa altura al cambiar entre proporciones. */
+.carrusel-ventana {
+  aspect-ratio: auto;
+}
+
+.carrusel-pista {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  height: auto;
+}
+
+.carrusel-diapositiva {
+  display: grid;
+  place-items: center;
+  height: auto;
+}
+
+.carrusel-fotografia {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--experiencia-foto-altura, min(520px, 70svh));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .carrusel-pista,
   button,
   button span { transition: none !important; }
+}
+
+:host-context(app-experiencia-detalle) .group {
+  background: #020617;
+}
+:host-context(app-experiencia-detalle) .carrusel-diapositiva > img[aria-hidden] {
+  opacity: 0.65;
 }

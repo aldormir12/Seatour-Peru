@@ -156,15 +156,17 @@ interface NavLink {
                               <time [attr.datetime]="aviso.creadaEn">{{ aviso.creadaEn | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time>
                               <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
                             </div>
+                            <div class="notification-actions">
                             @if (!aviso.leida) {
                               <button type="button" class="notification-read" (click)="marcarNotificacion(aviso)"
                                 [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
                             }
                             @if (aviso.publicacionId) {
                               <a class="notification-read" [routerLink]="['/experiencias', aviso.publicacionId]"
-                                (click)="marcarNotificacion(aviso)"
+                                (click)="marcarNotificacion(aviso); cerrarNotificaciones()"
                                 >Ver publicación</a>
                             }
+                            </div>
                           </div>
                         </article>
                       }
@@ -900,6 +902,10 @@ styles: [`
     .notifications-close { border: 0; background: #eef5f9; color: #526577; border-radius: 50%; width: 32px; height: 32px; font-size: 24px; cursor: pointer; }
     .notifications-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 20px 14px; border-bottom: 1px solid #edf2f6; font-size: 11px; color: #526577; }
     .notifications-toolbar button, .notification-read, .notifications-pagination button, .notifications-error button { border: 0; background: transparent; color: #087fb7; font-size: 11px; font-weight: 700; cursor: pointer; padding: 5px 0; }
+    .notification-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+    .notification-actions .notification-read { display: inline-flex; align-items: center; margin-top: 0; line-height: 1.5; text-decoration: none; }
+    .notification-actions .notification-read:hover { color: #075c80; text-decoration: underline; }
+    .notification-actions .notification-read:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; border-radius: 3px; }
     .notifications-panel button:disabled { opacity: .45; cursor: default; }
     .notifications-panel button:focus-visible, .notification-btn:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; }
     .notifications-list { max-height: min(440px, 55vh); overflow-y: auto; overscroll-behavior: contain; }

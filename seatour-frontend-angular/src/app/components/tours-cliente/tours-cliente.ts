@@ -1,3 +1,6 @@
+import { ActivatedRoute } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import { ToastService } from '../../services/toast.service';
 import { ResenasTour } from '../resenas/resenas-tour';
 import { UbicacionTour } from '../ubicacion-tour/ubicacion-tour';
 import {
@@ -47,6 +50,36 @@ export class ToursCliente {
   private readonly destroyRef = inject(DestroyRef);
 
   private peticionSalidas?: Subscription;
+  private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
+  private readonly toast = inject(ToastService);
+  private tourPendiente: number | null = null;
+  private vistaLista = false;
+
+  ngAfterViewInit(): void {
+    this.vistaLista = true;
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const valor = params.get('tour') ?? '';
+      const id = Number(valor);
+      this.tourPendiente = /^[1-9]\d*$/.test(valor) && Number.isSafeInteger(id) ? id : null;
+      this.localizarTour();
+    });
+  }
+
+  private localizarTour(): void {
+    if (!this.vistaLista || this.cargando() || this.error() || this.tourPendiente === null) return;
+    const id = this.tourPendiente;
+    this.tourPendiente = null;
+    const tour = this.tours().find(t => t.id === id);
+    if (!tour) { this.toast.info('Este tour ya no esta disponible en el catalogo.'); return; }
+    this.busqueda.set('');
+    this.categoriaSeleccionada.set(null);
+    this.abrirTour(tour);
+    this.document.defaultView?.requestAnimationFrame(() => {
+      if (this.destroyRef.destroyed) return;
+      this.document.getElementById(`tour-${id}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
 
   readonly tours = signal<Tour[]>([]);
   readonly categorias = signal<Partial<Record<number, string>>>({});
@@ -130,6 +163,7 @@ export class ToursCliente {
 
           this.imagenesFallidas.set(new Set());
           this.cargando.set(false);
+          this.localizarTour();
         },
 
         error: () => {

@@ -38,17 +38,36 @@
       </div>
 
       <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-        <a
-          [routerLink]="['/experiencias', publicacion().id]"
-          class="font-medium text-sky-700 transition-colors hover:text-sky-900 hover:underline"
+        <button type="button"
+          (click)="consultaTour.abrir(publicacion().tourId)"
+          class="cursor-pointer font-medium text-sky-700 transition-colors hover:text-sky-900 hover:underline"
         >
           {{ publicacion().tourNombre }}
-        </a>
+        </button>
+
+        @if (publicacion().zonaMaritima) {
+          <span class="inline-flex items-center gap-1">
+            <svg
+              class="h-3.5 w-3.5 shrink-0 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {{ publicacion().zonaMaritima }}
+          </span>
+        }
 
         <span class="h-1 w-1 rounded-full bg-slate-300"></span>
 
-        <time>
-          {{ publicacion().creadaEn | date: 'd MMM y, h:mm a' }}
+        <time [attr.datetime]="publicacion().creadaEn" [title]="fechaPublicacion().completa">
+          {{ fechaPublicacion().texto }}
         </time>
       </div>
     </div>
@@ -132,18 +151,21 @@
 
   <!-- INTERACCIONES Y CONTENIDO -->
   <div class="px-4 pb-5 pt-4 sm:px-6">
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex items-center gap-5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-3">
         <!-- El componente gestiona estado, permisos y petición HTTP -->
         <app-me-gusta-experiencia
           [publicacionId]="publicacion().id"
           [total]="publicacion().meGusta"
+          [meGustaUsuario]="publicacion().meGustaUsuario"
           (cambiado)="actualizarMeGusta($event)"
         />
 
         <a
-          [routerLink]="['/experiencias', publicacion().id]"
-          class="inline-flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-sky-700"
+          [href]="'/experiencias/' + publicacion().id"
+          (click)="verComentarios($event)"
+          title="Ver comentarios"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
           [attr.aria-label]="'Ver ' + publicacion().comentarios + ' comentarios'"
         >
           <svg
@@ -160,13 +182,28 @@
           </svg>
           <span class="font-medium">{{ publicacion().comentarios }}</span>
         </a>
+        <button type="button" (click)="consultaTour.compartir(publicacion(), $event)"
+          title="Compartir experiencia" aria-label="Compartir experiencia" aria-haspopup="dialog"
+          [attr.aria-expanded]="consultaTour.compartirSeleccion()?.publicacion?.id === publicacion().id"
+          class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+          </svg>
+        </button>
       </div>
-
+<button type="button" (click)="consultaTour.abrir(publicacion().tourId)"
+        title="Ver detalles del tour" aria-label="Ver detalles del tour"
+        class="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
+        </svg>
+        Ver tour
+      </button>
     </div>
 
     <!-- DESCRIPCIÓN -->
     <div class="mt-4">
-      <p class="whitespace-pre-line break-words text-[14px] leading-7 text-slate-700">
+      <p class="whitespace-pre-line break-words text-[14px] leading-[1.5] text-slate-700">
         <span class="mr-1 font-semibold text-slate-900">
           {{ publicacion().autorNombre }}
         </span>
@@ -177,7 +214,8 @@
     <!-- ACCESO A COMENTARIOS -->
     @if (publicacion().comentarios > 0 && !mostrarComentarios()) {
       <a
-        [routerLink]="['/experiencias', publicacion().id]"
+        [href]="'/experiencias/' + publicacion().id"
+        (click)="verComentarios($event)"
         class="mt-3 inline-flex text-sm text-slate-400 transition-colors hover:text-sky-700"
       >
         Ver los {{ publicacion().comentarios }} comentarios
@@ -189,6 +227,7 @@
       <div class="mt-5 border-t border-slate-100 pt-5">
         <app-comentarios-experiencia
           [publicacionId]="publicacion().id"
+              [autorPublicacionId]="publicacion().autorId"
           (cambioCantidad)="actualizarComentarios($event)"
         />
       </div>

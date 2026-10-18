@@ -14,6 +14,10 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
     Optional<Notificacion> findByIdAndUsuario_Id(Long id, Long usuarioId);
     Optional<Notificacion> findByUsuario_IdAndClaveDeduplicacion(Long usuarioId, String claveDeduplicacion);
 
+    @Query("select n from Notificacion n where n.usuario.id = :usuarioId "
+            + "and n.tipo in ('EXPERIENCIA_ME_GUSTA', 'EXPERIENCIA_COMENTARIO') order by n.id")
+    java.util.List<Notificacion> buscarSociales(@Param("usuarioId") Long usuarioId);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Notificacion n set n.leidaEn = :ahora "
             + "where n.id = :id and n.usuario.id = :usuarioId and n.leidaEn is null")

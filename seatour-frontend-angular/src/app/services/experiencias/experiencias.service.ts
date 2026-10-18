@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { API_URL } from '../auth.service';
 import { ReservasService } from '../reservas.service';
 import { map } from 'rxjs';
-import { PublicacionExperiencia, PublicacionesPagina } from './experiencias.models';
+import { PublicacionExperiencia, PublicacionesPagina, TourMasCompartido } from './experiencias.models';
 
 @Injectable({ providedIn: 'root' })
 export class ExperienciasService {
@@ -12,6 +12,9 @@ export class ExperienciasService {
   private readonly base = API_URL + '/experiencias';
   feed(pagina = 0, tamanio = 20) {
     return this.http.get<PublicacionesPagina>(this.base, { params: { pagina, tamanio } });
+  }
+  toursMasCompartidos() {
+    return this.http.get<TourMasCompartido[]>(this.base + '/tours-mas-compartidos');
   }
   detalle(id: number) { return this.http.get<PublicacionExperiencia>(this.base + '/' + id); }
   crear(reservaId: number, descripcion: string) {

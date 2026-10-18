@@ -13,6 +13,7 @@ import { errorExperiencias } from '../../services/experiencias/experiencias-erro
 export class MeGustaExperiencia {
   readonly publicacionId = input.required<number>();
   readonly total = input(0);
+  readonly meGustaUsuario = input(false);
   readonly cambiado = output<MeGustaRespuesta>();
   readonly permisos = inject(ExperienciasPermisosService);
   readonly estado = signal<boolean | null>(null);
@@ -24,7 +25,7 @@ export class MeGustaExperiencia {
   constructor() {
     effect(onCleanup => {
       this.publicacionId(); this.permisos.usuario();
-      this.estado.set(null); this.error.set(''); this.ocupado.set(false);
+      this.estado.set(this.meGustaUsuario()); this.error.set(''); this.ocupado.set(false);
       onCleanup(() => this.peticion?.unsubscribe());
     });
   }

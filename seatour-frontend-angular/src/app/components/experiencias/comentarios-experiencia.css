@@ -1,1 +1,44 @@
-:host { display: block; min-width: 0; }
+:host { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+:host > section { min-height: 0; }
+
+.comentarios-desplazables {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-gutter: stable;
+}
+.comentarios-desplazables::-webkit-scrollbar { width: 5px; }
+.comentarios-desplazables::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.selector-emojis {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+}
+.contenido-emojis { height: 100%; }
+.contenido-emojis:empty { display: none; }
+:host ::ng-deep .contenido-emojis emoji-picker {
+  width: 100%;
+  height: 100%;
+  --border-size: 0;
+  --background: white;
+  --border-color: #e2e8f0;
+  --button-hover-background: #f0f9ff;
+  --button-active-background: #e0f2fe;
+  --indicator-color: #0877c6;
+  --input-border-color: #cbd5e1;
+  --input-font-color: #334155;
+  --outline-color: #38bdf8;
+}
+
+.campo-comentario {
+  display: block;
+  min-height: 20px;
+  max-height: 60px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.campo-comentario::-webkit-scrollbar { display: none; }

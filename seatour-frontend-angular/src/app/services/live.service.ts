@@ -38,14 +38,14 @@ export class LiveService implements OnDestroy {
     this.error.set('');
     try {
       if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        throw new Error('La cámara y el micrófono requieren HTTPS o localhost y un navegador compatible.');
+        throw new Error('La cámara y el micrófono no están disponibles. Abre SeaTour en un navegador compatible.');
       }
       const datos = await firstValueFrom(this.http.post<LiveTokenRespuesta>(
         `${API_URL}/live/salidas/${salida.id}/token`, {}
       ));
       if (intento !== this.intento) return;
       if (!datos.url || !datos.token || !datos.room || !datos.identity) {
-        throw new Error('El backend no devolvió los datos necesarios para SeaTour Live.');
+        throw new Error('La sesión Live no pudo iniciarse. Vuelve a intentarlo.');
       }
       const { Room, RoomEvent, Track } = await import('livekit-client');
       if (intento !== this.intento) return;
@@ -128,12 +128,12 @@ export class LiveService implements OnDestroy {
   private mensajeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       switch (error.status) {
-        case 0: return 'No se pudo contactar con el backend.';
+        case 0: return 'No pudimos conectar con SeaTour. Revisa tu conexión.';
         case 401: return 'Tu sesión expiró. Vuelve a iniciar sesión.';
         case 403: return 'No tienes permiso para transmitir esta salida.';
         case 404: return 'La salida no está disponible.';
         case 409: return mensajeConflictoLive(error);
-        case 503: return 'SeaTour Live no está configurado en el servidor.';
+        case 503: return 'SeaTour Live no está disponible temporalmente.';
         default: return 'No se pudo obtener el acceso a SeaTour Live.';
       }
     }

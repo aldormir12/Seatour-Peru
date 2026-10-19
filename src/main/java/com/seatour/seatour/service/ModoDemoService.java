@@ -20,7 +20,7 @@ public class ModoDemoService {
 
     public boolean cambiar(boolean valor, LoginRespuesta actor) {
         if (actor == null || !"ADMIN".equals(actor.rol()))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo ADMIN puede cambiar Modo Demo");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo un administrador puede cambiar el Modo Demo.");
         var escritura = bloqueo.writeLock();
         escritura.lock();
         try {
@@ -34,6 +34,6 @@ public class ModoDemoService {
     }
 
     public void exigirActivo() {
-        if (!activo) throw new ResponseStatusException(HttpStatus.CONFLICT, "Modo Demo está desactivado");
+        if (!activo) throw new ResponseStatusException(HttpStatus.CONFLICT, "El Modo Demo está desactivado.");
     }
 }

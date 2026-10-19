@@ -1,7 +1,11 @@
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
+import { FotoPerfilService } from '../../services/foto-perfil.service';
 import { Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { catchError, EMPTY, filter, forkJoin, interval, merge, Subscription, switchMap } from 'rxjs';
+import { catchError, finalize, of, throwError, timeout, EMPTY, filter, forkJoin, interval, merge, Subscription, switchMap } from 'rxjs';
 import { NotificacionesService, Notificacion } from '../../services/notificaciones.service';
+import { ReservasService } from '../../services/reservas.service';
+import { ExperienciasService } from '../../services/experiencias/experiencias.service';
 import { PerfilCliente } from '../perfil-cliente/perfil-cliente';
 import {
   Router,
@@ -26,6 +30,7 @@ interface NavLink {
   host: { '[class.nav-solido]': "variante() === 'solido'" },
 
   imports: [
+    AvatarUsuario,
     RouterLink,
     RouterLinkActive,
     PerfilCliente,
@@ -148,10 +153,22 @@ interface NavLink {
                       <div class="notifications-state"><strong>Todo al día</strong><p>Aún no tienes notificaciones.</p></div>
                     } @else {
                       @for (aviso of notificacionesLista(); track aviso.id) {
-                        <article class="notification-item" [class.notification-unread]="!aviso.leida">
+                        <article class="notification-item" [class.notification-unread]="!aviso.leida"
+                          tabindex="0" [attr.aria-label]="aviso.titulo"
+                          (click)="pulsarTarjeta($event, aviso)"
+                          (keydown.enter)="pulsarTarjeta($event, aviso)"
+                          (keydown.space)="pulsarTarjeta($event, aviso)">
                           <span class="notification-status-dot" [class.is-unread]="!aviso.leida" aria-hidden="true"></span>
                           <div class="notification-copy">
-                            <h3>{{ aviso.titulo }}</h3><p>{{ aviso.mensaje }}</p>
+                            <button type="button" class="notification-open" (click)="abrirNotificacion(aviso)"
+                              [disabled]="guardandoLectura() || cargandoNotificaciones()">
+                              <h3>{{ aviso.titulo }}</h3><p>{{ aviso.mensaje }}</p>
+                            </button>
+                            @if (aviso.tipo === 'RESERVA_CONFIRMADA') {
+                              <p>Revisa el comprobante QR de tu reserva en tu correo.</p>
+                              <a class="notification-read" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer"
+                                (click)="marcarNotificacion(aviso)">Abrir Gmail</a>
+                            }
                             <div class="notification-meta">
                               <time [attr.datetime]="aviso.creadaEn">{{ aviso.creadaEn | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time>
                               <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
@@ -160,11 +177,6 @@ interface NavLink {
                             @if (!aviso.leida) {
                               <button type="button" class="notification-read" (click)="marcarNotificacion(aviso)"
                                 [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
-                            }
-                            @if (aviso.publicacionId) {
-                              <a class="notification-read" [routerLink]="['/experiencias', aviso.publicacionId]"
-                                (click)="marcarNotificacion(aviso); cerrarNotificaciones()"
-                                >Ver publicación</a>
                             }
                             </div>
                           </div>
@@ -198,13 +210,7 @@ interface NavLink {
               aria-label="Ver mi perfil"
             >
 
-              <span class="avatar">
-                {{
-                  iniciales(
-                    usuario.nombre
-                  )
-                }}
-              </span>
+              <app-avatar-usuario [usuarioId]="usuario.id" [nombre]="usuario.nombre" [tamano]="32" />
 
 
               <span class="user-copy">
@@ -291,7 +297,7 @@ interface NavLink {
   #panelPerfil
   class="profile-dialog"
   aria-label="Mi perfil"
-  (click)="$event.target === panelPerfil && cerrarPerfil()"
+  (click)="alPulsarPanelPerfil($event)"
   (cancel)="$event.preventDefault(); cerrarPerfil()"
   (close)="perfilAbierto.set(false)"
 >
@@ -306,13 +312,8 @@ interface NavLink {
 
         <div class="profile-identity">
 
-          <div class="profile-avatar-large">
-            {{
-              iniciales(
-                usuario.nombre
-              )
-            }}
-          </div>
+          <app-avatar-usuario class="profile-avatar-large" [usuarioId]="usuario.id" [nombre]="usuario.nombre" [tamano]="64"
+            [attr.aria-busy]="fotoPerfil.guardando() || fotoPerfil.cargando()" />
 
           <div class="profile-identity-copy">
 
@@ -327,6 +328,19 @@ interface NavLink {
             <small>
               {{ usuario.correo }}
             </small>
+            <input #archivoFoto type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden
+              (change)="seleccionarFotoPerfil($event)" />
+            <div class="profile-photo-actions">
+              <button type="button" (click)="archivoFoto.click()" [disabled]="fotoPerfil.guardando() || fotoPerfil.cargando()">Cambiar foto</button>
+              @if (fotoPerfil.tieneFoto() && !fotoPerfil.previsualizacion()) {
+                <button type="button" (click)="fotoPerfil.eliminar()" [disabled]="fotoPerfil.guardando() || fotoPerfil.cargando()">Eliminar foto</button>
+              }
+            </div>
+            <p class="profile-photo-help">JPG, JPEG, PNG o WebP · Hasta 5 MB</p>
+            @if (fotoPerfil.guardando()) { <p class="profile-photo-help" role="status">Actualizando foto…</p> }
+            @if (fotoPerfil.error()) { <p class="profile-photo-error" role="alert">{{ fotoPerfil.error() }}</p> }
+            @if (fotoPerfil.exito()) { <p class="profile-photo-success" role="status">{{ fotoPerfil.exito() }}</p> }
+
 
           </div>
 
@@ -352,6 +366,23 @@ interface NavLink {
     }
 
 
+    @if (fotoPerfil.previsualizacion(); as vista) {
+      <section class="profile-photo-preview" aria-labelledby="foto-vista-titulo">
+        <img [src]="vista" alt="Vista previa de tu nueva foto de perfil" (load)="fotoPerfil.validarVista($event)" (error)="fotoPerfil.falloVista($event)" />
+        <div class="profile-photo-preview-copy">
+          <h3 id="foto-vista-titulo">Vista previa</h3>
+          <p>Tu foto actual se mantiene hasta que guardes.</p>
+          @if (!fotoPerfil.vistaLista()) { <p role="status">Preparando imagen…</p> }
+          <div class="profile-photo-preview-actions">
+            <button type="button" class="profile-photo-save" (click)="fotoPerfil.guardar()" [disabled]="fotoPerfil.guardando() || !fotoPerfil.vistaLista()">
+              {{ fotoPerfil.guardando() ? 'Guardando…' : 'Guardar foto' }}
+            </button>
+            <button type="button" class="profile-photo-cancel" (click)="fotoPerfil.cancelarPrevisualizacion()" [disabled]="fotoPerfil.guardando()">Cancelar</button>
+          </div>
+        </div>
+      </section>
+    }
+
     <div class="profile-panel-body">
 
       @if (
@@ -369,6 +400,9 @@ interface NavLink {
 </dialog>
   `,
 styles: [`
+
+  .notification-open { display: block; width: 100%; text-align: left; color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .notification-open:focus-visible { outline: 2px solid #119be3; outline-offset: 4px; }
 
   .profile-dialog {
     position: fixed;
@@ -419,6 +453,25 @@ styles: [`
   }
 
 
+  .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+  .profile-photo-actions button { border: 0; border-radius: 4px; padding: 4px 0; background: transparent; color: #a8e9e2; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .profile-photo-actions button:disabled { opacity: .5; cursor: default; }
+  .profile-photo-actions button:focus-visible { outline: 2px solid #a8e9e2; outline-offset: 3px; }
+  .profile-photo-help, .profile-photo-error { margin: 6px 0 0; font-size: 10px; line-height: 15px; overflow-wrap: anywhere; }
+  .profile-photo-help { color: #b3cbd3; }
+  .profile-photo-error { color: #ffd6cf; }
+  .profile-photo-success { margin: 6px 0 0; color: #a8e9e2; font-size: 11px; line-height: 16px; }
+  .profile-photo-preview { display: flex; flex-shrink: 0; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #DFE7EC; background: #f4faf9; color: #183347; }
+  .profile-photo-preview > img { display: block; width: 64px; height: 64px; flex-shrink: 0; border: 2px solid #cce7e4; border-radius: 50%; object-fit: cover; }
+  .profile-photo-preview-copy { min-width: 0; flex: 1; }
+  .profile-photo-preview h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 20px; }
+  .profile-photo-preview p { margin: 3px 0 0; font-size: 11px; line-height: 16px; color: #627789; overflow-wrap: anywhere; }
+  .profile-photo-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .profile-photo-preview-actions button { min-height: 36px; border: 1px solid #DFE7EC; border-radius: 9px; padding: 7px 12px; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .profile-photo-preview-actions .profile-photo-save { background: #287f89; border-color: #287f89; color: #fff; }
+  .profile-photo-preview-actions .profile-photo-cancel { background: #fff; color: #183347; }
+  .profile-photo-preview-actions button:disabled { opacity: .5; cursor: default; }
+  .profile-photo-preview-actions button:focus-visible { outline: 2px solid #287f89; outline-offset: 3px; }
   .profile-panel-header {
     position: relative;
 
@@ -482,15 +535,16 @@ styles: [`
 
 
   .profile-avatar-large {
-    width: 46px;
-    height: 46px;
+    width: 64px;
+    height: 64px;
 
     display: grid;
     place-items: center;
 
     flex-shrink: 0;
 
-    border-radius: 15px;
+    border-radius: 50%;
+    overflow: hidden;
 
     color: #083342;
 
@@ -622,11 +676,12 @@ styles: [`
 
 
   .profile-panel-body {
+    display: flex;
     flex: 1;
 
     min-height: 0;
 
-    overflow-y: auto;
+    overflow: hidden;
 
     scrollbar-width: thin;
     scrollbar-color: #c9d4d8 transparent;
@@ -1373,6 +1428,13 @@ styles: [`
   `]
 })
 export class ReservasNav implements OnDestroy {
+  readonly fotoPerfil = inject(FotoPerfilService);
+  seleccionarFotoPerfil(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const archivo = campo.files?.[0];
+    campo.value = '';
+    if (archivo) this.fotoPerfil.previsualizar(archivo);
+  }
   readonly variante = input<'transparente' | 'solido'>('transparente');
   private readonly notificacionesApi = inject(NotificacionesService);
   readonly notificacionesAbiertas = signal(false);
@@ -1477,9 +1539,10 @@ export class ReservasNav implements OnDestroy {
     this.guardandoLectura.set(true);
     this.errorNotificaciones.set('');
     this.peticiones.add(this.notificacionesApi.marcarLeida(aviso.id).pipe(
+      timeout(15000),
       switchMap(actualizada => {
         this.notificacionesLista.update(lista => lista.map(item => item.id === actualizada.id ? actualizada : item));
-        return this.notificacionesApi.contarNoLeidas();
+        return this.notificacionesApi.contarNoLeidas().pipe(timeout(15000));
       })
     ).subscribe({
       next: contador => { this.noLeidas.set(contador.noLeidas); this.guardandoLectura.set(false); },
@@ -1487,6 +1550,56 @@ export class ReservasNav implements OnDestroy {
         this.guardandoLectura.set(false);
         this.errorNotificaciones.set('No se pudo actualizar la lectura o el contador. Refresca las notificaciones.');
       }
+    }));
+  }
+
+  private readonly reservasApi = inject(ReservasService);
+  private readonly experienciasApi = inject(ExperienciasService);
+
+  pulsarTarjeta(event: Event, aviso: Notificacion): void {
+    const origen = event.target;
+    if (origen instanceof Element && origen.closest('button, a')) return;
+    event.preventDefault();
+    this.abrirNotificacion(aviso);
+  }
+
+  abrirNotificacion(aviso: Notificacion): void {
+    if (this.guardandoLectura() || this.cargandoNotificaciones() || this.auth.usuario()?.rol !== 'CLIENTE') return;
+    this.guardandoLectura.set(true);
+    this.errorNotificaciones.set('');
+    const lectura = aviso.leida ? of(aviso) : this.notificacionesApi.marcarLeida(aviso.id);
+    this.peticiones.add(lectura.pipe(
+      timeout(15000),
+      switchMap(actualizada => {
+        this.notificacionesLista.update(lista => lista.map(item => item.id === aviso.id ? actualizada : item));
+        this.notificacionesApi.solicitarRefrescoContador(this.auth.usuario()!.id);
+        if (aviso.tipo === 'RESERVA_CONFIRMADA') return of(null);
+        if (aviso.publicacionId) return this.experienciasApi.detalle(aviso.publicacionId).pipe(
+          switchMap(() => of({ ruta: ['/experiencias', aviso.publicacionId], calificar: false })));
+        if (aviso.reservaId) return this.reservasApi.consultar(aviso.reservaId).pipe(
+          switchMap(r => of({ ruta: ['/app/mis-reservas'], reservaId: r.id, calificar: false })));
+        if (aviso.salidaId) return this.reservasApi.listar().pipe(switchMap(reservas => {
+          const candidatas = reservas.filter(r => r.salidaId === aviso.salidaId);
+          const reserva = candidatas.find(r => r.puedeCalificar) ?? candidatas.find(r => r.estado !== 'CANCELADA') ?? candidatas[0];
+          return reserva ? of({ ruta: ['/app/mis-reservas'], reservaId: reserva.id, calificar: aviso.tipo === 'SALIDA_COMPLETADA' })
+            : throwError(() => new Error('destino'));
+        }));
+        return throwError(() => new Error('destino'));
+      }),
+      timeout(15000),
+      finalize(() => this.guardandoLectura.set(false))
+    ).subscribe({
+      next: destino => {
+        if (!destino) return;
+        void this.router.navigate(destino.ruta, { queryParams: { ...('reservaId' in destino ? { reservaId: destino.reservaId } : {}), ...(destino.calificar ? { calificar: '1' } : {}) } })
+          .then(navego => {
+            if (navego) this.cerrarNotificaciones();
+            else this.errorNotificaciones.set('No se pudo abrir el destino. Inténtalo nuevamente.');
+          }).catch(() => this.errorNotificaciones.set('No se pudo abrir el destino. Inténtalo nuevamente.'));
+      },
+      error: error => this.errorNotificaciones.set(error.status === 404 || error.message === 'destino'
+        ? 'El destino de esta notificación ya no está disponible.'
+        : 'No se pudo abrir la notificación. Inténtalo nuevamente.')
     }));
   }
 
@@ -1517,7 +1630,13 @@ export class ReservasNav implements OnDestroy {
     this.panelPerfil()?.nativeElement.showModal();
   }
 
+  alPulsarPanelPerfil(evento: MouseEvent): void {
+    // No devolver false para clics internos: Angular cancelaria el submit nativo.
+    if (evento.target === this.panelPerfil()?.nativeElement) this.cerrarPerfil();
+  }
+
   cerrarPerfil(): void {
+    this.fotoPerfil.cancelarPrevisualizacion();
     this.panelPerfil()?.nativeElement.close();
     this.perfilAbierto.set(false);
   }

@@ -1,0 +1,47 @@
+:host { display: block; width: 100%; min-width: 0; font-family: inherit; }
+.bank-scene { width: 100%; max-width: 340px; aspect-ratio: 85.6 / 53.98; margin: 0 auto 22px; perspective: 1100px; }
+.bank-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 480ms cubic-bezier(.2,.7,.2,1); }
+.bank-card-reverse { transform: rotateY(180deg); }
+.bank-face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ffffff24; border-radius: 17px; background: #164F63; color: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 8px 20px #164f631c; }
+.bank-front { padding: clamp(15px, 4vw, 22px); }
+.bank-top, .bank-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bank-wordmark { color: #e1f7f6; font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
+.bank-type { color: #c5e5e8; font-size: 9px; letter-spacing: 1px; font-weight: 600; text-align: right; }
+.bank-hardware { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.bank-chip { width: 37px; height: 29px; }
+.bank-contactless { width: 19px; height: 26px; color: #b7dadd; }
+.bank-number { margin: 12px 0 13px; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(13px, 4vw, 18px); font-weight: 500; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.bank-bottom { align-items: flex-end; font-size: 11px; line-height: 1.4; }
+.bank-owner { min-width: 0; flex: 1; }
+.bank-caption { display: block; margin-bottom: 3px; color: #bad5db; font-size: 8px; letter-spacing: 1.4px; }
+.bank-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: .5px; }
+.bank-expiry { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.bank-line { position: absolute; top: 0; right: 24px; width: 52px; height: 3px; background: #28b8ad; border-radius: 0 0 4px 4px; }
+.bank-back { transform: rotateY(180deg); padding: 22px 0 18px; }
+.bank-stripe { height: 35px; flex-shrink: 0; background: #102d3b; }
+.bank-signature { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 17px 20px 0; padding: 5px 10px; background: #edf2ef; color: #718887; font-size: 11px; font-style: italic; }
+.bank-cvv { color: #183347; font-size: 18px; font-style: normal; letter-spacing: 4px; }
+.bank-back-caption { margin: 6px 20px 0; text-align: right; font-size: 8px; color: #c5e0e3; letter-spacing: 1px; }
+.bank-back-brand { margin: auto 20px 0; font-size: 9px; color: #c5e0e3; letter-spacing: 1px; }
+.bank-fields { display: grid; gap: 16px; min-width: 0; }
+.bank-field { min-width: 0; }
+label { display: block; margin: 0 0 7px; color: #526978; font-size: 12px; font-weight: 500; line-height: 1.4; }
+input { box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 46px; margin: 0; padding: 11px 12px; border: 1px solid #dfe7ec; border-radius: 11px; background: #fff; color: #183347; font: inherit; font-size: 14px; line-height: 22px; outline: none; transition: border-color 160ms, box-shadow 160ms; }
+input::placeholder { color: #8a9aa5; }
+input:focus { border-color: #28b8ad; box-shadow: 0 0 0 3px #28b8ad1a; }
+input.bank-invalid { border-color: #c56a63; }
+input.bank-invalid:focus { box-shadow: 0 0 0 3px #c56a631a; }
+input:disabled { opacity: .55; cursor: not-allowed; }
+.bank-number-field { position: relative; }
+.bank-number-field input { padding-left: 61px; font-variant-numeric: tabular-nums; }
+.bank-brand-icon { position: absolute; inset: 0 auto 0 12px; display: flex; width: 36px; align-items: center; justify-content: center; color: #164f63; pointer-events: none; }
+.bank-brand-icon svg { width: 25px; height: 25px; }
+.brand-visa { color: #254878; font-size: 12px; font-weight: 800; font-style: italic; }
+.brand-amex { border: 1px solid #b5cbd6; border-radius: 3px; padding: 3px 2px; color: #315b73; font-size: 8px; font-weight: 700; }
+.brand-mastercard { display: flex; align-items: center; }
+.brand-mastercard i { display: block; width: 20px; height: 20px; border-radius: 50%; background: #cc655e; }
+.brand-mastercard i + i { margin-left: -8px; background: #dcad58; opacity: .88; }
+.bank-dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bank-error { margin: 6px 0 0; color: #a34d48; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .bank-front { padding: 14px; } .bank-number { margin: 8px 0; } .bank-chip { width: 30px; height: 24px; } }
+@media (prefers-reduced-motion: reduce) { .bank-card, input { transition: none; } }

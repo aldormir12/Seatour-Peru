@@ -56,11 +56,6 @@ const reservas = () =>
   import('./components/reservas/reservas-lista')
     .then(m => m.ReservasListaComponent);
 
-const detalle = () =>
-  import('./components/reservas/reserva-detalle')
-    .then(m => m.ReservaDetalleComponent);
-
-
 const inicio: RedirectFunction = () =>
   inicioPorRol(inject(AuthService).usuario()?.rol);
 
@@ -93,16 +88,11 @@ const reservasAnteriores: RedirectFunction = ({
     inject(AuthService).usuario()?.rol ?? 'CLIENTE'
   );
 
-  const query =
-    new URLSearchParams(queryParams).toString();
+  const parametros = new URLSearchParams(queryParams);
+  if (params['id']) parametros.set('reservaId', params['id']);
+  const query = parametros.toString();
 
-  return `${base}${params['id']
-    ? '/' + params['id']
-    : ''
-  }${query
-    ? '?' + query
-    : ''
-  }`;
+  return `${base}${query ? '?' + query : ''}`;
 };
 
 
@@ -133,11 +123,6 @@ function gestion(admin: boolean): Routes {
       data: {
         gestion: true
       }
-    },
-
-    {
-      path: 'reservas/:id',
-      loadComponent: detalle
     }
     ]),
 
@@ -396,11 +381,6 @@ export const routes: Routes = [
               },
 
               {
-                path: 'mis-reservas/:id',
-                loadComponent: detalle
-              },
-
-              {
                 path: 'reservar/:salidaId',
 
                 loadComponent: () =>
@@ -462,7 +442,9 @@ export const routes: Routes = [
 
   {
     path: '**',
-    redirectTo: '/'
+    title: 'Página no encontrada · SeaTour Perú',
+    loadComponent: () => import('./components/pagina-no-encontrada/pagina-no-encontrada')
+      .then(m => m.PaginaNoEncontrada)
   }
 
 ];

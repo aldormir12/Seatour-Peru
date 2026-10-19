@@ -1009,7 +1009,7 @@ export class ClienteLive implements OnInit, OnDestroy {
 
         case 0:
           return (
-            'No se pudo contactar con el backend.'
+            'No pudimos conectar con SeaTour. Revisa tu conexión.'
           );
 
 

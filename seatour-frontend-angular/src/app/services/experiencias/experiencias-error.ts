@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
+export const MENSAJE_LENGUAJE_OFENSIVO = 'No pudimos publicar tu contenido. Detectamos lenguaje ofensivo; revísalo e inténtalo nuevamente';
+export function esLenguajeOfensivo(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 400 && error.error?.codigo === 'LENGUAJE_OFENSIVO';
+}
 export function errorExperiencias(error: unknown): string {
+  if (esLenguajeOfensivo(error)) return MENSAJE_LENGUAJE_OFENSIVO;
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return 'No se pudo conectar con SeaTour.';
     if (error.status === 401) return 'Inicia sesión para continuar.';

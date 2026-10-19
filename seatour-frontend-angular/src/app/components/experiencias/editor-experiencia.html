@@ -4,6 +4,15 @@
   aria-labelledby="titulo-editor-experiencia"
   class="fixed inset-0 m-auto h-auto max-h-[94dvh] w-[calc(100%-24px)] max-w-[920px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_28px_90px_rgba(15,23,42,0.28)] backdrop:bg-slate-950/65 backdrop:backdrop-blur-[5px]"
 >
+  @if (avisoContenido(); as aviso) {
+    <div class="absolute right-3 top-3 z-50 flex w-[calc(100%-24px)] max-w-sm items-start gap-3 rounded-xl border border-amber-100 bg-white p-4 text-sm leading-5 text-slate-700 shadow-xl" role="alert" aria-atomic="true">
+      <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4m0 4h.01" />
+      </svg>
+      <div class="min-w-0 flex-1"><p class="mb-1 font-semibold">{{ aviso.title }}</p><p>{{ aviso.message }}</p></div>
+      <button type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600" (click)="cerrarAvisoContenido()" aria-label="Cerrar aviso">×</button>
+    </div>
+  }
   <div class="flex max-h-[94dvh] min-h-0 flex-col">
     <!-- ENCABEZADO -->
     <header
@@ -351,6 +360,7 @@
 
             <textarea
               id="descripcion-experiencia"
+              #campoDescripcion
               name="descripcion"
               [(ngModel)]="descripcion"
               [disabled]="guardando()"
@@ -361,7 +371,10 @@
             ></textarea>
 
             <div class="mt-3 flex items-center justify-between gap-2">
-              <span class="text-xs text-slate-400"> Tu historia, con tus propias palabras. </span>
+              <div class="flex items-center gap-2">
+                <app-selector-emojis [campo]="campoDescripcion" [ocupado]="guardando()" />
+                <span class="text-xs text-slate-400"> Tu historia, con tus propias palabras. </span>
+              </div>
 
               <span class="text-xs tabular-nums text-slate-400">
                 {{ descripcion.length }} / 1000

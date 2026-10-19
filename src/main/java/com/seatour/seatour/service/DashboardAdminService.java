@@ -93,13 +93,13 @@ public class DashboardAdminService {
                 adicionales.values().stream().sorted(Comparator.comparingLong(AdicionalVendido::cantidad).reversed()
                         .thenComparing(AdicionalVendido::adicionalId).thenComparing(AdicionalVendido::tipoCobro)).toList(),
                 List.of(
-                        "Período inclusivo en America/Lima; por defecto mes actual hasta hoy.",
-                        "Ingresos: pagos APROBADOS por fecha de pago. Son pagos simulados registrados, no cobros bancarios verificados. Incluyen adicionales y reservas posteriormente canceladas; no existe registro de reembolsos para calcular netos.",
-                        "Demanda: reservas creadas en el período actualmente no canceladas, ordenadas por pasajeros. No representa una instantánea histórica de su estado.",
-                        "Ocupación: media simple por salida no cancelada con fecha programada en el período; pasajeros de reservas no canceladas / (esos pasajeros + cupos disponibles). Incluye salidas aún programadas.",
-                        "Puntualidad y precisión: desviación media firmada y error absoluto medio en minutos; positivo significa retraso. Sin porcentaje de puntualidad porque no existe tolerancia definida.",
-                        "Operación: solo registros reales disponibles; inicio automático también registra inicioReal y no certifica salida física. El cierre estimado usa duración actual del tour, sin instantánea histórica de duración. Sin datos evaluables se devuelve null.",
-                        "Adicionales: cantidades e importes históricos contratados en reservas con pago aprobado del período, agrupados por ID y tipo de cobro; incluye cancelaciones posteriores. No mezcla tipos de cobro del mismo adicional."));
+                        "Las fechas incluyen ambos extremos del período, en hora de Perú.",
+                        "Importes registrados por fecha de aprobación, incluidos adicionales y reservas canceladas.",
+                        "Demanda: pasajeros de reservas vigentes creadas en el período.",
+                        "Ocupación promedio de las salidas previstas en el período, excluidas las canceladas.",
+                        "Puntualidad: diferencia promedio respecto al horario previsto. Los valores positivos indican retraso.",
+                        "Operación: horarios de inicio y cierre registrados. El retorno previsto es estimado.",
+                        "Adicionales de reservas aprobadas en el período, agrupados por modalidad de cobro; incluye cancelaciones posteriores."));
     }
 
     private static class AcumuladorDesviacion {

@@ -4,8 +4,7 @@
       class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_290px]"
     >
       <!-- IZQUIERDA: IDENTIDAD Y DESCUBRIMIENTO -->
-      <aside class="hidden lg:block">
-        <div class="sticky top-6 space-y-4">
+      <aside class="hidden self-stretch lg:block">
           <div class="tarjeta-comunidad relative overflow-hidden rounded-2xl bg-[#075B8D] px-6 py-9 text-white">
             <div
               class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-cyan-300/20 blur-2xl"
@@ -48,6 +47,7 @@
             </div>
           </div>
 
+        <div class="sticky top-6 z-10 mt-4 space-y-4">
           <div class="rounded-2xl border border-slate-200/80 bg-white px-5 py-6">
             <h2 class="mb-5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
               Descubre SeaTour
@@ -135,9 +135,32 @@
             </div>
           </div>
 
-          <p class="px-2 text-xs leading-relaxed text-slate-400">
-            Cada viaje tiene una historia que merece ser contada.
-          </p>
+
+
+
+
+          <!-- CIERRE EDITORIAL -->
+          <div class="tarjeta-historia relative overflow-hidden rounded-2xl bg-[#103F5D] p-6 text-white">
+            <div
+              class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-300/15 blur-2xl"
+            ></div>
+            <p class="relative max-w-[170px] text-xl font-medium leading-relaxed">
+              Cada viaje deja una historia.
+            </p>
+            <svg
+              class="relative mt-5 h-6 w-20 text-cyan-200"
+              viewBox="0 0 80 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 12c10-7 20-7 30 0s20 7 30 0 14-5 16-4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
         </div>
       </aside>
 
@@ -186,10 +209,16 @@
           </div>
 
           @if (permisos.esCliente()) {
+            <div class="mt-4 flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <app-avatar-usuario
+                [usuarioId]="permisos.usuario()?.id"
+                [nombre]="permisos.usuario()?.nombre"
+                [tamano]="40"
+              />
             <button
               type="button"
               (click)="abrirCrear()"
-              class="mt-4 flex min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-500 transition-colors hover:border-sky-200 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              class="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-500 transition-colors hover:border-sky-200 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:px-4"
             >
               <span>¿Qué momento quieres compartir?</span>
 
@@ -210,6 +239,7 @@
                 </svg>
               </span>
             </button>
+            </div>
             <p class="mt-2 text-xs text-slate-400">
               Disponible para clientes con excursiones completadas.
             </p>
@@ -221,12 +251,21 @@
           }
         </section>
 
+        <nav class="flex items-center gap-1 border-b border-slate-200" aria-label="Vista de publicaciones">
+          <button type="button" (click)="cambiarVista(false)" [attr.aria-pressed]="!soloMias()"
+            class="experiencias-vista" [class.experiencias-vista-activa]="!soloMias()">Feed</button>
+          @if (!permisos.usuario() || permisos.esCliente()) {
+            <button type="button" (click)="cambiarVista(true)" [attr.aria-pressed]="soloMias()"
+              class="experiencias-vista" [class.experiencias-vista-activa]="soloMias()">Mis publicaciones</button>
+          }
+        </nav>
+
         <!-- ENCABEZADO DEL FEED -->
         <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-1 pb-3">
           <div>
-            <h2 class="text-base font-semibold text-slate-900">Publicaciones recientes</h2>
+            <h2 class="text-base font-semibold text-slate-900">{{ soloMias() ? 'Mis publicaciones' : 'Publicaciones recientes' }}</h2>
             <p class="mt-1 text-xs text-slate-500">
-              Descubre las últimas experiencias compartidas.
+              {{ soloMias() ? 'Las experiencias que has compartido con la comunidad.' : 'Descubre las últimas experiencias compartidas.' }}
             </p>
           </div>
 
@@ -331,11 +370,10 @@
               </svg>
             </div>
             <h3 class="mt-5 text-lg font-semibold text-slate-900">
-              Aún no hay experiencias compartidas
+              {{ soloMias() ? 'Aún no has compartido experiencias' : 'Aún no hay experiencias compartidas' }}
             </h3>
             <p class="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
-              Pronto encontrarás fotografías e historias de viajeros que han explorado el mar con
-              SeaTour.
+              {{ soloMias() ? 'Comparte los recuerdos de una excursión completada con SeaTour.' : 'Pronto encontrarás fotografías e historias de viajeros que han explorado el mar con SeaTour.' }}
             </p>
 
             @if (permisos.esCliente()) {
@@ -372,63 +410,25 @@
       </main>
 
       <!-- DERECHA: COMUNIDAD -->
-      <aside class="hidden xl:block">
-        <div class="sticky top-6 space-y-4">
+      <aside class="lateral-derecho hidden self-stretch xl:grid">
           <!-- INVITACIÓN A EXPLORAR TOURS -->
-          <div class="relative overflow-hidden rounded-2xl bg-[#0877C6] p-4 text-white shadow-sm">
-            <div
-              class="pointer-events-none absolute -right-8 -bottom-12 h-36 w-36 rounded-full bg-cyan-300/20 blur-2xl"
-            ></div>
-
-            <div class="relative">
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
-                <svg
-                  class="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
-                </svg>
-              </span>
-
-              <h2 class="mt-2 text-[15px] font-semibold leading-[1.25]">Tu próxima aventura te espera</h2>
-              <p class="mt-2 text-xs leading-[1.35] text-sky-50/90">
-                Descubre los recorridos marítimos que otros viajeros ya disfrutaron
-              </p>
-
-              <div class="mt-2 flex justify-end">
-                <a
-                  routerLink="/app/tours"
-                  class="inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs font-semibold text-white transition-colors hover:text-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  Explorar tours
-                  <svg
-                    class="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 17 17 7M7 7h10v10" />
-                  </svg>
-                </a>
-              </div>
-            </div>
+        <section class="tarjeta-aventura campana-seatour relative overflow-hidden rounded-2xl p-6 text-white" aria-labelledby="campana-titulo">
+          <div class="campana-arcos" aria-hidden="true"></div>
+          <div class="campana-contenido">
+            <p class="campana-etiqueta">CAMPA&#209;A DESTACADA</p>
+            <h2 id="campana-titulo">Vive el norte desde otra perspectiva</h2>
+            <p class="campana-descripcion">Historias, traves&#237;as y momentos que convierten un tour en un recuerdo</p>
+            <p class="campana-destinos">Temporada de avistamiento &#183; Los &#211;rganos &#183; Cabo Blanco</p>
+            <a routerLink="/app/tours" class="campana-enlace">Explorar tours
+              <svg class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
           </div>
+        </section>
 
-          <!-- CÓMO FUNCIONA -->
-          <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
+        <div appLateralExperiencias class="sticky top-6 mt-4 self-start space-y-4">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-4">
             <h2 class="text-base font-semibold text-slate-900">¿Cómo funciona?</h2>
 
-            <div class="relative mt-6 space-y-6">
+            <div class="relative mt-4 space-y-4">
               <div class="absolute bottom-5 left-[17px] top-4 w-px bg-sky-100"></div>
 
               <div class="relative flex items-start gap-3">
@@ -472,7 +472,7 @@
             </div>
 
             @if (cargandoToursMasCompartidos() || errorToursMasCompartidos() || toursMasCompartidos().length > 0) {
-              <section class="tours-mas-compartidos mt-5 border-t border-slate-100 pt-4" aria-labelledby="tours-mas-compartidos-titulo" [attr.aria-busy]="cargandoToursMasCompartidos()">
+              <section class="tours-mas-compartidos mt-4 border-t border-slate-100 pt-3" aria-labelledby="tours-mas-compartidos-titulo" [attr.aria-busy]="cargandoToursMasCompartidos()">
                 <h3 id="tours-mas-compartidos-titulo" class="flex items-center gap-2 text-[13px] font-semibold text-slate-800">
                   <svg class="h-4 w-4 shrink-0 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 3c1 4-3 5-3 8 0 1 .5 2 1.5 2.5C10 10 14 9 14 6c4 4 6 7 6 10a8 8 0 0 1-16 0c0-3 2-6 4-8 0 3 1 4 1 4" />
@@ -513,29 +513,8 @@
             }
           </div>
 
-          <!-- CIERRE EDITORIAL -->
-          <div class="tarjeta-historia relative overflow-hidden rounded-2xl bg-[#103F5D] p-6 text-white">
-            <div
-              class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-300/15 blur-2xl"
-            ></div>
-            <p class="relative max-w-[170px] text-xl font-medium leading-relaxed">
-              Cada viaje deja una historia.
-            </p>
-            <svg
-              class="relative mt-5 h-6 w-20 text-cyan-200"
-              viewBox="0 0 80 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 12c10-7 20-7 30 0s20 7 30 0 14-5 16-4"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
         </div>
+
       </aside>
     </div>
   </div>

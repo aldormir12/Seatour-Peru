@@ -1,0 +1,33 @@
+      <button
+        #botonEmojis
+        type="button"
+        [disabled]="ocupado()"
+        (click)="abrirEmojis(campo(), selectorEmojis, botonEmojis, contenidoEmojis)"
+        aria-label="Elegir emoji"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="emojisAbiertos()"
+        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div
+        #selectorEmojis
+        popover="auto"
+        role="dialog"
+        aria-label="Buscar y elegir emojis"
+        (toggle)="emojisAbiertos.set(selectorEmojis.matches(':popover-open'))"
+        (keydown.escape)="$event.stopPropagation()"
+        class="selector-emojis rounded-xl border border-slate-200 bg-white text-slate-800 shadow-xl"
+      >
+        <div #contenidoEmojis class="contenido-emojis"></div>
+        @if (cargandoEmojis()) {
+          <p role="status" class="p-4 text-sm text-slate-500">Cargando emojis...</p>
+        }
+        @if (errorEmojis()) {
+          <p role="alert" class="p-4 text-sm text-rose-600">{{ errorEmojis() }}</p>
+        }
+
+      </div>

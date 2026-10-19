@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:seatour-frontend-angular": "node dist/seatour-frontend-angular/server/server.mjs",
-    "start:tunnel": "ng serve --configuration development --host 0.0.0.0 --port 4200"
+    "start:tunnel": "ng serve --configuration tunnel --host 0.0.0.0 --port 4200"
   },
   "private": true,
   "packageManager": "npm@11.6.2",

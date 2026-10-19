@@ -10,8 +10,8 @@ export class ExperienciasService {
   private readonly http = inject(HttpClient);
   private readonly reservas = inject(ReservasService);
   private readonly base = API_URL + '/experiencias';
-  feed(pagina = 0, tamanio = 20) {
-    return this.http.get<PublicacionesPagina>(this.base, { params: { pagina, tamanio } });
+  feed(pagina = 0, tamanio = 20, soloMias = false) {
+    return this.http.get<PublicacionesPagina>(this.base, { params: { pagina, tamanio, soloMias } });
   }
   toursMasCompartidos() {
     return this.http.get<TourMasCompartido[]>(this.base + '/tours-mas-compartidos');

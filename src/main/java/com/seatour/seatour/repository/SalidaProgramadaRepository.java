@@ -14,7 +14,6 @@ public interface SalidaProgramadaRepository extends JpaRepository<SalidaPrograma
     @Query("""
             select s from SalidaProgramada s
             where s.operador.id = :operadorId and (s.esDemo = false or :incluirDemo = true)
-            order by s.fecha, s.horaSalida, s.id
             """)
     List<SalidaProgramada> listarPropiasVisibles(@Param("operadorId") Long operadorId,
             @Param("incluirDemo") boolean incluirDemo);

@@ -7,7 +7,7 @@
 .experiencia-contenido { overflow: hidden; }
 .experiencia-fotos {
   --experiencia-foto-altura: 24dvh;
-  max-height: 24dvh;
+  max-height: calc(24dvh + 18px);
   min-height: 0;
 }
 .experiencia-conversacion { overflow: hidden; }
@@ -35,6 +35,6 @@
   .experiencia-resumen { padding-bottom: 0.5rem; }
 }
 @media (max-width: 767px) and (max-height: 600px) {
-  .experiencia-fotos { --experiencia-foto-altura: 12dvh; max-height: 12dvh; }
+  .experiencia-fotos { --experiencia-foto-altura: 12dvh; max-height: calc(12dvh + 18px); }
   .experiencia-autor { font-size: 0.75rem; }
 }

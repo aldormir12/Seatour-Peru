@@ -1,3 +1,4 @@
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { fechaRelativaExperiencia } from './fecha-relativa-experiencia';
 import { Component, computed, inject, input, output } from '@angular/core';
@@ -9,7 +10,7 @@ import { ExperienciasPermisosService } from '../../services/experiencias/experie
 
 @Component({
   selector: 'app-publicacion-experiencia', standalone: true,
-  imports: [CarruselExperiencia, MeGustaExperiencia, ComentariosExperiencia],
+  imports: [AvatarUsuario, CarruselExperiencia, MeGustaExperiencia, ComentariosExperiencia],
   templateUrl: './publicacion-experiencia.html', styleUrl: './publicacion-experiencia.css'
 })
 export class PublicacionExperiencia {

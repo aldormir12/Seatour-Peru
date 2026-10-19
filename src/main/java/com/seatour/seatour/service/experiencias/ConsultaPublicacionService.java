@@ -18,9 +18,21 @@ public class ConsultaPublicacionService {
         this.publicaciones = publicaciones; this.respuestas = respuestas;
     }
     public PublicacionesPagina feed(int pagina, int tamanio) {
+        return feed(pagina, tamanio, false, null);
+    }
+    public PublicacionesPagina feed(int pagina, int tamanio, boolean soloMias,
+            com.seatour.seatour.dto.LoginRespuesta actor) {
         if (pagina < 0 || tamanio < 1 || tamanio > 50)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La página debe ser no negativa y el tamaño debe estar entre 1 y 50");
-        var resultado = publicaciones.findByEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(PageRequest.of(pagina, tamanio));
+        if (soloMias) {
+            PropiedadPublicacionService.exigirAutenticado(actor);
+            if (!"CLIENTE".equals(actor.rol()))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta vista está disponible para clientes.");
+        }
+        var limite = PageRequest.of(pagina, tamanio);
+        var resultado = soloMias
+                ? publicaciones.findByReserva_Cliente_IdAndEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(actor.id(), limite)
+                : publicaciones.findByEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(limite);
         return new PublicacionesPagina(respuestas.convertir(resultado.getContent()), pagina, tamanio, resultado.hasNext());
     }
     public List<TourMasCompartidoRespuesta> toursMasCompartidos() {

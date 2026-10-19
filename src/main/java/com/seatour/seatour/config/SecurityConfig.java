@@ -54,9 +54,11 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/admin/experiencias", "/api/admin/experiencias/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/experiencias", "/api/experiencias/tours-mas-compartidos", "/api/experiencias/{id}",
+                                "/api/experiencias/autores/{autorId}/avatar",
                                 "/api/experiencias/{id}/comentarios",
                                 "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
                         .requestMatchers(HttpMethod.HEAD, "/api/experiencias", "/api/experiencias/tours-mas-compartidos", "/api/experiencias/{id}",
+                                "/api/experiencias/autores/{autorId}/avatar",
                                 "/api/experiencias/{id}/comentarios",
                                 "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/experiencias/{id}/me-gusta",
@@ -97,7 +99,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         // El resto de operaciones de usuarios es administrativo.
-                        .requestMatchers("/api/usuarios/me/preferencias").hasRole("CLIENTE")
+                        .requestMatchers("/api/usuarios/me/preferencias", "/api/usuarios/me/foto").hasRole("CLIENTE")
                         .requestMatchers(
                                 "/api/usuarios/**")
                         .hasRole("ADMIN")

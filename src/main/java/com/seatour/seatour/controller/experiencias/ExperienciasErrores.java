@@ -9,6 +9,12 @@ import org.springframework.web.bind.annotation.*;
 @Order(0)
 @RestControllerAdvice(basePackageClasses = PublicacionExperienciaController.class)
 public class ExperienciasErrores {
+    @ExceptionHandler(com.seatour.seatour.service.experiencias.LenguajeOfensivoException.class)
+    public ProblemDetail lenguajeOfensivo(com.seatour.seatour.service.experiencias.LenguajeOfensivoException error) {
+        var respuesta = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
+        respuesta.setProperty("codigo", "LENGUAJE_OFENSIVO");
+        return respuesta;
+    }
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ProblemDetail versionDesactualizada() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,

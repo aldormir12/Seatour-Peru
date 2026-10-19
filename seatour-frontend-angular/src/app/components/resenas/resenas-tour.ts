@@ -7,8 +7,15 @@ import { Tour } from '../../services/tours';
   selector: 'app-resenas-tour', imports: [DatePipe, DecimalPipe],
   template: `
     <div class="review-card-summary">
-      <span>★ {{ promedio() === null ? '—' : (promedio() | number:'1.1-2') }} ({{ cantidad() }})</span>
-      <button type="button" (click)="abrir(); $event.stopPropagation()">Ver reseñas &gt;</button>
+      <button type="button" (click)="abrir(); $event.stopPropagation()"
+        [class.review-unrated]="cantidad() === 0" aria-haspopup="dialog">
+        @if (cantidad() > 0) {
+          <span class="review-summary-star" aria-hidden="true">★</span>
+          <span>{{ promedio() | number:'1.1-1' }} · {{ cantidad() }} {{ cantidad() === 1 ? 'reseña' : 'reseñas' }}</span>
+        } @else {
+          Sin valoraciones
+        }
+      </button>
     </div>
     <dialog #modal class="review-dialog" aria-label="Reseñas del tour"
       (click)="$event.target === modal && cerrar()" (cancel)="$event.preventDefault(); cerrar()">

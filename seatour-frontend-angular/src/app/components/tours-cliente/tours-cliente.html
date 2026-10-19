@@ -3,19 +3,19 @@
   <!-- HERO -->
   <!-- ================================================== -->
 
-  <header class="relative h-[500px] overflow-hidden">
+  <header class="tours-hero relative min-h-[460px] overflow-hidden">
     <div
-      class="absolute left-0 top-0 h-[680px] w-full bg-cover bg-no-repeat [background-image:url('/images/dashboard/hero-cliente.png')] [background-position:center_80%]"
+      class="absolute left-0 top-0 h-full min-h-[680px] w-full bg-cover bg-no-repeat [background-image:url('/images/dashboard/hero-cliente.png')] [background-position:center_80%]"
     ></div>
 
     <!-- Mismo overlay EXACTO del Dashboard -->
     <div
-      class="absolute left-0 top-0 h-[680px] w-full bg-[linear-gradient(90deg,rgba(2,20,33,0.72)_0%,rgba(3,28,43,0.48)_42%,rgba(3,31,44,0.12)_74%,rgba(0,0,0,0.02)_100%)]"
+      class="absolute left-0 top-0 h-full min-h-[680px] w-full bg-[linear-gradient(90deg,rgba(2,20,33,0.72)_0%,rgba(3,28,43,0.48)_42%,rgba(3,31,44,0.12)_74%,rgba(0,0,0,0.02)_100%)]"
     ></div>
 
     <!-- Contenido -->
-    <div data-entrada-seccion class="relative z-10 mx-auto flex h-full w-[min(1200px,calc(100%-64px))] items-center">
-      <div class="max-w-[620px]">
+    <div data-entrada-seccion class="tours-hero-content relative z-10 mx-auto flex min-h-[460px] w-[min(1200px,calc(100%-64px))] items-center">
+      <div class="w-full">
         <p class="mb-3 text-[10px] font-bold uppercase tracking-[4px] text-[#79e4ff]">
           EXPLORA SEATOUR
         </p>
@@ -32,169 +32,73 @@
         <p class="mt-[18px] max-w-[560px] text-sm leading-[1.55] text-white/[0.84]">
           Encuentra experiencias únicas y descubre una nueva forma de vivir el mar de Piura.
         </p>
-        <!-- BUSCADOR -->
-        <div
-          class="mt-9 flex w-full max-w-[800px] items-center rounded-full border border-white/25 bg-white/95 p-1.5 shadow-[0_12px_35px_rgba(0,0,0,0.18)] backdrop-blur-md"
-        >
-          <div class="flex min-w-0 flex-1 items-center gap-3 px-4">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              class="h-5 w-5 shrink-0 text-[#087dab]"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" stroke-width="1.8" />
-              <path d="m16.5 16.5 4 4" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-
-            <input
-              #buscadorTours
-              type="search"
-              aria-label="Buscar experiencias"
-              [value]="busqueda()"
-              (input)="buscar(buscadorTours.value)"
-              (keydown.enter)="buscar(buscadorTours.value)"
-              placeholder="Busca una experiencia en el mar..."
-              class="min-w-0 flex-1 bg-transparent py-3 text-sm text-[#17384b] outline-none placeholder:text-slate-400"
-            />
-          </div>
-
-          <button
-            type="button"
-            (click)="buscar(buscadorTours.value)"
-            class="flex h-11 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-r from-[#0a2538] via-[#0b3650] to-[#087dab] px-6 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(8,45,65,0.22)] ring-1 ring-slate-200 transition duration-200 hover:-translate-y-0.5"
-          >
-            Buscar
+        <!-- BUSCADOR: mismo estilo visual que Inicio, filtros propios de Tours -->
+        <form class="tours-search-bar" (submit)="$event.preventDefault(); buscarExperiencias()" aria-label="Filtrar experiencias">
+          <label class="tours-search-field" for="fechaTours">
+            <svg class="tours-search-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            <span class="tours-search-content"><span class="tours-search-label">Fecha</span><select id="fechaTours" [value]="fechaFiltro()" (change)="fechaFiltro.set($any($event.target).value)">
+<option value="">Cualquier fecha</option>
+@for (fecha of fechasDisponibles(); track fecha) { <option [value]="fecha">{{ etiquetaFecha(fecha) }}</option> }
+</select></span>
+          </label>
+          <label class="tours-search-field" for="horarioTours">
+            <svg class="tours-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="tours-search-content"><span class="tours-search-label">Horario</span><select id="horarioTours" [value]="horarioFiltro()" (change)="horarioFiltro.set($any($event.target).value)">
+<option value="">Cualquier horario</option><option value="manana">Ma&#241;ana (antes de 12:00)</option><option value="tarde">Tarde (desde 12:00)</option>
+</select></span>
+          </label>
+          <label class="tours-search-field" for="interesesTours">
+            <svg class="tours-search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12 12 4Z"/><circle cx="12" cy="12" r="2"/></svg>
+            <span class="tours-search-content"><span class="tours-search-label">Intereses</span><select id="interesesTours" [value]="categoriaSeleccionada() ?? ''" (change)="seleccionarCategoria($any($event.target).value ? +$any($event.target).value : null)">
+<option value="">Todos</option>
+@for (categoria of categoriasDisponibles(); track categoria.id) { <option [value]="categoria.id">{{ categoria.nombre }}</option> }
+</select></span>
+          </label>
+          <button class="tours-search-button bg-sky-600 hover:bg-sky-700" type="submit" [disabled]="cargando() || consultandoDisponibilidad()" [attr.aria-busy]="consultandoDisponibilidad()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            Buscar experiencias
           </button>
+        </form>
+        <div class="tours-search-status" aria-live="polite">
+          @if (consultandoDisponibilidad()) { <span>Consultando salidas disponibles...</span> }
+          @if (errorDisponibilidad()) { <span>{{ errorDisponibilidad() }}</span> }
+          @if (hayFiltros()) { <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button> }
         </div>
-        @if (!cargando() && !error()) {
-          <div class="mt-6 flex items-center gap-2.5 text-sm text-white/75">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              class="h-[18px] w-[18px] text-[#62dafa]"
-              aria-hidden="true"
-            >
-              <path
-                d="M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-              <path
-                d="M3 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-              <path d="M12 4v8M8 8h8" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-
-            <span>
-              {{ toursFiltrados().length }}
-              {{
-                toursFiltrados().length === 1
-                  ? 'experiencia disponible'
-                  : 'experiencias disponibles'
-              }}
-            </span>
-          </div>
-        }
       </div>
     </div>
   </header>
 
-  <!-- FILTROS POR CATEGORÍA -->
-  <section class="border-b border-slate-100 bg-white">
-    <div data-entrada-seccion class="mx-auto w-[min(1200px,calc(100%-64px))] py-5">
-      <div class="flex items-center gap-3 overflow-x-auto pb-1">
-        <!-- TODOS -->
-        <button
-          type="button"
-          (click)="seleccionarCategoria(null)"
-          class="flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition"
-          [class.bg-[#0a3047]]="categoriaSeleccionada() === null"
-          [class.text-white]="categoriaSeleccionada() === null"
-          [class.shadow-md]="categoriaSeleccionada() === null"
-          [class.bg-slate-100]="categoriaSeleccionada() !== null"
-          [class.text-[#17384b]]="categoriaSeleccionada() !== null"
-          [class.hover:bg-slate-200]="categoriaSeleccionada() !== null"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            class="h-[18px] w-[18px]"
-            aria-hidden="true"
-          >
-            <rect x="4" y="4" width="6" height="6" rx="1" stroke-width="1.8" />
-            <rect x="14" y="4" width="6" height="6" rx="1" stroke-width="1.8" />
-            <rect x="4" y="14" width="6" height="6" rx="1" stroke-width="1.8" />
-            <rect x="14" y="14" width="6" height="6" rx="1" stroke-width="1.8" />
-          </svg>
-
-          <span>Todos</span>
-        </button>
-
-        <!-- CATEGORÍAS REALES -->
-        @for (categoria of categoriasDisponibles(); track categoria.id) {
-          <button
-            type="button"
-            (click)="seleccionarCategoria(categoria.id)"
-            class="flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition"
-            [class.bg-[#0a3047]]="categoriaSeleccionada() === categoria.id"
-            [class.text-white]="categoriaSeleccionada() === categoria.id"
-            [class.shadow-md]="categoriaSeleccionada() === categoria.id"
-            [class.bg-slate-100]="categoriaSeleccionada() !== categoria.id"
-            [class.text-[#17384b]]="categoriaSeleccionada() !== categoria.id"
-            [class.hover:bg-slate-200]="categoriaSeleccionada() !== categoria.id"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              class="h-[18px] w-[18px]"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 15c2-2 4-2 6 0s4 2 6 0 4-2 4-2"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-              <path
-                d="M4 19c2-2 4-2 6 0s4 2 6 0 4-2 4-2"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-            </svg>
-
-            <span>{{ categoria.nombre }}</span>
-          </button>
-        }
-      </div>
-
-      <!-- CONTADOR -->
-      <p class="mt-5 text-sm font-semibold text-[#17384b]">
-        {{ toursFiltrados().length }}
-        {{ toursFiltrados().length === 1 ? 'experiencia encontrada' : 'experiencias encontradas' }}
-      </p>
-    </div>
-  </section>
   <!-- ================================================== -->
   <!-- CONTENIDO / EXPLORAR -->
   <!-- ================================================== -->
 
   <section
     data-entrada-seccion
-    class="mx-auto w-[min(1200px,calc(100%-64px))] pt-5 pb-12 sm:pt-6 sm:pb-14 lg:pt-6 lg:pb-16"
+    class="mx-auto w-[min(1200px,calc(100%-64px))] pt-6 pb-12 sm:pt-7 sm:pb-14 lg:pb-16"
     aria-label="Catálogo de tours"
-    [attr.aria-busy]="cargando()"
+    [attr.aria-busy]="cargandoResultados()"
   >
+    <header class="mb-5 flex items-center gap-3 sm:mb-6 sm:gap-4">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600" aria-hidden="true">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <h2 class="text-lg font-semibold tracking-tight text-[#17384b] sm:text-xl" aria-live="polite" aria-atomic="true">
+          @if (cargandoResultados()) { Buscando experiencias... }
+          @else if (errorResultados()) { No pudimos consultar las experiencias }
+          @else { {{ toursFiltrados().length }} {{ toursFiltrados().length === 1 ? 'experiencia encontrada' : 'experiencias encontradas' }} }
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">Descubre el norte desde el mar y encuentra tu siguiente aventura.</p>
+      </div>
+    </header>
+
     <!-- ================================================== -->
     <!-- CARGANDO -->
     <!-- ================================================== -->
 
-    @if (cargando()) {
+    @if (cargandoResultados()) {
       <div
         class="flex min-h-[300px] flex-col items-center justify-center rounded-[24px] border border-slate-200 bg-white px-6 text-center"
         role="status"
@@ -214,7 +118,7 @@
     <!-- ERROR -->
     <!-- ================================================== -->
 
-    @else if (error()) {
+    @else if (errorResultados()) {
       <div
         class="flex min-h-[300px] flex-col items-center justify-center rounded-[24px] border border-red-100 bg-red-50/40 px-6 text-center"
         role="alert"
@@ -238,13 +142,13 @@
         <h2 class="mt-4 text-xl font-semibold text-slate-900">No se pudo cargar el catálogo</h2>
 
         <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">
-          {{ error() }}
+          {{ errorResultados() }}
         </p>
 
         <button
           type="button"
           (click)="cargar()"
-          class="mt-6 rounded-full border-[3px] border-white bg-gradient-to-r from-[#0a2538] via-[#0b3650] to-[#087dab] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(8,45,65,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(8,45,65,0.24)]"
+          class="mt-6 rounded-full border-[3px] border-white bg-sky-600 hover:bg-sky-700 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(8,45,65,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(8,45,65,0.24)]"
         >
           Reintentar
         </button>
@@ -281,7 +185,7 @@
         <p class="mt-2 text-sm text-slate-500">
           {{
             tours().length
-              ? 'Prueba con otro nombre, descripción o categoría, o borra la búsqueda para ver todas las experiencias.'
+              ? 'Prueba otra fecha, horario o categoría, o limpia los filtros para ver todas las experiencias.'
               : 'Vuelve más adelante para descubrir nuevos tours.'
           }}
         </p>
@@ -303,15 +207,15 @@
         }
         @for (tour of toursFiltrados(); track tour.id; let indice = $index) {
           <article [id]="'tour-' + tour.id"
-            class="flex w-full flex-col overflow-hidden rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_8px_28px_rgba(15,45,62,0.07)] transition-shadow duration-300 hover:shadow-[0_12px_34px_rgba(15,45,62,0.10)] md:h-[240px] md:flex-row md:items-stretch md:gap-7 lg:[&:nth-child(even)]:flex-row-reverse"
+            class="flex w-full flex-col overflow-hidden rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_8px_28px_rgba(15,45,62,0.07)] transition-shadow duration-300 hover:shadow-[0_12px_34px_rgba(15,45,62,0.10)] md:min-h-[240px] md:flex-row md:items-stretch md:gap-7 lg:[&:nth-child(even)]:flex-row-reverse"
           >
             <!-- ================================================== -->
             <!-- IMAGEN -->
             <!-- ================================================== -->
 
-            <div class="w-full shrink-0 md:h-full md:w-[410px] lg:w-[460px]">
+            <div class="w-full shrink-0 md:relative md:min-h-[208px] md:w-[410px] lg:w-[460px]">
               <div
-                class="group relative aspect-[16/9] h-full overflow-hidden rounded-[16px] bg-slate-100 md:aspect-auto"
+                class="group relative aspect-[16/9] h-full overflow-hidden rounded-[16px] bg-slate-100 md:absolute md:inset-0 md:aspect-auto"
               >
                 @if (tour.imagenUrl && !imagenesFallidas().has(tour.id)) {
                   <img
@@ -405,7 +309,7 @@
                 <!-- DESCRIPCIÓN -->
 
                 <p
-                  class="mt-3 line-clamp-2 max-w-[440px] text-[13px] leading-[1.55] text-slate-500"
+                  class="mt-3 line-clamp-2 min-h-10 max-w-[440px] shrink-0 whitespace-normal break-words text-left text-[13px] leading-5 text-slate-500"
                 >
                   {{ tour.descripcion }}
                 </p>
@@ -493,7 +397,7 @@
                   type="button"
                   (click)="abrirTour(tour)"
                   [attr.aria-label]="'Ver experiencia: ' + tour.nombre"
-                  class="group mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full border-[3px] border-white bg-gradient-to-r from-[#0a2538] via-[#0b3650] to-[#087dab] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(8,45,65,0.16)] ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-[0_9px_22px_rgba(8,45,65,0.22)]"
+                  class="group mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full border-0 bg-sky-600 hover:bg-sky-700 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(8,45,65,0.16)] outline-none transition hover:-translate-y-0.5 hover:shadow-[0_9px_22px_rgba(8,45,65,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                 >
                   <span> Ver experiencia </span>
 

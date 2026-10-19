@@ -2,15 +2,23 @@
 .plan-boton { width: 100%; border: 0; border-radius: 14px; padding: 14px 16px; background: #087dab; color: white; font-size: 13px; font-weight: 600; cursor: pointer; }
 .plan-boton:hover { background: #06668d; }
 button:disabled { opacity: .5; cursor: not-allowed; }
-.plan-abrir { margin-top: 16px; }
 .plan-checkout { position: fixed; inset: 0; margin: 0 0 0 auto; width: 430px; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; background: white; color: #102d41; box-shadow: 0 30px 90px rgb(0 0 0 / .2); }
 .plan-checkout::backdrop { background: rgb(0 0 0 / .35); backdrop-filter: blur(6px); }
 .plan-contenido { display: flex; flex-direction: column; height: 100%; }
 .plan-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid #e8eff3; }
+.plan-cabecera-pago { flex-shrink: 0; gap: 10px; padding: 12px 20px; }
+.plan-miniatura { width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; object-fit: cover; }
+.plan-identidad { min-width: 0; flex: 1; }
+.plan-cabecera-pago .plan-etiqueta { margin-bottom: 2px; font-size: 10px; letter-spacing: .06em; }
+.plan-cabecera-pago h2 { font-size: 15px; line-height: 1.4; }
+.plan-cabecera-pago .plan-cerrar { flex-shrink: 0; }
 .plan-etiqueta { margin: 0 0 5px; font-size: 10px; color: #087dab; }
 h2 { margin: 0; font-size: 21px; font-weight: 700; }
 .plan-cerrar { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f1f5f9; color: #607887; font-size: 24px; cursor: pointer; }
 .plan-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
+.plan-cuerpo-pago { padding-top: 16px; }
+.plan-cuerpo-pago .plan-metodo-inicio { margin-top: 0; margin-bottom: 10px; }
+.plan-cuerpo-pago .plan-formulario { margin-top: 16px; margin-bottom: 24px; }
 label { display: block; font-size: 12px; font-weight: 500; color: #607887; }
 input { display: block; width: 100%; min-width: 0; box-sizing: border-box; margin: 8px 0 14px; padding: 12px; border: 1px solid #dfe9ef; border-radius: 12px; font-size: 14px; color: #102d41; outline: none; }
 input:focus { border-color: #087dab; box-shadow: 0 0 0 2px rgb(8 125 171 / .1); }
@@ -38,16 +46,20 @@ input:focus { border-color: #087dab; box-shadow: 0 0 0 2px rgb(8 125 171 / .1); 
 .plan-metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .plan-metodos button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 1px solid #dfe9ef; border-radius: 14px; background: white; color: #607887; cursor: pointer; font-size: 13px; font-weight: 600; }
 .plan-metodos button.seleccionado { border-color: #087dab; background: #f0f9ff; color: #087dab; }
-.plan-metodos img { width: 32px; height: 24px; object-fit: contain; }
+.plan-metodos img, .plan-metodos svg { width: 22px; height: 22px; flex-shrink: 0; object-fit: contain; }
+.plan-metodos svg { color: #164f63; }
 .plan-formulario { margin-top: 20px; }
 .plan-metodo-titulo { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px; border-radius: 14px; background: #f8fafc; font-size: 14px; font-weight: 600; }
 .plan-metodo-titulo img { width: 40px; height: 32px; object-fit: contain; }
 .plan-datos-tarjeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .plan-error { margin: 6px 0; color: #b91c1c; font-size: 12px; line-height: 1.6; }
 .plan-alerta { margin-top: 18px; padding: 12px; border-radius: 12px; background: #fef2f2; }
-.plan-pie { padding: 20px; border-top: 1px solid #e8eff3; }
+.plan-pie { flex-shrink: 0; padding: 20px; border-top: 1px solid #e8eff3; }
 .plan-confirmacion h3 { color: #087dab; font-size: 20px; font-weight: 700; }
 .plan-confirmacion p { font-size: 13px; line-height: 1.6; }
+.reserva-confirmacion-yape-entrada { animation: reserva-yape-entrada 300ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes reserva-yape-entrada { from { opacity: .12; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .reserva-confirmacion-yape-entrada { animation: none; } }
 .plan-procesando { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: rgb(240 249 252 / .84); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-align: center; cursor: wait; animation: plan-aparecer 240ms ease-out; }
 .plan-spinner { width: 64px; height: 64px; border: 4px solid #cce8f0; border-top-color: #087dab; border-right-color: #20b7c9; border-radius: 50%; animation: plan-girar 1s linear infinite; }
 .plan-procesando strong { margin-top: 24px; font-size: 20px; }

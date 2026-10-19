@@ -1,3 +1,4 @@
+import { compararSalidas } from '../../services/orden-listados';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -585,18 +586,7 @@ export class AdminSalidas {
             coincideEmbarcacion
           );
         })
-        .sort((a, b) => {
-
-          const fechaA =
-            `${a.fecha}T${a.horaSalida}`;
-
-          const fechaB =
-            `${b.fecha}T${b.horaSalida}`;
-
-          return fechaA.localeCompare(
-            fechaB
-          );
-        });
+        .sort(compararSalidas);
     });
 
 

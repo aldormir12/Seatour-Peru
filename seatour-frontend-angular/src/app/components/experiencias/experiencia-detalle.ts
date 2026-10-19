@@ -1,3 +1,4 @@
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { fechaRelativaExperiencia } from './fecha-relativa-experiencia';
 import { DOCUMENT } from '@angular/common';
@@ -15,7 +16,7 @@ import { ComentariosExperiencia } from './comentarios-experiencia';
 import { MeGustaExperiencia } from './me-gusta-experiencia';
 
 @Component({
-  selector: 'app-experiencia-detalle', standalone: true, imports: [EditorExperiencia, CarruselExperiencia, ComentariosExperiencia, MeGustaExperiencia],
+  selector: 'app-experiencia-detalle', standalone: true, imports: [AvatarUsuario, EditorExperiencia, CarruselExperiencia, ComentariosExperiencia, MeGustaExperiencia],
   templateUrl: './experiencia-detalle.html', styleUrl: './experiencia-detalle.css'
 })
 export class ExperienciaDetalle implements OnInit {

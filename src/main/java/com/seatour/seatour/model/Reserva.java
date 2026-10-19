@@ -15,7 +15,7 @@ public class Reserva {
     // Identifica únicamente las reservas de un checkout del Plan del día y sus reintentos.
     @Column(name = "plan_operacion_id", length = 36)
     private String planOperacionId;
-    public void asociarPlan(java.util.UUID operacionId) { this.planOperacionId = operacionId.toString(); }
+    public void asociarPlan(java.util.UUID operacionId) { this.planOperacionId = operacionId.toString(); this.venceEn = null; }
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cliente_id", nullable = false, updatable = false)
     private Usuario cliente;
@@ -34,6 +34,19 @@ public class Reserva {
     private Instant creadaEn;
     private Instant confirmadaEn;
     private Instant canceladaEn;
+    @Column(name = "vence_en") private Instant venceEn;
+    private Boolean vencida;
+    public Instant getVenceEn() {
+        if (perteneceAPlan()) return null;
+        var inicio = salida.getFecha().atTime(salida.getHoraSalida())
+                .atZone(java.time.ZoneId.of("America/Lima")).toInstant();
+        var limite = venceEn == null ? creadaEn.plusSeconds(15 * 60) : venceEn;
+        return limite.isBefore(inicio) ? limite : inicio;
+    }
+    public void inicializarVencimiento() { if (!perteneceAPlan()) venceEn = getVenceEn(); }
+    public boolean isVencida() { return Boolean.TRUE.equals(vencida); }
+    public void vencer() { cancelar(); vencida = true; }
+
 
     @Column private Integer ninos;
     @Column private Integer adultos;
@@ -68,6 +81,7 @@ public class Reserva {
         this.precioTotal = precio.multiply(BigDecimal.valueOf(pasajeros));
         this.estado = EstadoReserva.PENDIENTE;
         this.creadaEn = Instant.now();
+        inicializarVencimiento();
     }
     // Solo las reservas activas al reprogramar reciben este derecho; las anteriores quedan null.
     @Column(name = "cancelacion_excepcional_hasta")

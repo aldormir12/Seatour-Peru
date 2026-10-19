@@ -4,6 +4,10 @@ import com.seatour.seatour.model.experiencias.PublicacionExperiencia;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PublicacionExperienciaRepository extends JpaRepository<PublicacionExperiencia, Long> {
+    @org.springframework.data.jpa.repository.Query("select count(p) > 0 from PublicacionExperiencia p where p.reserva.cliente.id = :autorId "
+            + "and p.reserva.cliente.activo = true and p.eliminadaEn is null and p.oculta = false")
+    boolean tieneAutorVisible(@org.springframework.data.repository.query.Param("autorId") Long autorId);
+
     boolean existsByReserva_IdAndEliminadaEnIsNull(Long reservaId);
 
     @org.springframework.data.jpa.repository.Query(
@@ -25,6 +29,11 @@ public interface PublicacionExperienciaRepository extends JpaRepository<Publicac
     org.springframework.data.domain.Slice<PublicacionExperiencia>
         findByEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(
             org.springframework.data.domain.Pageable pagina);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"reserva.cliente", "reserva.salida.tour"})
+    org.springframework.data.domain.Slice<PublicacionExperiencia>
+        findByReserva_Cliente_IdAndEliminadaEnIsNullAndOcultaFalseOrderByCreadaEnDescIdDesc(
+            Long clienteId, org.springframework.data.domain.Pageable pagina);
 
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"reserva.cliente", "reserva.salida.tour"})
     java.util.Optional<PublicacionExperiencia> findByIdAndEliminadaEnIsNullAndOcultaFalse(Long id);

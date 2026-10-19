@@ -19,8 +19,11 @@ public class PublicacionExperienciaController {
     }
     @GetMapping
     public ResponseEntity<PublicacionesPagina> feed(@RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "20") int tamanio) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(consultas.feed(pagina, tamanio));
+            @RequestParam(defaultValue = "20") int tamanio,
+            @RequestParam(defaultValue = "false") boolean soloMias,
+            @AuthenticationPrincipal UsuarioPrincipal actor) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(consultas.feed(pagina, tamanio, soloMias, actor == null ? null : actor.datos()));
     }
     @GetMapping("/tours-mas-compartidos")
     public ResponseEntity<java.util.List<TourMasCompartidoRespuesta>> toursMasCompartidos() {

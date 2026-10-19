@@ -6,26 +6,36 @@
 .review-card-summary {
   display: flex;
   align-items: center;
-  gap: 6px;
   margin: 2px 0;
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
-  color: #087dab;
-}
-
-.review-card-summary span {
-  font-weight: 700;
+  color: #526577;
 }
 
 .review-card-summary button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 0;
+  border-radius: 3px;
   background: transparent;
-  color: #087dab;
+  color: inherit;
   cursor: pointer;
   padding: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.review-card-summary .review-summary-star {
+  color: #c6a15a;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.review-card-summary .review-unrated {
+  color: #88939e;
+  font-weight: 400;
 }
 
 /* MODAL */
@@ -203,6 +213,14 @@ p {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
+}
+
+.review-dialog .automatic-rating-score {
+  color: #102d41;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .own-rating::before {

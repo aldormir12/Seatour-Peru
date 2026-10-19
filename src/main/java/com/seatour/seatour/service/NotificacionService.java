@@ -79,7 +79,7 @@ public class NotificacionService {
         var publicacionId = anterior.getPublicacionExperienciaId();
         String tipo = anterior.getTipo();
         gruposExperiencias.normalizarUsuario(usuarioId);
-        if (publicacionId != null) {
+        if (publicacionId != null && !"EXPERIENCIA_RESPUESTA".equals(tipo)) {
             id = notificaciones.findByUsuario_IdAndClaveDeduplicacion(usuarioId, tipo + ":" + publicacionId + ":GRUPO")
                     .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "El grupo ya no tiene interacciones activas")).getId();
         }

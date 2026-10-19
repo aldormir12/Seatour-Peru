@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../../services/preferencias.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, effect, inject, input, output, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,14 +28,20 @@ export class MejorOpcionHoyComponent {
   readonly error = signal('');
 
   private readonly intelligence = inject(IntelligenceService);
+  private readonly preferencias = inject(PreferenciasService);
+  private readonly revisionPreferencias = signal(0);
   private readonly salidas = inject(SalidasService);
   private readonly destroy = inject(DestroyRef);
   private consultaDisponibilidad?: Subscription;
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor() {
+    this.preferencias.actualizadas.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.revisionPreferencias.update(revision => revision + 1);
+    });
     effect(onCleanup => {
       const fecha = this.fecha();
+      this.revisionPreferencias();
 
       this.respuesta.set(null);
       this.error.set('');

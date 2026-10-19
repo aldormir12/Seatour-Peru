@@ -22,37 +22,69 @@ public class ComentarioExperienciaService {
     private final PropiedadPublicacionService publicaciones;
     private final UsuarioRepository usuarios;
     private final AvisoExperienciaService avisos;
+    private final LenguajeExperienciaValidator lenguaje;
+    private final com.seatour.seatour.service.NotificacionService notificaciones;
     public ComentarioExperienciaService(ComentarioExperienciaRepository comentarios,
             PublicacionExperienciaRepository consultas, PropiedadPublicacionService publicaciones,
-            UsuarioRepository usuarios, AvisoExperienciaService avisos) {
+            UsuarioRepository usuarios, AvisoExperienciaService avisos, com.seatour.seatour.service.NotificacionService notificaciones,
+            LenguajeExperienciaValidator lenguaje) {
         this.comentarios = comentarios; this.consultas = consultas; this.publicaciones = publicaciones;
-        this.usuarios = usuarios; this.avisos = avisos;
+        this.usuarios = usuarios; this.avisos = avisos; this.notificaciones = notificaciones;
+        this.lenguaje = lenguaje;
     }
     @Transactional(readOnly = true)
     public ComentariosPagina listar(Long id, int pagina, int tamanio) {
+        return listar(id, pagina, tamanio, null);
+    }
+    @Transactional(readOnly = true)
+    public ComentariosPagina listar(Long id, int pagina, int tamanio, Long principalId) {
         PropiedadPublicacionService.validarId(id);
         validarPagina(pagina, tamanio);
         consultas.findByIdAndEliminadaEnIsNullAndOcultaFalse(id)
                 .orElseThrow(PropiedadPublicacionService::noEncontrada);
-        var resultado = comentarios.findByPublicacion_IdAndEliminadaEnIsNullAndOcultoFalseOrderByCreadaEnAscIdAsc(
-                id, PageRequest.of(pagina, tamanio));
-        return new ComentariosPagina(resultado.getContent().stream().map(ComentarioExperienciaService::respuesta).toList(),
+        if (principalId != null) principalVisible(id, principalId);
+        var resultado = comentarios.listarHilo(id, principalId, PageRequest.of(pagina, tamanio));
+        var cantidades = new java.util.HashMap<Long, Long>();
+        if (principalId == null && !resultado.isEmpty()) comentarios.contarRespuestas(
+                resultado.getContent().stream().map(ComentarioExperiencia::getId).toList())
+                .forEach(c -> cantidades.put(c.getPublicacionId(), c.getCantidad()));
+        return new ComentariosPagina(resultado.getContent().stream().map(c -> respuesta(c, cantidades.getOrDefault(c.getId(), 0L))).toList(),
                 pagina, tamanio, resultado.hasNext());
     }
     public ComentarioRespuesta crear(Long id, @Valid ComentarioSolicitud datos, LoginRespuesta actor) {
         PropiedadPublicacionService.exigirAutenticado(actor);
         var publicacion = publicaciones.bloquear(id);
         PropiedadPublicacionService.exigirVisible(publicacion);
+        var principal = datos.principalId() == null ? null : principalVisible(id, datos.principalId());
+        lenguaje.validar(datos.texto());
         var comentario = comentarios.saveAndFlush(new ComentarioExperiencia(publicacion,
-                usuarios.getReferenceById(actor.id()), datos.texto()));
+                usuarios.getReferenceById(actor.id()), datos.texto(), principal));
+        // Reservar destinatarios en orden antes de emitir los dos avisos de una respuesta.
+        var destinatarios = new java.util.TreeSet<Long>();
+        Long autorPublicacion = publicacion.getReserva().getCliente().getId();
+        if (!autorPublicacion.equals(actor.id())) destinatarios.add(autorPublicacion);
+        if (principal != null && !principal.getAutor().getId().equals(actor.id())) destinatarios.add(principal.getAutor().getId());
+        destinatarios.forEach(destinatario -> usuarios.bloquearPorId(destinatario).orElseThrow());
         avisos.comentario(publicacion, actor, comentario.getId());
+        if (principal != null && !principal.getAutor().getId().equals(actor.id())) {
+            notificaciones.generar(principal.getAutor().getId(), "EXPERIENCIA_RESPUESTA:" + id + ":" + comentario.getId(),
+                    "EXPERIENCIA_RESPUESTA", "Respondieron a tu comentario", "Alguien respondió a tu comentario en una experiencia.");
+        }
         return respuesta(comentario);
+    }
+    private ComentarioExperiencia principalVisible(Long id, Long principalId) {
+        PropiedadPublicacionService.validarId(principalId);
+        return comentarios.findByIdAndPublicacion_Id(principalId, id)
+                .filter(c -> c.getPrincipal() == null && c.getEliminadaEn() == null && !c.isOculto())
+                .orElseThrow(ComentarioExperienciaService::noEncontrado);
     }
     public ComentarioRespuesta editar(Long id, Long comentarioId, @Valid ComentarioEdicion datos, LoginRespuesta actor) {
         var comentario = bloquearPropio(id, comentarioId, actor);
         if (comentario.getEliminadaEn() != null || comentario.isOculto()) throw noEncontrado();
         if (comentario.getVersion() != datos.version())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El comentario cambió. Vuelve a consultarlo antes de editar");
+        if (comentario.getPrincipal() != null) principalVisible(id, comentario.getPrincipal().getId());
+        lenguaje.validar(datos.texto());
         comentario.editar(datos.texto());
         comentarios.flush();
         return respuesta(comentario);
@@ -73,8 +105,12 @@ public class ComentarioExperienciaService {
         return comentario;
     }
     public static ComentarioRespuesta respuesta(ComentarioExperiencia comentario) {
+        return respuesta(comentario, 0);
+    }
+    private static ComentarioRespuesta respuesta(ComentarioExperiencia comentario, long totalRespuestas) {
         return new ComentarioRespuesta(comentario.getId(), comentario.getAutor().getNombre(),
-                comentario.getTexto(), comentario.getCreadaEn(), comentario.getActualizadaEn(), comentario.getVersion(), comentario.getAutor().getId());
+                comentario.getTexto(), comentario.getCreadaEn(), comentario.getActualizadaEn(), comentario.getVersion(), comentario.getAutor().getId(),
+                comentario.getPrincipal() == null ? null : comentario.getPrincipal().getId(), totalRespuestas);
     }
     public static void validarPagina(int pagina, int tamanio) {
         if (pagina < 0 || tamanio < 1 || tamanio > 50)

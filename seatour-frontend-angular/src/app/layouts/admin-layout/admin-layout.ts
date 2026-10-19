@@ -46,8 +46,8 @@ export class AdminLayout implements OnInit, OnDestroy {
     const aceptado = await this.confirmacion.confirmar({
       titulo: activar ? 'Activar Modo Demo' : 'Desactivar Modo Demo',
       mensaje: activar
-        ? 'Las nuevas salidas serán DEMO.\n\nPara crear: se omiten fecha futura, horizonte de 45 días, horario de 06:00 a 19:00 y solapamientos de embarcación (buffer de 60 minutos) y operador.\n\nPara iniciar: se omiten pasajeros obligatorios, límites del intervalo programado, solapamientos y otra salida en curso en la embarcación.\n\nSe mantienen recursos válidos y activos, capacidad, autenticación, roles y transiciones. Edición y cierre mantienen sus validaciones.\n\nADMIN configura la salida y el OPERADOR asignado puede verla, iniciar/completar y transmitir. CLIENTE solo la verá en SeaTour Live con transmisión real activa. Se excluye de Activas, Historial, Intelligence y recomendaciones normales.'
-        : 'Se bloquearán nuevas acciones demo y se ocultarán sus salidas. Las nuevas salidas volverán a usar todas las validaciones normales. Las salidas demo existentes conservarán su marca y no se convertirán en salidas normales.',
+        ? 'Las nuevas salidas serán de demostración y no admitirán reservas. Podrás iniciarlas sin pasajeros para preparar las transmisiones de SeaTour Live.'
+        : 'Se ocultarán las salidas de demostración y se detendrán sus transmisiones. Las nuevas salidas seguirán la programación habitual',
       variante: 'warning',
       textoConfirmar: activar ? 'Activar Modo Demo' : 'Desactivar Modo Demo'
     });
@@ -61,7 +61,7 @@ export class AdminLayout implements OnInit, OnDestroy {
       error: () => {
         this.demo.cambiando.set(false);
         this.demo.consultar();
-        this.toast.error('No se pudo cambiar Modo Demo.');
+        this.toast.error('No se pudo cambiar el Modo Demo.');
       }
     });
   }

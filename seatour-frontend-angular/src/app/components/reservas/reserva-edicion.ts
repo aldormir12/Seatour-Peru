@@ -1,4 +1,5 @@
-import { Component, DestroyRef, effect, input, output, inject, signal } from '@angular/core';
+import { presentarMovimiento } from './historial-economico';
+import { Component, DestroyRef, computed, effect, input, output, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -19,6 +20,8 @@ export class ReservaEdicionComponent {
   private readonly api = inject(ReservasService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
+  readonly historialCliente = computed(() => this.auth.usuario()?.rol === 'CLIENTE');
+  readonly movimientos = computed(() => (this.reserva().historialEconomico ?? []).map(presentarMovimiento));
   readonly editando = signal(false);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
@@ -86,7 +89,7 @@ export class ReservaEdicionComponent {
     this.guardando.set(true); this.error.set('');
     this.api.modificar(this.reserva().id, this.cantidades, this.seleccion, this.total(), this.revision).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.guardando.set(false); this.editando.set(false); this.actualizada.emit(r);
-        this.mensaje.set(r.pagada ? 'Reserva actualizada. El ajuste económico registrado es simulado.' : 'Reserva actualizada.'); },
+        this.mensaje.set(r.pagada ? 'Reserva actualizada.' : 'Reserva actualizada.'); },
       error: e => { this.guardando.set(false); this.error.set(errorReserva(e)); }
     });
   }

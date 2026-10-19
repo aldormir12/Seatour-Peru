@@ -32,7 +32,19 @@ public class SalidaProgramadaService {
         this.notificaciones = notificaciones;
     }
 
-    public List<SalidaProgramada> listarTodas() { return salidas.findAll(); }
+    public List<SalidaProgramada> listarTodas() { return ordenarGestion(salidas.findAll()); }
+
+    private static int prioridadListado(SalidaProgramada salida) {
+        return salida.getEstado() == EstadoSalida.EN_CURSO ? 0 : salida.getEstado() == EstadoSalida.PROGRAMADA ? 1 : 2;
+    }
+    private static List<SalidaProgramada> ordenarGestion(List<SalidaProgramada> lista) {
+        var fecha = java.util.Comparator.comparing(SalidaProgramada::getFecha)
+                .thenComparing(SalidaProgramada::getHoraSalida).thenComparing(SalidaProgramada::getId);
+        return lista.stream().sorted((a, b) -> {
+            int grupo = Integer.compare(prioridadListado(a), prioridadListado(b));
+            return grupo != 0 ? grupo : (prioridadListado(a) == 2 ? fecha.reversed() : fecha).compare(a, b);
+        }).toList();
+    }
 
     public List<SalidaProgramada> listarDemo() {
         return modoDemo.activo() ? salidas.listarDemo() : List.of();
@@ -47,7 +59,7 @@ public class SalidaProgramadaService {
 
     public List<SalidaProgramada> listarPropias(com.seatour.seatour.dto.LoginRespuesta actor) {
         if (!"OPERADOR".equals(actor.rol())) throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
-        return salidas.listarPropiasVisibles(actor.id(), modoDemo.activo());
+        return ordenarGestion(salidas.listarPropiasVisibles(actor.id(), modoDemo.activo()));
     }
 
     public SalidaProgramada buscarPropia(Long id, com.seatour.seatour.dto.LoginRespuesta actor) {

@@ -6,7 +6,7 @@
 }
 
 :host:has(app-reservas-lista) {
-  background: #071923;
+  background: #f4f8fb;
 }
 
 :host.cliente-sin-hero {
@@ -62,5 +62,17 @@
     height: 285px;
     background-size: auto 760px;
     background-position: 58% top;
+  }
+}
+
+/* Mantener el encuadre original: recortar el hero de reservas solo por abajo. */
+:host:has(app-reservas-lista) .cliente-hero {
+  height: 680px;
+  clip-path: inset(0 0 max(0px, calc(680px - var(--cliente-hero-height, 300px))) 0);
+}
+@media (max-width: 720px) {
+  :host:has(app-reservas-lista) .cliente-hero {
+    height: 760px;
+    clip-path: inset(0 0 max(0px, calc(760px - var(--cliente-hero-height, 300px))) 0);
   }
 }

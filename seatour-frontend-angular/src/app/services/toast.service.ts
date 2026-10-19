@@ -5,6 +5,7 @@ export interface Toast {
   id: number;
   type: ToastType;
   message: string;
+  title?: string;
   leaving?: boolean;
 }
 
@@ -17,13 +18,13 @@ export class ToastService implements OnDestroy {
 
   private readonly exitTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
-  show(type: ToastType, message: string, duration = type === 'error' || type === 'warning' ? 6000 : 4000): number {
-    const duplicate = this.items().find(item => item.type === type && item.message === message);
+  show(type: ToastType, message: string, duration = type === 'error' || type === 'warning' ? 6000 : 4000, title?: string): number {
+    const duplicate = this.items().find(item => item.type === type && item.message === message && item.title === title);
     if (duplicate) return duplicate.id;
     // Discard immediately on overflow to keep at most three rendered cards.
     if (this.items().length >= 3) this.remove(this.items()[0].id);
     const id = ++this.sequence;
-    this.items.update(items => [...items, { id, type, message }]);
+    this.items.update(items => [...items, { id, type, message, title }]);
     if (duration > 0) {
       this.timers.set(id, setTimeout(() => this.dismiss(id), duration));
     }
@@ -33,6 +34,7 @@ export class ToastService implements OnDestroy {
   success(message: string) { return this.show('success', message); }
   error(message: string) { return this.show('error', message); }
   warning(message: string) { return this.show('warning', message); }
+  contenidoNoPermitido(message: string) { return this.show('warning', message, 6000, 'Contenido no permitido'); }
   info(message: string) { return this.show('info', message); }
 
   dismiss(id: number): void {

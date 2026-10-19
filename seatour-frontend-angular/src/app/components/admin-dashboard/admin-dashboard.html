@@ -134,7 +134,7 @@
             </span>
           </div>
 
-          <p class="text-sm font-medium text-slate-500">Ingresos del período</p>
+          <p class="text-sm font-medium text-slate-500">Importes del período</p>
 
           <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
             {{ formatoMoneda(dashboard.ingresosRegistrados) }}
@@ -224,14 +224,14 @@
             </span>
           </div>
 
-          <p class="text-sm font-medium text-slate-500">Desviación media</p>
+          <p class="text-sm font-medium text-slate-500">Adelanto o retraso promedio</p>
 
           <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
             {{ formatoMinutos(dashboard.puntualidadInicio.desviacionMediaMinutos) }}
           </p>
 
           <p class="mt-3 text-xs text-slate-400">
-            Error absoluto medio:
+            Diferencia promedio:
             <strong class="font-semibold text-slate-600">
               {{ formatoErrorAbsoluto(dashboard.puntualidadInicio.errorAbsolutoMedioMinutos) }}
             </strong>
@@ -268,14 +268,14 @@
             </span>
           </div>
 
-          <p class="text-sm font-medium text-slate-500">Desviación media</p>
+          <p class="text-sm font-medium text-slate-500">Adelanto o retraso promedio</p>
 
           <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
             {{ formatoMinutos(dashboard.puntualidadCierre.desviacionMediaMinutos) }}
           </p>
 
           <p class="mt-3 text-xs text-slate-400">
-            Error absoluto medio:
+            Diferencia promedio:
             <strong class="font-semibold text-slate-600">
               {{ formatoErrorAbsoluto(dashboard.puntualidadCierre.errorAbsolutoMedioMinutos) }}
             </strong>
@@ -440,7 +440,7 @@
               Rendimiento comercial
             </p>
 
-            <h2 class="mt-1 text-lg font-bold text-slate-900">Ingresos por tour</h2>
+            <h2 class="mt-1 text-lg font-bold text-slate-900">Importes por tour</h2>
 
             <p class="mt-1 text-sm text-slate-500">
               Comparación económica de las experiencias vendidas.
@@ -633,19 +633,19 @@
 
           <div class="grid gap-3 sm:grid-cols-2">
             <div class="rounded-2xl bg-slate-50 p-4">
-              <p class="text-xs font-medium text-slate-400">Error absoluto medio</p>
+              <p class="text-xs font-medium text-slate-400">Diferencia promedio</p>
 
               <p class="mt-2 text-xl font-bold text-slate-900">
                 {{ formatoErrorAbsoluto(dashboard.puntualidadInicio.errorAbsolutoMedioMinutos) }}
               </p>
 
               <p class="mt-1 text-[11px] leading-4 text-slate-400">
-                Magnitud media de la diferencia respecto al horario previsto.
+                Diferencia promedio respecto al horario previsto.
               </p>
             </div>
 
             <div class="rounded-2xl bg-slate-50 p-4">
-              <p class="text-xs font-medium text-slate-400">Salidas evaluables</p>
+              <p class="text-xs font-medium text-slate-400">Salidas con horario registrado</p>
 
               <p class="mt-2 text-xl font-bold text-slate-900">
                 {{ dashboard.puntualidadInicio.salidasEvaluables }}
@@ -704,7 +704,7 @@
 
           <div class="grid gap-3 sm:grid-cols-2">
             <div class="rounded-2xl bg-slate-50 p-4">
-              <p class="text-xs font-medium text-slate-400">Error absoluto medio</p>
+              <p class="text-xs font-medium text-slate-400">Diferencia promedio</p>
 
               <p class="mt-2 text-xl font-bold text-slate-900">
                 {{ formatoErrorAbsoluto(dashboard.puntualidadCierre.errorAbsolutoMedioMinutos) }}
@@ -716,7 +716,7 @@
             </div>
 
             <div class="rounded-2xl bg-slate-50 p-4">
-              <p class="text-xs font-medium text-slate-400">Salidas evaluables</p>
+              <p class="text-xs font-medium text-slate-400">Salidas con horario registrado</p>
 
               <p class="mt-2 text-xl font-bold text-slate-900">
                 {{ dashboard.puntualidadCierre.salidasEvaluables }}
@@ -734,8 +734,7 @@
               <div class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500"></div>
 
               <p class="text-xs leading-5 text-slate-600">
-                El cierre estimado se calcula utilizando la duración configurada actualmente para
-                cada tour.
+                La hora de retorno es estimada y depende de la duración del tour.
               </p>
             </div>
           </div>

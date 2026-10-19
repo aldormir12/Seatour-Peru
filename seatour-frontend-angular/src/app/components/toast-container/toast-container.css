@@ -1,9 +1,13 @@
 :host { display: contents; }
 .toast-stack {
   position: fixed;
+  inset: auto;
   top: 20px;
   right: 20px;
-  z-index: 100;
+  z-index: 10000;
+  border: 0;
+  background: transparent;
+  color: inherit;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -15,6 +19,9 @@
   box-sizing: content-box;
   overflow-y: auto;
   pointer-events: none;
+}
+@supports selector(:popover-open) {
+  .toast-stack:not(:popover-open) { display: none; }
 }
 .toast {
   box-sizing: border-box;

@@ -1,0 +1,52 @@
+.detalle-pagina { display: flex; flex-direction: column; min-width: 0; }
+.detalle-pagina > *, .detalle-columnas > *, .detalle-lateral > * { min-width: 0; }
+.detalle-volver { min-height: 44px; }
+.detalle-capacitacion { order: -2; }
+.detalle-volver { order: -1; align-self: flex-start; }
+.detalle-cabecera { order: 1; }
+.detalle-live { order: 2; display: block; }
+.detalle-exito { order: 3; }
+.detalle-datos { order: 4; }
+.detalle-columnas { order: 5; }
+.reserva-adicionales-movil { display: none; }
+@media (max-width: 1199.98px) {
+  .detalle-pagina { padding: 20px 16px; }
+  .detalle-cabecera { margin-bottom: 20px; flex-direction: column; align-items: stretch; }
+  .detalle-cabecera h1 { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; font-size: 24px; line-height: 1.25; }
+  .detalle-accion, .detalle-accion button { width: 100%; }
+  .detalle-accion button { min-height: 44px; height: auto; padding-block: 12px; }
+  .detalle-exito { order: 2; }
+  .detalle-columnas, .detalle-lateral { display: contents; }
+  .detalle-resumen { order: 3; margin: 0 0 20px; padding: 16px; }
+  .detalle-resumen > div { margin-top: 16px; }
+  .detalle-resumen > div > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px 12px; margin-top: 12px; padding-bottom: 12px; }
+  .detalle-resumen strong { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+  .detalle-resumen > div > div > span { font-size: 12px; line-height: 1.5; color: #475569; }
+  .detalle-pasajeros { order: 4; margin-bottom: 20px; }
+  .detalle-pasajeros > div:first-child { flex-wrap: wrap; gap: 8px; padding: 16px; }
+  .detalle-pasajeros h2 { font-size: 16px; }
+  .reserva-fila { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .reserva-identidad { align-items: flex-start; }
+  .reserva-titular, .reserva-correo { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .reserva-correo { color: #64748b; line-height: 1.5; }
+  .reserva-cantidad { flex-wrap: wrap; justify-content: space-between; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+  .reserva-cantidad > div { display: flex; align-items: baseline; gap: 8px; text-align: left; }
+  .reserva-adicionales-escritorio { display: none; }
+  .reserva-adicionales-movil { display: block; }
+  .reserva-adicionales-movil summary { min-height: 44px; box-sizing: border-box; padding-block: 12px; font-weight: 600; color: #475569; cursor: pointer; }
+  .reserva-adicionales-movil summary:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; border-radius: 4px; }
+  .reserva-adicionales-movil li { overflow-wrap: anywhere; line-height: 1.6; }
+  .detalle-datos { order: 5; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 20px; }
+  .detalle-datos article { padding: 16px; }
+  .detalle-datos article > div { display: none; }
+  .detalle-datos .truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .detalle-aviso { order: 6; margin: 0 0 16px !important; padding: 16px; }
+  .detalle-live { order: 7; }
+}
+
+@media (max-width: 1199.98px) {
+  .detalle-capacitacion, .detalle-exito, .detalle-aviso, .detalle-pasajeros li { overflow-wrap: anywhere; }
+  .detalle-pasajeros > div:first-child > div { min-width: 0; }
+  .detalle-datos article p { overflow-wrap: anywhere; }
+  .detalle-accion button { min-height: 44px; }
+}

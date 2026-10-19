@@ -1,13 +1,7 @@
 <div class="min-w-0 bg-white">
   <!-- AUTOR Y EXPERIENCIA -->
   <header class="flex items-start gap-3 px-4 pb-4 pt-5 sm:px-6">
-    <!-- Avatar con inicial -->
-    <div
-      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-cyan-50 text-base font-bold uppercase text-sky-800 ring-2 ring-white"
-      aria-hidden="true"
-    >
-      {{ (publicacion().autorNombre || 'V').charAt(0) }}
-    </div>
+    <app-avatar-usuario [usuarioId]="publicacion().autorId" [nombre]="publicacion().autorNombre" [tamano]="40" />
 
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">

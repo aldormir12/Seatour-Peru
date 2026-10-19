@@ -97,8 +97,8 @@
     @if (demo.activo()) {
       <div class="border-b border-amber-200 bg-amber-50 p-4">
         <button type="button" (click)="cambiarVista('DEMO')" [attr.aria-pressed]="vista() === 'DEMO'"
-          class="rounded-xl bg-amber-200 px-4 py-2 text-sm font-bold text-amber-950">Salidas Demo</button>
-        <p class="mt-2 text-sm text-amber-950">Las nuevas salidas serán DEMO. Se muestran exclusivamente en esta vista.</p>
+          class="rounded-xl bg-amber-200 px-4 py-2 text-sm font-bold text-amber-950">Modo Demo</button>
+        <p class="mt-2 text-sm text-amber-950">Las salidas del Modo Demo se gestionan en esta vista</p>
       </div>
     }
     <!-- Filtros -->
@@ -423,8 +423,8 @@
                   <td class="px-5 py-4">
                     <div class="salidas-acciones flex flex-wrap items-center justify-end gap-1">
                       @if (salida.esDemo && demo.activo() && puedeIniciar(salida)) {
-                        <button type="button" (click)="iniciar(salida)" title="Iniciar salida demo"
-                          class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar Demo</button>
+                        <button type="button" (click)="iniciar(salida)" title="Iniciar salida de demostración"
+                          class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar salida</button>
                       }
                       @if (puedeEditar(salida)) {
                         <button type="button" (click)="abrirCambioEmbarcacion(salida)"
@@ -612,7 +612,7 @@
               <div class="mt-4 flex flex-wrap gap-2">
                 @if (salida.esDemo && demo.activo() && puedeIniciar(salida)) {
                   <button type="button" (click)="iniciar(salida)"
-                    class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar Demo</button>
+                    class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar salida</button>
                 }
                 @if (puedeEditar(salida)) {
                   <button type="button" (click)="abrirCambioEmbarcacion(salida)"
@@ -900,7 +900,7 @@
             </div>
 
             @if (formularioDemo()) {
-              <p role="status" class="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-950">Salida DEMO: horario y solapamientos relajados; permite iniciar sin pasajeros.</p>
+              <p role="status" class="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-950">Salida de demostración. No admite reservas de clientes.</p>
             }
             <!-- Fecha -->
             <div>

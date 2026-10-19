@@ -16,8 +16,8 @@ public class ComentarioExperienciaController {
     public ComentarioExperienciaController(ComentarioExperienciaService comentarios) { this.comentarios = comentarios; }
     @GetMapping
     public ResponseEntity<ComentariosPagina> listar(@PathVariable Long id,
-            @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(comentarios.listar(id, pagina, tamanio));
+            @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio, @RequestParam(required = false) Long principalId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(comentarios.listar(id, pagina, tamanio, principalId));
     }
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ComentarioRespuesta> crear(@PathVariable Long id,

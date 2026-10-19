@@ -1,3 +1,4 @@
+import { compararFechaViaje } from '../../services/orden-listados';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -63,12 +64,13 @@ export class OperadorHoy implements OnInit {
           salida.fecha === hoy &&
           salida.estado !== 'CANCELADA'
       )
-      .sort(
-        (a, b) =>
-          a.horaSalida.localeCompare(
-            b.horaSalida
-          )
-      );
+      .sort((a, b) => {
+        const ahora = this.minutosActualesLima();
+        const grupo = (salida: SalidaProgramada) => salida.estado === 'EN_CURSO' ? 0
+          : salida.estado === 'PROGRAMADA' && this.horaEnMinutos(salida.horaSalida) >= ahora ? 1
+          : salida.estado === 'PROGRAMADA' ? 2 : 3;
+        return grupo(a) - grupo(b) || compararFechaViaje(a, b, grupo(a) >= 2);
+      });
   });
 
 
@@ -88,12 +90,7 @@ export class OperadorHoy implements OnInit {
                 salida.horaSalida
               ) >= ahora
           )
-          .sort(
-            (a, b) =>
-              a.horaSalida.localeCompare(
-                b.horaSalida
-              )
-          )[0] ?? null
+          .sort((a, b) => compararFechaViaje(a, b))[0] ?? null
       );
     });
 

@@ -105,9 +105,7 @@ import {
         } @else {
 
           <p>
-            Esta sección todavía
-            no tiene una pantalla
-            de gestión implementada.
+            Selecciona una opción del menú para continuar.
           </p>
 
         }

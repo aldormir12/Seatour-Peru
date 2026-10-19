@@ -85,7 +85,7 @@
     <!-- Indicadores inferiores -->
     @if (total() > 1) {
       <div
-        class="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-950/40 px-3 py-2 backdrop-blur-md"
+        class="carrusel-indicadores"
       >
         @for (foto of fotografias(); track foto.id; let i = $index) {
           <button
@@ -93,14 +93,11 @@
             (click)="irA(i)"
             [attr.aria-label]="'Mostrar fotografía ' + (i + 1)"
             [attr.aria-current]="indiceActual() === i ? 'true' : null"
-            class="flex h-5 w-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            class="carrusel-indicador"
           >
             <span
-              class="block h-1.5 rounded-full transition-all duration-200"
-              [class.w-5]="indiceActual() === i"
-              [class.bg-white]="indiceActual() === i"
-              [class.w-1.5]="indiceActual() !== i"
-              [class.bg-white/50]="indiceActual() !== i"
+              class="carrusel-punto"
+              [class.carrusel-punto-activo]="indiceActual() === i"
             ></span>
           </button>
         }

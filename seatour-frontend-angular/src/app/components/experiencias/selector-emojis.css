@@ -1,0 +1,24 @@
+:host { display: inline-flex; flex-shrink: 0; }
+.selector-emojis {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+}
+.contenido-emojis { height: 100%; }
+.contenido-emojis:empty { display: none; }
+:host ::ng-deep .contenido-emojis emoji-picker {
+  width: 100%;
+  height: 100%;
+  --border-size: 0;
+  --background: white;
+  --border-color: #e2e8f0;
+  --button-hover-background: #f0f9ff;
+  --button-active-background: #e0f2fe;
+  --indicator-color: #0877c6;
+  --input-border-color: #cbd5e1;
+  --input-font-color: #334155;
+  --outline-color: #38bdf8;
+}

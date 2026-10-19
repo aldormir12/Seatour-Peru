@@ -1,3 +1,4 @@
+import { SelectorEmojis } from './selector-emojis';
 import { afterEveryRender, Component, computed, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -7,11 +8,11 @@ import { ExperienciasService } from '../../services/experiencias/experiencias.se
 import { ExperienciasPermisosService } from '../../services/experiencias/experiencias-permisos.service';
 import { PublicacionExperiencia, FotoPendiente } from '../../services/experiencias/experiencias.models';
 import { Reserva } from '../../services/reservas.service';
-import { errorExperiencias } from '../../services/experiencias/experiencias-error';
+import { errorExperiencias, esLenguajeOfensivo } from '../../services/experiencias/experiencias-error';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
-  selector: 'app-editor-experiencia', standalone: true, imports: [FormsModule, DatePipe],
+  selector: 'app-editor-experiencia', standalone: true, imports: [FormsModule, DatePipe, SelectorEmojis],
   templateUrl: './editor-experiencia.html', styleUrl: './editor-experiencia.css'
 })
 export class EditorExperiencia {
@@ -34,6 +35,14 @@ export class EditorExperiencia {
   private readonly api = inject(ExperienciasService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly avisoContenidoId = signal<number | null>(null);
+  // El editor es un dialog modal: el toast debe verse dentro de su capa superior.
+  readonly avisoContenido = computed(() => this.toast.toasts().find(t => t.id === this.avisoContenidoId() && !t.leaving));
+  cerrarAvisoContenido(): void {
+    const id = this.avisoContenidoId();
+    if (id !== null) this.toast.dismiss(id);
+    this.avisoContenidoId.set(null);
+  }
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   private apertura = 0;
   constructor() {
@@ -122,6 +131,7 @@ export class EditorExperiencia {
     if (!this.permisos.esCliente()) { this.error.set('Solo un cliente puede publicar.'); return; }
     if (!this.descripcion.trim() || this.descripcion.trim().length > 1000) { this.error.set('Escribe una descripción de 1 a 1000 caracteres.'); return; }
     if (!this.publicacion() && !this.reservas().some(r => r.id === this.reservaId)) { this.error.set('Selecciona una reserva completada.'); return; }
+    this.cerrarAvisoContenido();
     this.guardando.set(true); this.error.set('');
     try {
       const anterior = this.publicacion();
@@ -135,7 +145,11 @@ export class EditorExperiencia {
       }
       this.guardada.emit(this.publicacion()!);
       this.guardando.set(false); this.cerrar();
-    } catch (e) { this.error.set(errorExperiencias(e)); }
+    } catch (e) {
+      const mensaje = errorExperiencias(e);
+      if (esLenguajeOfensivo(e)) this.avisoContenidoId.set(this.toast.contenidoNoPermitido(mensaje));
+      else this.error.set(mensaje);
+    }
     finally { this.guardando.set(false); }
   }
   async recargarPublicacion(): Promise<void> {
@@ -150,6 +164,7 @@ export class EditorExperiencia {
   private esperar<T>(peticion: Observable<T>): Promise<T> { return firstValueFrom(peticion.pipe(takeUntilDestroyed(this.destroyRef))); }
   private limpiarPreviews(): void { this.pendientes().forEach(f => URL.revokeObjectURL(f.preview)); this.pendientes.set([]); }
   private reiniciar(): void {
+    this.cerrarAvisoContenido();
     this.apertura++; this.limpiarPreviews(); this.publicacion.set(null); this.reservas.set([]);
     this.descripcion = ''; this.reservaId = null; this.error.set(''); this.cargandoReservas.set(false);
   }

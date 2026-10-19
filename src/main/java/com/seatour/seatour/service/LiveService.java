@@ -73,7 +73,7 @@ public class LiveService {
 
     private boolean videoActivo(Long salidaId, Long operadorId) {
         if (encoder == null || apiKey.isBlank() || !urlValida()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está configurado");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está disponible temporalmente");
         }
         String room = "seatour-salida-" + salidaId;
         String identity = "usuario-" + operadorId + "-salida-" + salidaId;
@@ -140,13 +140,13 @@ public class LiveService {
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
             if (respuesta == null || !(respuesta.get("participants") instanceof List<?> participantes)) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "No se pudo verificar el cierre de la transmisión demo");
+                        "No se pudo verificar el cierre de la transmisión.");
             }
             for (var dato : participantes) {
                 if (!(dato instanceof Map<?, ?> participante)
                         || !(participante.get("identity") instanceof String identity) || identity.isBlank()) {
                     throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                            "No se pudo verificar el cierre de la transmisión demo");
+                            "No se pudo verificar el cierre de la transmisión.");
                 }
                 try {
                     roomService.post()
@@ -163,10 +163,10 @@ public class LiveService {
             // Room ausente: no hay participantes que desconectar.
             if (ex.getStatusCode().value() == 404) return;
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "No se pudo desconectar la transmisión demo; vuelve a intentar desactivar Modo Demo");
+                    "No se pudo cerrar la transmisión. Vuelve a intentar desactivar el Modo Demo.");
         } catch (RestClientException ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "No se pudo desconectar la transmisión demo; vuelve a intentar desactivar Modo Demo");
+                    "No se pudo cerrar la transmisión. Vuelve a intentar desactivar el Modo Demo.");
         }
     }
 
@@ -192,7 +192,7 @@ public class LiveService {
                 || !videoActivo(salida.getId(), salida.getOperador().getId())))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La transmisión no está activa");
         if (encoder == null || apiKey.isBlank() || !urlValida()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está configurado");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está disponible temporalmente");
         }
         String room = "seatour-salida-" + salida.getId();
         String identity = "usuario-" + actor.id() + "-salida-" + salida.getId();

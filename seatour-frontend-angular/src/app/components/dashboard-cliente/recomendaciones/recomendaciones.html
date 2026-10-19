@@ -474,6 +474,8 @@
                 #fechaPlan
                 id="fecha-plan-dia"
                 type="date"
+                [min]="fechaMinimaPlan()"
+                [max]="fechaMaximaPlan()"
                 required
                 [value]="fechaPlanDia()"
                 (change)="
@@ -725,7 +727,7 @@
       <app-pronostico-marino
         class="min-w-0"
         [fecha]="fechaPlanDia()"
-        (fechaChange)="cambiarFechaPlanDia($event)"
+        (fechaChange)="actualizarFechaPronostico($event)"
       />
     </div>
   </section>
@@ -994,9 +996,9 @@
 
       @else {
         @if (salidaSeleccionada(); as salida) {
-          <div class="flex h-full flex-col" [attr.inert]="procesandoPago() ? '' : null">
+          <div class="flex h-full flex-col" [attr.inert]="procesandoPago() || enTransicionYape() || yapeRechazoVisible() ? '' : null">
             <!-- HEADER -->
-            <header class="border-b border-slate-100 px-5 py-4">
+            <header class="shrink-0 border-b border-slate-100 bg-white px-5" [class.py-3]="pasoCheckout() === 'PAGO'" [class.py-4]="pasoCheckout() !== 'PAGO'">
               <div class="flex items-center gap-3">
                 @if (pasoCheckout() === 'RESERVA' && !reservaPendiente()) {
                   <button
@@ -1014,7 +1016,7 @@
                       />
                     </svg>
                   </button>
-                } @else {
+                } @else if (pasoCheckout() !== 'PAGO') {
                   <div class="h-9 w-9 shrink-0"></div>
                 }
 
@@ -1022,7 +1024,7 @@
                   <img
                     [src]="toursService.urlImagen(tour.imagenUrl)"
                     [alt]="tour.nombre"
-                    class="h-11 w-11 shrink-0 rounded-xl object-cover"
+                    [class]="pasoCheckout() === 'PAGO' ? 'h-9 w-9 shrink-0 rounded-lg object-cover' : 'h-11 w-11 shrink-0 rounded-xl object-cover'"
                   />
                 }
 
@@ -1046,6 +1048,7 @@
                   <p class="truncate text-sm font-semibold text-[#102d41]">
                     {{ tour.nombre }}
                   </p>
+                  @if (pasoCheckout() !== 'PAGO') {
                   <app-ubicacion-tour
                     [zonaMaritima]="tour.zonaMaritima"
                     [fechaHora]="
@@ -1056,6 +1059,7 @@
                           : null
                     "
                   />
+                  }
                 </div>
 
                 <button
@@ -1071,11 +1075,12 @@
               </div>
 
               <!-- PROGRESO -->
-              <div class="mt-4 grid grid-cols-3 gap-1.5" aria-hidden="true">
-                <div class="h-1 rounded-full bg-[#087dab]"></div>
+              <div class="grid grid-cols-3 gap-1.5" [class.mt-2]="pasoCheckout() === 'PAGO'" [class.mt-4]="pasoCheckout() !== 'PAGO'" aria-hidden="true">
+                <div class="h-1 rounded-full bg-[#087dab]" [style.height.px]="pasoCheckout() === 'PAGO' ? 2 : null"></div>
 
                 <div
                   class="h-1 rounded-full transition-colors"
+                  [style.height.px]="pasoCheckout() === 'PAGO' ? 2 : null"
                   [class.bg-[#087dab]]="
                     pasoCheckout() === 'PAGO' || pasoCheckout() === 'CONFIRMACION'
                   "
@@ -1084,6 +1089,7 @@
 
                 <div
                   class="h-1 rounded-full transition-colors"
+                  [style.height.px]="pasoCheckout() === 'PAGO' ? 2 : null"
                   [class.bg-[#087dab]]="pasoCheckout() === 'CONFIRMACION'"
                   [class.bg-slate-200]="pasoCheckout() !== 'CONFIRMACION'"
                 ></div>
@@ -1137,7 +1143,6 @@
                     <p class="mt-2 text-xs text-slate-500" role="status">Cargando tarifas...</p>
                   }
                   @if (errorTarifas()) {
-                    <p class="mt-2 text-xs text-red-700" role="alert">{{ errorTarifas() }}</p>
                     <button
                       type="button"
                       class="text-xs font-semibold text-[#087dab]"
@@ -1214,7 +1219,6 @@
                   @if (cargandoAdicionales()) {
                     <p class="text-xs text-slate-500" role="status">Consultando adicionales...</p>
                   } @else if (errorAdicionales()) {
-                    <p class="text-xs text-red-700" role="alert">{{ errorAdicionales() }}</p>
                     <button
                       type="button"
                       (click)="cargarAdicionales()"
@@ -1291,19 +1295,17 @@
                   </p>
                 </div>
 
-                @if (errorCheckout()) {
-                  <p
-                    class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-xs leading-5 text-red-700"
-                    role="alert"
-                  >
-                    {{ errorCheckout() }}
-                  </p>
-                }
               </div>
 
               <footer class="border-t border-slate-100 bg-white p-5">
-                <p class="mt-3 text-xs text-slate-500">Las nuevas reservas cierran 2 horas antes de la salida (hora de Perú).</p>
-<button
+                <div class="mb-4 flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-3 text-slate-500">
+                  <svg class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                  <p class="m-0 text-[11px] leading-[18px]">Las nuevas reservas cierran 2 horas antes de la salida (hora de Perú).</p>
+                </div>
+                <button
                   type="button"
                   (click)="continuarReserva()"
                   [disabled]="!puedeContinuarReserva()"
@@ -1318,29 +1320,29 @@
             <!-- PASO 2 - PAGO -->
             <!-- ================================================= -->
 
-            @else if (pasoCheckout() === 'PAGO') {
-              <div class="flex-1 overflow-y-auto px-6 py-6">
-                <!-- RESUMEN -->
-                <div class="flex items-center justify-between border-b border-slate-100 pb-5">
-                  <div>
-                    <p class="text-xs text-slate-400">Total a pagar</p>
-
-                    <p class="mt-1 text-[28px] font-bold tracking-[-1px] text-[#102d41]">
-                      {{ reservaPendiente()?.precioTotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
-                    </p>
-                  </div>
-
-                  <div class="rounded-xl bg-slate-50 px-3 py-2 text-right">
-                    <p class="text-[10px] text-slate-400">Reserva</p>
-
-                    <p class="text-xs font-semibold text-slate-700">
-                      #{{ reservaPendiente()?.id }}
-                    </p>
-                  </div>
-                </div>
-
-                <!-- MÉTODO -->
-                <div class="mt-7">
+            @else if (pasoCheckout() === 'PAGO' || enTransicionYape()) {
+              <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+                <p class="mb-3 text-[11px] leading-5 text-slate-500" role="status">
+                  #{{ reservaPendiente()?.id }} ·
+                  @if (reservaPagoVencida()) {
+                    Vencida
+                  } @else if (reservaPendiente()?.estado === 'CANCELADA') {
+                    Cancelada
+                  } @else if (enTransicionYape()) {
+                    Pago confirmado
+                  } @else {
+                    {{ reservaPendiente()?.ultimoPagoEstado === 'RECHAZADO' ? 'Pago rechazado' : 'Pendiente de pago' }}
+                    @if (reservaPendiente()?.venceEn) {
+                      · <span class="font-medium tabular-nums" [title]="'Vence el ' + (reservaPendiente()?.venceEn | date:'dd/MM/yyyy HH:mm':'-0500') + ' (Perú)'">{{ tiempoRestantePago() }} restantes</span>
+                    }
+                  }
+                  @if (verificandoPago()) { · Consultando estado... }
+                </p>
+                @if (pagoIncierto()) {
+                  <button type="button" (click)="consultarEstadoPago()" [disabled]="verificandoPago()"
+                    class="mb-2 min-h-11 cursor-pointer text-xs font-semibold text-sky-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:opacity-50">Comprobar estado</button>
+                }
+                <div>
                   <p class="text-sm font-semibold text-[#102d41]">Método de pago</p>
 
                   <div class="mt-3 grid grid-cols-2 gap-3">
@@ -1354,8 +1356,11 @@
                       [class.border-slate-200]="metodoPago() !== 'TARJETA'"
                       [class.text-slate-600]="metodoPago() !== 'TARJETA'"
                     >
-                      <img src="/images/pagos/tarjeta.png" alt="" class="h-6 w-9 shrink-0 object-contain" />
-                      Tarjeta
+                      <svg class="h-[22px] w-[22px] shrink-0 text-[#164F63]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="20" height="14" x="2" y="5" rx="2" />
+                        <path d="M2 10h20" />
+                      </svg>
+                      <span>Tarjeta</span>
                     </button>
 
                     <button
@@ -1368,189 +1373,35 @@
                       [class.border-slate-200]="metodoPago() !== 'YAPE'"
                       [class.text-slate-600]="metodoPago() !== 'YAPE'"
                     >
-                      <img src="/images/pagos/yape.png" alt="" class="h-6 w-6 shrink-0 object-contain" />
-                      Yape
+                      <img src="/images/pagos/yape.png" alt="" class="h-[22px] w-[22px] shrink-0 object-contain" />
+                      <span>Yape</span>
                     </button>
                   </div>
                 </div>
 
                 <!-- TARJETA -->
                 @if (metodoPago() === 'TARJETA') {
-                  <div class="mt-5 space-y-4">
-                    <div class="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-                      <img src="/images/pagos/tarjeta.png" alt="" class="h-8 w-12 shrink-0 object-contain" />
-                      <p class="m-0 text-sm font-semibold text-[#102d41]">Pago con tarjeta</p>
-                    </div>
-
-                    <div>
-                      <label for="numero-tarjeta" class="text-xs font-medium text-slate-600">
-                        Número de tarjeta
-                      </label>
-
-                      <input
-                        id="numero-tarjeta"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="19"
-                        autocomplete="cc-number"
-                        [formControl]="numeroTarjeta"
-                        placeholder="5555555555554444"
-                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-[#102d41] outline-none transition focus:border-[#087dab] focus:ring-2 focus:ring-[#087dab]/10"
-                      />
-
-                      @if (numeroTarjeta.touched && numeroTarjeta.invalid) {
-                        <p class="mt-1.5 text-xs text-red-600">Ingresa una tarjeta válida.</p>
-                      }
-                    </div>
-
-                    <div>
-                      <label for="titular" class="text-xs font-medium text-slate-600">
-                        Titular
-                      </label>
-
-                      <input
-                        id="titular"
-                        type="text"
-                        autocomplete="cc-name"
-                        [formControl]="titularTarjeta"
-                        placeholder="Nombre del titular"
-                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-[#087dab] focus:ring-2 focus:ring-[#087dab]/10"
-                      />
-                    </div>
-
-                    <div class="grid grid-cols-[1fr_1fr_1fr] gap-3">
-                      <div>
-                        <label for="mes" class="text-xs font-medium text-slate-600"> Mes </label>
-
-                        <input
-                          id="mes"
-                          type="text"
-                          inputmode="numeric"
-                          maxlength="2"
-                          autocomplete="cc-exp-month"
-                          [formControl]="mesTarjeta"
-                          placeholder="12"
-                          class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#087dab]"
-                        />
-                      </div>
-
-                      <div>
-                        <label for="anio" class="text-xs font-medium text-slate-600"> Año </label>
-
-                        <input
-                          id="anio"
-                          type="text"
-                          inputmode="numeric"
-                          maxlength="4"
-                          autocomplete="cc-exp-year"
-                          [formControl]="anioTarjeta"
-                          placeholder="2099"
-                          class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#087dab]"
-                        />
-                      </div>
-
-                      <div>
-                        <label for="cvv" class="text-xs font-medium text-slate-600"> CVV </label>
-
-                        <input
-                          id="cvv"
-                          type="password"
-                          inputmode="numeric"
-                          maxlength="4"
-                          autocomplete="cc-csc"
-                          [formControl]="cvvTarjeta"
-                          placeholder="123"
-                          class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#087dab]"
-                        />
-                      </div>
-                    </div>
-
-                    @if (tarjetaExpirada()) {
-                      <p class="text-xs text-red-600">La tarjeta está vencida.</p>
-                    }
+                  <div class="mt-5">
+                    <app-tarjeta-bancaria
+                      [numero]="numeroTarjeta" [titular]="titularTarjeta"
+                      [mes]="mesTarjeta" [anio]="anioTarjeta" [cvv]="cvvTarjeta"
+                      [vencida]="tarjetaExpirada()" [limiteTitular]="80" />
                   </div>
                 }
 
                 <!-- YAPE -->
                 @else {
-                  <div class="mt-5 space-y-4">
-                    <div class="rounded-2xl bg-slate-50 px-4 py-3">
-                      <div class="flex items-center gap-3">
-                        <img src="/images/pagos/yape.png" alt="" class="h-8 w-8 shrink-0 object-contain" />
-                        <p class="m-0 text-sm font-semibold text-[#102d41]">Pago con Yape</p>
-                      </div>
-
-                      <p class="mt-1 text-xs leading-5 text-slate-500">
-                        Ingresa el celular y el código de aprobación para simular la operación.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label for="celular-yape" class="text-xs font-medium text-slate-600">
-                        Número de celular
-                      </label>
-
-                      <input
-                        id="celular-yape"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="9"
-                        [formControl]="celularYape"
-                        placeholder="987654321"
-                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#087dab] focus:ring-2 focus:ring-[#087dab]/10"
-                      />
-
-                      @if (celularYape.touched && celularYape.invalid) {
-                        <p class="mt-1.5 text-xs text-red-600">
-                          Ingresa un celular peruano válido.
-                        </p>
-                      }
-                    </div>
-
-                    <div>
-                      <label for="codigo-yape" class="text-xs font-medium text-slate-600">
-                        Código de aprobación
-                      </label>
-
-                      <input
-                        id="codigo-yape"
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="6"
-                        [formControl]="codigoYape"
-                        placeholder="123456"
-                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#087dab] focus:ring-2 focus:ring-[#087dab]/10"
-                      />
-                    </div>
+                  <div class="mt-5">
+                    <app-pago-yape [celular]="celularYape" [codigo]="codigoYape"
+                      [importe]="reservaPendiente()?.precioTotal" [procesando]="procesandoPago()"
+                      [confirmado]="enTransicionYape()" (confirmacionMostrada)="yapeConfirmacionVista.set(true)"
+                      [rechazado]="yapeRechazoVisible()" (rechazoMostrado)="yapeRechazoVisible.set(false)" />
                   </div>
                 }
 
-                <!-- RECHAZADO -->
-                @if (pagoRechazado(); as rechazo) {
-                  <div class="mt-6 rounded-2xl border border-red-100 bg-red-50 p-4" role="alert">
-                    <p class="text-sm font-semibold text-red-700">Pago rechazado</p>
-
-                    <p class="mt-1 text-xs leading-5 text-red-600">
-                      {{ rechazo.motivoRechazo || rechazo.mensaje }}
-                    </p>
-
-                    <p class="mt-2 text-[11px] text-red-500">
-                      Tu reserva continúa pendiente. Puedes intentar nuevamente.
-                    </p>
-                  </div>
-                }
-
-                @if (errorCheckout()) {
-                  <p
-                    class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-xs leading-5 text-red-700"
-                    role="alert"
-                  >
-                    {{ errorCheckout() }}
-                  </p>
-                }
               </div>
 
-              <footer class="border-t border-slate-100 bg-white p-5">
+              <footer class="shrink-0 border-t border-slate-100 bg-white p-5">
                 <button
                   type="button"
                   (click)="pagar()"
@@ -1558,12 +1409,16 @@
                   [attr.aria-busy]="procesandoPago()"
                   class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#087dab] px-5 py-4 text-sm font-semibold text-white transition hover:bg-[#06668d] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  @if (procesandoPago()) {
+                  @if (enTransicionYape()) {
+                    Pago confirmado
+                  } @else if (procesandoPago()) {
                     <span class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span>
                     Procesando pago...
                   } @else {
-                    Pagar
-                    {{ reservaPendiente()?.precioTotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                    {{ pagoRechazado() || reservaPendiente()?.ultimoPagoEstado === 'RECHAZADO' ? 'Reintentar pago' : 'Pagar' }}
+                    @if (metodoPago() === 'TARJETA') {
+                      {{ reservaPendiente()?.precioTotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                    }
                   }
                 </button>
               </footer>
@@ -1574,7 +1429,8 @@
             <!-- ================================================= -->
 
             @else {
-              <div class="flex flex-1 flex-col items-center justify-center px-7 py-10 text-center">
+              <div class="flex flex-1 flex-col items-center justify-center px-7 py-10 text-center"
+                [class.reserva-confirmacion-yape-entrada]="metodoPago() === 'YAPE' && yapeConfirmacionVista()">
                 <div
                   class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
                 >
@@ -1591,7 +1447,7 @@
                 <p
                   class="mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-600"
                 >
-                  Pago aprobado
+                  {{ pagoConfirmado() || reservaPendiente()?.pagada ? 'Pago aprobado' : 'Reserva confirmada' }}
                 </p>
 
                 <h2 class="mt-2 text-2xl font-bold tracking-[-0.7px] text-[#102d41]">
@@ -1608,7 +1464,7 @@
                     <span class="text-slate-500"> Reserva </span>
 
                     <span class="font-semibold text-[#102d41]">
-                      #{{ pagoConfirmado()?.reservaId }}
+                      #{{ pagoConfirmado()?.reservaId ?? reservaPendiente()?.id }}
                     </span>
                   </div>
 
@@ -1642,14 +1498,13 @@
                     <span class="text-sm font-semibold text-[#102d41]"> Total pagado </span>
 
                     <span class="text-lg font-bold text-[#102d41]">
-                      {{ pagoConfirmado()?.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+                      {{ (pagoConfirmado()?.monto ?? reservaPendiente()?.precioTotal) | currency: 'PEN' : 'S/ ' : '1.2-2' }}
                     </span>
                   </div>
 
-                  <p class="mt-4 break-all text-[10px] text-slate-400">
-                    Ref.
-                    {{ pagoConfirmado()?.referencia }}
-                  </p>
+                  @if (pagoConfirmado()?.referencia) {
+                    <p class="mt-4 break-all text-[10px] text-slate-400">Ref. {{ pagoConfirmado()?.referencia }}</p>
+                  }
                 </div>
               </div>
 
@@ -1670,7 +1525,16 @@
       <!-- FICHA EMBARCACIÓN -->
       <!-- ================================================== -->
 
-      @if (modoReserva() && procesandoPago()) {
+      @if (modoReserva() && procesandoPago() && metodoPago() === 'YAPE') {
+        <span class="sr-only" role="status" aria-live="polite">Procesando pago...</span>
+      }
+      @if (enTransicionYape()) {
+        <span class="sr-only" role="status" aria-live="polite">Pago confirmado</span>
+      }
+      @if (yapeRechazoVisible()) {
+        <span class="sr-only" role="status" aria-live="polite">No se pudo completar el pago. Puedes corregir los datos y reintentar.</span>
+      }
+      @if (modoReserva() && procesandoPago() && metodoPago() === 'TARJETA') {
         <div class="pago-procesando-overlay" role="status" aria-live="polite" aria-atomic="true" aria-busy="true">
           <div class="pago-procesando-mensaje">
             <span class="pago-procesando-spinner" aria-hidden="true"></span>

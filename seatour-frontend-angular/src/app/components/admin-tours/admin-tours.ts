@@ -131,7 +131,7 @@ export class AdminTours {
         coincideCategoria &&
         coincideEstado
       );
-    });
+    }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }) || a.id - b.id);
   });
 
   readonly categoriasFormulario = computed(() => {

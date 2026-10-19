@@ -109,12 +109,7 @@
           <!-- Autor, tour y ubicación -->
           <header class="experiencia-autor shrink-0 border-b border-slate-100 px-5 pb-4 pt-5 pr-14">
             <div class="flex items-start gap-3">
-              <div
-                aria-hidden="true"
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-100 to-cyan-50 text-sm font-bold uppercase text-sky-800"
-              >
-                {{ (experiencia.autorNombre || 'V').charAt(0) }}
-              </div>
+              <app-avatar-usuario [usuarioId]="experiencia.autorId" [nombre]="experiencia.autorNombre" [tamano]="40" />
 
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">

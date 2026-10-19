@@ -7,6 +7,26 @@
   background-repeat: no-repeat;
 }
 
+.campana-seatour { font-family: 'DM Sans', sans-serif; box-sizing: border-box; isolation: isolate; background: linear-gradient(145deg, #082f40, #10566a 65%, #187c87); border: 1px solid #ffffff20; }
+.campana-contenido { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.campana-contenido p, .campana-contenido h2 { margin: 0; }
+.campana-etiqueta { font-size: 9px; font-weight: 600; letter-spacing: .12em; color: #a7dfdf; }
+.campana-contenido h2 { font-family: inherit; font-size: 28px; font-weight: 600; line-height: 1.13; letter-spacing: -.5px; }
+.campana-descripcion { font-size: 12px; line-height: 1.6; color: #e0eef0; }
+.campana-destinos { border-top: 1px solid #ffffff26; padding-top: 12px; font-size: 10px; line-height: 1.6; color: #b9dddd; }
+.campana-enlace { display: inline-flex; align-items: center; align-self: flex-start; gap: 12px; font-size: 11px; font-weight: 600; }
+.campana-enlace:hover { color: #b9eeee; }
+.campana-enlace:focus-visible { outline: 2px solid #b9eeee; outline-offset: 4px; }
+.campana-arcos { position: absolute; z-index: -1; width: 280px; height: 280px; right: -190px; top: -100px; border: 1px solid #b2eeee25; border-radius: 50%; box-shadow: 0 0 0 22px #b2eeee08, 0 0 0 44px #b2eeee06; pointer-events: none; }
+@media (min-width: 1280px) {
+  .lateral-derecho { grid-template-rows: auto minmax(min-content, 1fr); }
+  .tarjeta-aventura { height: var(--altura-comunidad, auto); min-height: min-content; display: flex; align-items: center; padding: 20px; }
+  .campana-contenido { gap: 10px; }
+  .campana-contenido h2 { font-size: 26px; line-height: 1.12; }
+  .campana-descripcion { line-height: 1.45; }
+  .campana-destinos { padding-top: 10px; line-height: 1.45; }
+}
+
 .tarjeta-comunidad > .pointer-events-none {
   display: none;
 }
@@ -28,3 +48,19 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.experiencias-vista {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-bottom: 2px solid transparent;
+  color: #627789;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.experiencias-vista:hover { color: #0877c6; }
+.experiencias-vista-activa { border-bottom-color: #0877c6; color: #183347; font-weight: 600; }
+.experiencias-vista:focus-visible { outline: 2px solid #0877c6; outline-offset: -4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .experiencias-vista { transition: none; }
+}

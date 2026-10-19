@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, viewChild } from '@angular/core';
 import { ToastService, ToastType } from '../../services/toast.service';
 
 @Component({
@@ -7,7 +7,7 @@ import { ToastService, ToastType } from '../../services/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './toast-container.css',
   template: `
-    <div class="toast-stack" aria-label="Notificaciones">
+    <div #stack popover="manual" class="toast-stack" aria-label="Notificaciones">
       @for (toast of service.toasts(); track toast.id) {
         <div class="toast" [class.toast-leaving]="toast.leaving"
              [attr.role]="toast.type === 'error' ? 'alert' : 'status'" aria-atomic="true">
@@ -32,7 +32,7 @@ import { ToastService, ToastType } from '../../services/toast.service';
             </svg>
           </span>
           <div class="toast-content">
-            <p class="toast-title">{{ labels[toast.type] }}</p>
+            <p class="toast-title">{{ toast.title || labels[toast.type] }}</p>
             <p class="toast-description">{{ toast.message }}</p>
           </div>
           <button type="button" class="toast-close" (click)="service.dismiss(toast.id)"
@@ -49,6 +49,20 @@ import { ToastService, ToastType } from '../../services/toast.service';
 })
 export class ToastContainer implements OnDestroy {
   readonly service = inject(ToastService);
+  private readonly stack = viewChild<ElementRef<HTMLElement>>('stack');
+  private ultimoToast = 0;
+  private readonly mostrarSobreDialogos = effect(() => {
+    const elemento = this.stack()?.nativeElement;
+    const toasts = this.service.toasts();
+    if (!elemento || typeof elemento.showPopover !== 'function') return;
+    if (!toasts.length) { elemento.hidePopover(); this.ultimoToast = 0; return; }
+    const ultimo = toasts[toasts.length - 1].id;
+    if (ultimo === this.ultimoToast) return;
+    this.ultimoToast = ultimo;
+    // La capa superior permite ver y cerrar los avisos incluso sobre showModal().
+    elemento.hidePopover();
+    elemento.showPopover();
+  });
   readonly labels: Record<ToastType, string> = {
     success: 'Éxito', error: 'Error', warning: 'Aviso', info: 'Información'
   };

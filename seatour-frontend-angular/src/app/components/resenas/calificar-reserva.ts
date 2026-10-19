@@ -21,7 +21,7 @@ import { ResenasService } from '../../services/resenas.service';
         <h2>{{ propia() ? 'Gracias por tu opinión' : '¿Cómo fue tu experiencia?' }}</h2>
         <p>{{ reserva().tourNombre }}</p>
         @if (propia(); as resena) {
-          <p class="own-rating">★ {{ resena.puntuacion }} / 5</p>
+          <p class="own-rating">★ <span [class.automatic-rating-score]="automatico()">{{ resena.puntuacion }} / 5</span></p>
           <button type="button" class="rate-button" (click)="cerrar()">Listo</button>
         } @else {
           <fieldset class="review-stars" [disabled]="enviando()" (mouseleave)="hoverPuntuacion.set(0)">

@@ -1,6 +1,6 @@
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { Tours } from '../../services/tours';
-import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -11,9 +11,11 @@ import { errorExperiencias } from '../../services/experiencias/experiencias-erro
 import { EditorExperiencia } from './editor-experiencia';
 import { PublicacionExperiencia } from './publicacion-experiencia';
 import { ExperienciaDetalle } from './experiencia-detalle';
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
+import { LateralExperiencias } from './lateral-experiencias';
 
 @Component({
-  selector: 'app-experiencias-feed', standalone: true, imports: [EditorExperiencia, PublicacionExperiencia, ExperienciaDetalle, RouterLink],
+  selector: 'app-experiencias-feed', standalone: true, imports: [EditorExperiencia, PublicacionExperiencia, ExperienciaDetalle, RouterLink, AvatarUsuario, LateralExperiencias],
   templateUrl: './experiencias-feed.html', styleUrl: './experiencias-feed.css'
 })
 export class ExperienciasFeed implements OnInit {
@@ -25,6 +27,7 @@ export class ExperienciasFeed implements OnInit {
   readonly cargandoToursMasCompartidos = signal(false);
   readonly errorToursMasCompartidos = signal('');
   readonly publicaciones = signal<Publicacion[]>([]);
+  readonly soloMias = signal(false);
   readonly cargando = signal(false);
   readonly eliminando = signal<number | null>(null);
   readonly error = signal('');
@@ -36,8 +39,40 @@ export class ExperienciasFeed implements OnInit {
   private lectura?: Subscription;
   private lecturaToursMasCompartidos?: Subscription;
   private pagina = -1;
+  constructor() {
+    let usuarioAnterior = this.permisos.usuario()?.id;
+    effect(() => {
+      const usuarioId = this.permisos.usuario()?.id;
+      if (usuarioId !== usuarioAnterior) {
+        usuarioAnterior = usuarioId;
+        untracked(() => {
+          if (this.soloMias()) { this.soloMias.set(false); this.recargar(); }
+        });
+      }
+    });
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      const comunidad = host.querySelector<HTMLElement>('.tarjeta-comunidad');
+      const aventura = host.querySelector<HTMLElement>('.tarjeta-aventura');
+      if (!comunidad || !aventura) return;
+      const sincronizar = () => aventura.style.setProperty(
+        '--altura-comunidad', `${comunidad.getBoundingClientRect().height}px`
+      );
+      const observer = new ResizeObserver(sincronizar);
+      observer.observe(comunidad);
+      sincronizar();
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   ngOnInit(): void { this.recargar(); }
-  recargar(): void { this.lectura?.unsubscribe(); this.pagina = -1; this.publicaciones.set([]); this.cargar(0); this.cargarToursMasCompartidos(); }
+  cambiarVista(soloMias: boolean): void {
+    if (soloMias && !this.permisos.usuario()) { this.permisos.iniciarSesion(); return; }
+    if (soloMias && !this.permisos.esCliente()) return;
+    if (this.soloMias() === soloMias) return;
+    this.soloMias.set(soloMias);
+    this.recargar();
+  }
+  recargar(): void { this.lectura?.unsubscribe(); this.pagina = -1; this.haySiguiente.set(false); this.publicaciones.set([]); this.cargar(0); this.cargarToursMasCompartidos(); }
   cargarToursMasCompartidos(): void {
     this.lecturaToursMasCompartidos?.unsubscribe();
     this.cargandoToursMasCompartidos.set(true);
@@ -58,7 +93,8 @@ export class ExperienciasFeed implements OnInit {
   cargarMas(): void { if (!this.cargando() && this.haySiguiente()) this.cargar(this.pagina + 1); }
   private cargar(pagina: number): void {
     this.cargando.set(true); this.error.set('');
-    this.lectura = this.api.feed(pagina).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.lectura?.unsubscribe();
+    this.lectura = this.api.feed(pagina, 20, this.soloMias()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.publicaciones.update(lista => {
         const todas = pagina === 0 ? r.publicaciones : [...lista, ...r.publicaciones];
         return [...new Map(todas.map(p => [p.id, p])).values()];

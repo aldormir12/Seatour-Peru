@@ -9,13 +9,16 @@ import org.springframework.stereotype.Component;
 public class InicioAutomaticoSalidas {
     private static final Logger log = LoggerFactory.getLogger(InicioAutomaticoSalidas.class);
     private final SalidaProgramadaService salidas;
+    private final ReservaVencimientoService vencimientos;
 
-    public InicioAutomaticoSalidas(SalidaProgramadaService salidas) {
+    public InicioAutomaticoSalidas(SalidaProgramadaService salidas, ReservaVencimientoService vencimientos) {
         this.salidas = salidas;
+        this.vencimientos = vencimientos;
     }
 
     @Scheduled(cron = "*/30 * * * * *", zone = "America/Lima")
     public void iniciarPendientes() {
+        vencimientos.depurar();
         // Liberar primero las salidas vencidas antes de intentar nuevos inicios.
         cerrarEnCurso();
         for (Long id : salidas.listarPendientesDeInicio()) {

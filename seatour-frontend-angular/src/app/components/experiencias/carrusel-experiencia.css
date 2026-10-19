@@ -1,5 +1,26 @@
 :host { display: block; }
 
+.carrusel-indicadores {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+.carrusel-indicador {
+  display: inline-flex;
+  width: 20px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.carrusel-indicador:focus-visible { outline: 2px solid #0284c7; outline-offset: -2px; border-radius: 6px; }
+.carrusel-punto { display: block; width: 5px; height: 5px; border-radius: 50%; background: #cbd5e1; transition: width 160ms ease, height 160ms ease, background-color 160ms ease; }
+.carrusel-punto-activo { width: 7px; height: 7px; background: #0284c7; }
+
 .carrusel-pista {
   position: absolute;
   inset: 0;

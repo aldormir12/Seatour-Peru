@@ -39,11 +39,11 @@ public class TourService {
     }
 
     public List<TourRespuesta> listarActivos() {
-        return respuestas(tours.findByActivoTrueOrderByNombreAsc());
+        return respuestas(tours.findByActivoTrueOrderByNombreAscIdAsc());
     }
 
     public List<TourRespuesta> listarTodos() {
-        return respuestas(tours.findAllByOrderByNombreAsc());
+        return respuestas(tours.findAllByOrderByNombreAscIdAsc());
     }
 
     @Transactional

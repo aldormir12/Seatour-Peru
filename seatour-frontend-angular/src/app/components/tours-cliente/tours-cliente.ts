@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../services/preferencias.service';
 import { ActivatedRoute } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { ToastService } from '../../services/toast.service';
@@ -13,7 +14,7 @@ import {
 } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin, Subscription } from 'rxjs';
+import { forkJoin, from, mergeMap, toArray, Subscription } from 'rxjs';
 
 import { RecomendacionesComponent } from '../dashboard-cliente/recomendaciones/recomendaciones';
 import { Tour, Tours } from '../../services/tours';
@@ -35,6 +36,8 @@ import {
 })
 export class ToursCliente {
   private readonly intelligence = inject(IntelligenceService);
+  private readonly preferencias = inject(PreferenciasService);
+  private consultaAfinidades?: Subscription;
   readonly afinidades = signal<Partial<Record<number, AfinidadIntelligence>>>({});
   readonly errorAfinidades = signal('');
   readonly etiquetasAfinidad: Record<AfinidadIntelligence['nivel'], string> = {
@@ -72,8 +75,7 @@ export class ToursCliente {
     this.tourPendiente = null;
     const tour = this.tours().find(t => t.id === id);
     if (!tour) { this.toast.info('Este tour ya no esta disponible en el catalogo.'); return; }
-    this.busqueda.set('');
-    this.categoriaSeleccionada.set(null);
+    this.limpiarFiltros();
     this.abrirTour(tour);
     this.document.defaultView?.requestAnimationFrame(() => {
       if (this.destroyRef.destroyed) return;
@@ -91,13 +93,31 @@ export class ToursCliente {
   );
   readonly categoriaSeleccionada = signal<number | null>(null);
   readonly busqueda = signal('');
+  readonly fechaFiltro = signal('');
+  readonly horarioFiltro = signal('');
+  readonly disponibilidad = signal<SalidaProgramada[]>([]);
+  readonly consultandoDisponibilidad = signal(false);
+  readonly errorDisponibilidad = signal('');
+  private consultaDisponibilidad?: Subscription;
+  readonly fechasDisponibles = computed(() => [...new Set(this.disponibilidad().map(s => s.fecha))].sort());
+  readonly hayFiltros = computed(() => !!this.fechaFiltro() || !!this.horarioFiltro() || this.categoriaSeleccionada() !== null);
+  readonly cargandoResultados = computed(() => this.cargando() ||
+    (!!(this.fechaFiltro() || this.horarioFiltro()) && this.consultandoDisponibilidad()));
+  readonly errorResultados = computed(() => this.error() ||
+    ((this.fechaFiltro() || this.horarioFiltro()) ? this.errorDisponibilidad() : ''));
   readonly toursFiltrados = computed(() => {
     const consulta = this.normalizarBusqueda(this.busqueda());
     const categoriaId = this.categoriaSeleccionada();
 
     const categorias = this.categorias();
+    const fecha = this.fechaFiltro();
+    const horario = this.horarioFiltro();
+    const disponibles = new Set(this.disponibilidad().filter(s =>
+      (!fecha || s.fecha === fecha) && this.coincideHorario(s.horaSalida, horario)
+    ).map(s => s.tourId));
     return this.tours().filter(tour =>
       (categoriaId === null || tour.categoriaId === categoriaId) &&
+      (!(fecha || horario) || (!this.consultandoDisponibilidad() && !this.errorDisponibilidad() && disponibles.has(tour.id))) &&
       (!consulta || [tour.nombre, tour.descripcion, categorias[tour.categoriaId] ?? '']
         .some(texto => this.normalizarBusqueda(texto).includes(consulta)))
     );
@@ -113,6 +133,7 @@ export class ToursCliente {
   readonly errorSalidas = signal('');
 
   constructor() {
+    this.preferencias.actualizadas.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cargarAfinidades());
     this.cargar();
   }
 
@@ -124,8 +145,62 @@ export class ToursCliente {
     this.categoriaSeleccionada.set(id);
   }
 
+  limpiarFiltros(): void {
+    this.fechaFiltro.set('');
+    this.horarioFiltro.set('');
+    this.categoriaSeleccionada.set(null);
+    this.busqueda.set('');
+  }
+
+  buscarExperiencias(): void {
+    this.cargarDisponibilidad();
+  }
+
+  etiquetaFecha(fecha: string): string {
+    const [anio, mes, dia] = fecha.split('-');
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  private coincideHorario(hora: string, horario: string): boolean {
+    if (!horario) return true;
+    const horas = Number(hora.slice(0, 2));
+    if (!Number.isFinite(horas)) return false;
+    return horario === 'manana' ? horas < 12 : horas >= 12;
+  }
+
+  private cargarDisponibilidad(): void {
+    this.consultaDisponibilidad?.unsubscribe();
+    this.consultandoDisponibilidad.set(true);
+    this.errorDisponibilidad.set('');
+    this.consultaDisponibilidad = from(this.tours()).pipe(
+      mergeMap(tour => this.salidasService.listarDisponiblesPorTour(tour.id), 6),
+      toArray(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: grupos => {
+        this.disponibilidad.set(grupos.flat().filter(s => s.reservable && s.estado === 'PROGRAMADA' && s.cuposDisponibles > 0));
+        this.consultandoDisponibilidad.set(false);
+      },
+      error: () => {
+        this.disponibilidad.set([]);
+        this.errorDisponibilidad.set('No pudimos consultar la disponibilidad. Vuelve a buscar para reintentar.');
+        this.consultandoDisponibilidad.set(false);
+      }
+    });
+  }
+
   private normalizarBusqueda(texto: string): string {
     return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  private cargarAfinidades(): void {
+    this.consultaAfinidades?.unsubscribe();
+    this.errorAfinidades.set('');
+    this.afinidades.set({});
+    this.consultaAfinidades = this.intelligence.afinidades().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: datos => this.afinidades.set(Object.fromEntries(datos.map(item => [item.tourId, item]))),
+      error: () => this.errorAfinidades.set('No se pudieron cargar las coincidencias personalizadas.')
+    });
   }
 
   cargar(): void {
@@ -133,12 +208,7 @@ export class ToursCliente {
 
     this.cargando.set(true);
     this.error.set('');
-    this.errorAfinidades.set('');
-    this.afinidades.set({});
-    this.intelligence.afinidades().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: datos => this.afinidades.set(Object.fromEntries(datos.map(item => [item.tourId, item]))),
-      error: () => this.errorAfinidades.set('No se pudieron cargar las coincidencias personalizadas.')
-    });
+    this.cargarAfinidades();
 
     forkJoin({
       tours: this.servicio.listarActivos(),
@@ -162,6 +232,7 @@ export class ToursCliente {
           );
 
           this.imagenesFallidas.set(new Set());
+          this.cargarDisponibilidad();
           this.cargando.set(false);
           this.localizarTour();
         },

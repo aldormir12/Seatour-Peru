@@ -16,6 +16,9 @@ public class ComentarioExperiencia {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "autor_id", nullable = false, updatable = false)
     private Usuario autor;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "principal_id", updatable = false)
+    private ComentarioExperiencia principal;
     @NotBlank @Size(max = 500)
     @Column(nullable = false, length = 500)
     private String texto;
@@ -36,6 +39,13 @@ public class ComentarioExperiencia {
         editar(texto);
         creadaEn = actualizadaEn;
     }
+    public ComentarioExperiencia(PublicacionExperiencia publicacion, Usuario autor, String texto, ComentarioExperiencia principal) {
+        this(publicacion, autor, texto);
+        if (principal != null && (principal.getPrincipal() != null || !principal.getPublicacion().getId().equals(publicacion.getId())))
+            throw new IllegalArgumentException("Solo se permite responder a un comentario principal de la misma publicacion");
+        this.principal = principal;
+    }
+    public ComentarioExperiencia getPrincipal() { return principal; }
     public void editar(String texto) {
         if (texto == null || texto.isBlank() || texto.strip().length() > 500)
             throw new IllegalArgumentException("El comentario es obligatorio y admite hasta 500 caracteres");

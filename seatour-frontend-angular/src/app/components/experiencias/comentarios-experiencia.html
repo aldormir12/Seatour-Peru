@@ -15,7 +15,7 @@
           type="button"
           (click)="recargar()"
           [disabled]="ocupado() || cargando()"
-          class="mt-1 font-semibold underline underline-offset-2 disabled:opacity-40"
+          class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed mt-1 font-semibold underline underline-offset-2 disabled:opacity-40"
         >
           Reintentar
         </button>
@@ -24,13 +24,7 @@
 
     @for (comentario of comentarios(); track comentario.id) {
       <article class="flex min-w-0 items-start gap-3">
-        <!-- Avatar -->
-        <div
-          aria-hidden="true"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-semibold uppercase text-sky-800"
-        >
-          {{ (comentario.autorNombre || 'V').charAt(0) }}
-        </div>
+        <app-avatar-usuario [usuarioId]="comentario.autorId" [nombre]="comentario.autorNombre" [tamano]="32" />
 
         <!-- Contenido -->
         <div class="min-w-0 flex-1">
@@ -73,7 +67,7 @@
                   type="button"
                   (click)="cancelarEdicion()"
                   [disabled]="ocupado()"
-                  class="text-xs font-medium text-slate-500 transition hover:text-slate-800 disabled:opacity-40"
+                  class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed text-xs font-medium text-slate-500 transition hover:text-slate-800 disabled:opacity-40"
                 >
                   Cancelar
                 </button>
@@ -81,7 +75,7 @@
                 <button
                   type="submit"
                   [disabled]="ocupado() || !textoEdicion.trim()"
-                  class="text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
+                  class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
                 >
                   Guardar
                 </button>
@@ -100,7 +94,7 @@
                   type="button"
                   (click)="comenzarEdicion(comentario)"
                   [disabled]="ocupado()"
-                  class="text-[11px] font-medium text-slate-400 transition hover:text-sky-700 disabled:opacity-40"
+                  class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed text-[11px] font-medium text-slate-400 transition hover:text-sky-700 disabled:opacity-40"
                 >
                   Editar
                 </button>
@@ -109,10 +103,35 @@
                   type="button"
                   (click)="eliminar(comentario)"
                   [disabled]="ocupado()"
-                  class="text-[11px] font-medium text-slate-400 transition hover:text-rose-600 disabled:opacity-40"
+                  class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed text-[11px] font-medium text-slate-400 transition hover:text-rose-600 disabled:opacity-40"
                 >
                   Eliminar
                 </button>
+              </div>
+            }
+          }
+          @if (principalId() === null) {
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <button type="button" (click)="comenzarRespuesta(comentario)" [disabled]="ocupado()"
+                class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed rounded-sm font-medium transition-colors hover:text-slate-700 focus-visible:outline-slate-400">
+                Responder
+              </button>
+              @if ((comentario.totalRespuestas ?? 0) > 0) {
+                <button type="button" (click)="alternarRespuestas(comentario.id)"
+                  [attr.aria-expanded]="respuestasAbiertas().has(comentario.id)"
+                  class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-slate-700 focus-visible:outline-slate-400">
+                  {{ respuestasAbiertas().has(comentario.id) ? 'Ocultar respuestas' : 'Ver ' + comentario.totalRespuestas + ' respuestas' }}
+                  <svg class="h-3 w-3 transition-transform" [class.rotate-180]="respuestasAbiertas().has(comentario.id)"
+                    viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              }
+            </div>
+            @if (respuestasAbiertas().has(comentario.id)) {
+              <div class="respuestas-comentario mt-3 border-l border-slate-200 pl-2">
+                <app-comentarios-experiencia [publicacionId]="publicacionId()" [autorPublicacionId]="autorPublicacionId()"
+                  [principalId]="comentario.id" [revisionRespuestas]="recargasRespuestas()[comentario.id] ?? 0" (cambioCantidad)="alCambiarRespuestas(comentario.id, $event)" />
               </div>
             }
           }
@@ -133,8 +152,8 @@
           >
             <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.4-4.6a8 8 0 1 1 15.6-3.9Z" />
           </svg>
-          <p class="text-sm font-medium text-slate-600">Todavía no hay comentarios</p>
-          <p class="text-xs text-slate-400">Sé la primera persona en compartir algo.</p>
+          <p class="text-sm font-medium text-slate-600">{{ principalId() === null ? 'Todavía no hay comentarios' : 'Todavía no hay respuestas' }}</p>
+          <p class="text-xs text-slate-400">{{ principalId() === null ? 'Sé la primera persona en compartir algo.' : 'Puedes responder a este comentario.' }}</p>
         </div>
       }
     }
@@ -148,32 +167,30 @@
         type="button"
         (click)="cargarMas()"
         [disabled]="cargando() || ocupado()"
-        class="w-full py-2 text-center text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
+        class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed w-full py-2 text-center text-xs font-semibold text-sky-700 transition hover:text-sky-900 disabled:opacity-40"
       >
-        Ver más comentarios
+        {{ principalId() === null ? 'Ver más comentarios' : 'Ver más respuestas' }}
       </button>
     }
   </div>
 
+  @if (principalId() === null) {
   <!-- Formulario siempre visible al fondo -->
   <div class="shrink-0 border-t border-slate-100 bg-white px-4 py-2">
     @if (permisos.puedeInteractuar()) {
+      @if (respondiendo(); as respuesta) {
+        <div class="mb-2 flex min-w-0 items-center justify-between gap-3 text-xs text-slate-500" role="status">
+          <span class="min-w-0 break-words">Respondiendo a <span class="font-semibold">@{{ respuesta.autor }}</span></span>
+          <button type="button" (click)="cancelarRespuesta()" [disabled]="ocupado()"
+            class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed shrink-0 rounded-sm px-1 py-1 font-medium hover:text-slate-800 disabled:opacity-40" aria-label="Cancelar respuesta">Cancelar</button>
+        </div>
+      }
       <form (ngSubmit)="crear()" class="flex min-w-0 items-center gap-2">
-      <button
-        #botonEmojis
-        type="button"
-        [disabled]="ocupado()"
-        (click)="abrirEmojis(campoComentario, selectorEmojis, botonEmojis, contenidoEmojis)"
-        aria-label="Elegir emoji"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="emojisAbiertos()"
-        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 14s1 3 4 3 4-3 4-3M8 9h.01M16 9h.01" stroke-linecap="round" />
-        </svg>
-      </button>
+      <app-selector-emojis [campo]="campoComentario" [ocupado]="ocupado()" />
+        <div class="min-w-0 flex-1">
+          @if (respondiendo(); as respuesta) {
+            <span class="mb-1 block truncate text-xs font-medium text-sky-700" [title]="'@' + respuesta.autor" aria-hidden="true">@{{ respuesta.autor }}</span>
+          }
         <textarea
           name="texto"
           #campoComentario
@@ -181,42 +198,26 @@
           maxlength="500"
           rows="1"
           [disabled]="ocupado()"
-          aria-label="Escribir comentario (maximo 500 caracteres)"
-          placeholder="Añade un comentario..."
-          class="campo-comentario min-w-0 flex-1 resize-none border-0 bg-transparent p-0 text-[13px] leading-5 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-0 disabled:opacity-50"
+          [attr.aria-label]="respondiendo() ? 'Responder a @' + respondiendo()!.autor + ' (maximo 500 caracteres)' : 'Escribir comentario (maximo 500 caracteres)'"
+          [placeholder]="!respondiendo() ? 'Añade un comentario...' : 'Escribe una respuesta...'"
+          class="campo-comentario w-full min-w-0 resize-none border-0 bg-transparent p-0 text-[13px] leading-5 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-0 disabled:opacity-50"
         ></textarea>
+        </div>
       <button
         type="submit"
         [disabled]="ocupado() || !texto.trim()"
-        class="shrink-0 cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 hover:text-sky-900 disabled:opacity-40 disabled:hover:bg-transparent"
       >
-        {{ ocupado() ? 'Publicando...' : 'Publicar' }}
+        {{ ocupado() ? (respondiendo() ? 'Respondiendo...' : 'Publicando...') : respondiendo() ? 'Responder' : 'Publicar' }}
       </button>
-      <div
-        #selectorEmojis
-        popover="auto"
-        role="dialog"
-        aria-label="Buscar y elegir emojis"
-        (toggle)="emojisAbiertos.set(selectorEmojis.matches(':popover-open'))"
-        (keydown.escape)="$event.stopPropagation()"
-        class="selector-emojis rounded-xl border border-slate-200 bg-white text-slate-800 shadow-xl"
-      >
-        <div #contenidoEmojis class="contenido-emojis"></div>
-        @if (cargandoEmojis()) {
-          <p role="status" class="p-4 text-sm text-slate-500">Cargando emojis...</p>
-        }
-        @if (errorEmojis()) {
-          <p role="alert" class="p-4 text-sm text-rose-600">{{ errorEmojis() }}</p>
-        }
 
-      </div>
       </form>
     } @else {
       <p class="text-center text-xs leading-5 text-slate-500">
         <button
           type="button"
           (click)="permisos.iniciarSesion()"
-          class="font-semibold text-sky-700 hover:text-sky-900"
+          class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed font-semibold text-sky-700 hover:text-sky-900"
         >
           Inicia sesión
         </button>
@@ -224,4 +225,5 @@
       </p>
     }
   </div>
+  }
 </section>

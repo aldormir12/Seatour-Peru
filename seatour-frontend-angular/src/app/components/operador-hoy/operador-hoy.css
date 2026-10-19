@@ -2,3 +2,44 @@
   display: block;
   min-width: 0;
 }
+
+.proxima-hora, .agenda-accion, .proxima-estado-movil { display: none; }
+@media (max-width: 1199.98px) {
+  .operador-hoy-pagina { padding: 20px 16px; }
+  .hoy-panel-cabecera { flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
+  .hoy-panel-cabecera h2 { font-size: 16px; }
+  .proxima-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hora estado" "nombres nombres" "pasajeros accion"; align-items: center; gap: 12px; padding: 16px; }
+  .proxima-icono, .proxima-cabecera-hora, .proxima-estado-escritorio { display: none; }
+  .proxima-estado-movil { display: inline; }
+  .proxima-info, .proxima-identidad { display: contents; }
+  .proxima-hora { display: block; grid-area: hora; font-size: 14px; font-weight: 700; color: #1e293b; }
+  .proxima-estado { grid-area: estado; justify-self: end; }
+  .proxima-nombres { grid-area: nombres; }
+  .proxima-meta { grid-area: pasajeros; min-width: 0; margin-top: 0; gap: 0; }
+  .proxima-meta > div:first-child { display: none; }
+  .proxima-meta svg { flex-shrink: 0; }
+  .proxima-accion { grid-area: accion; padding-inline: 12px; }
+  .agenda-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hora estado" "nombres nombres" "pasajeros accion"; gap: 10px 12px; padding: 16px; align-items: center; }
+  .agenda-hora { grid-area: hora; }
+  .agenda-estado { grid-area: estado; justify-self: end; max-width: 100%; }
+  .agenda-nombres { grid-area: nombres; }
+  .agenda-pasajeros { grid-area: pasajeros; }
+  .agenda-pasajeros::after { content: "pasajeros"; font-weight: 400; }
+  .agenda-pasajeros svg { flex-shrink: 0; }
+  .agenda-accion { display: inline-flex; grid-area: accion; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0f766e; }
+  .agenda-flecha { display: none; }
+  .proxima-nombres .truncate, .agenda-nombres .truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+}
+@media (max-width: 359px) {
+  .proxima-fila { grid-template-areas: "hora estado" "nombres nombres" "pasajeros pasajeros" "accion accion"; }
+  .proxima-accion { width: 100%; }
+}
+
+@media (max-width: 1199.98px) {
+  .operador-hoy-pagina, .proxima-fila, .agenda-fila { min-width: 0; }
+  .hoy-panel-cabecera > div { min-width: 0; flex: 1; }
+  .hoy-panel-cabecera > button { min-height: 44px; flex-shrink: 0; }
+  .proxima-meta > div { min-width: 0; flex-wrap: wrap; gap: 4px; }
+  .agenda-pasajeros { flex-wrap: wrap; gap: 4px; }
+  .agenda-fila:focus-visible { outline: 2px solid #0d9488; outline-offset: -3px; }
+}

@@ -1,0 +1,88 @@
+<section class="yape-panel" [attr.aria-busy]="procesando()" [attr.aria-labelledby]="identificador + '-titulo'">
+  <div class="yape-formulario" [class.yape-formulario-oculto]="procesando() || confirmado() || rechazado()"
+    [attr.inert]="procesando() || confirmado() || rechazado() ? '' : null" [attr.aria-hidden]="procesando() || confirmado() || rechazado() ? 'true' : null">
+  <header class="yape-cabecera">
+    <img src="/images/pagos/yape.png" alt="" width="44" height="44" />
+    <div>
+      <h3 [id]="identificador + '-titulo'">Paga con Yape</h3>
+      <p>Tu experiencia, a un paso.</p>
+    </div>
+  </header>
+
+    <div class="yape-importe" [attr.aria-busy]="importe() === null || importe() === undefined">
+      <span>Total a pagar</span>
+      @if (importe() !== null && importe() !== undefined) {
+        <strong>{{ importe() | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+      } @else {
+        <span class="yape-importe-cargando">Actualizando...</span>
+      }
+    </div>
+
+  <div class="yape-campo">
+    <label [for]="identificador + '-celular'">Celular Yape</label>
+    <div class="yape-telefono" [class.yape-invalido]="invalido(celular())">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>
+      <span class="yape-prefijo" aria-hidden="true">+51</span>
+      <input [id]="identificador + '-celular'" type="tel" inputmode="numeric" autocomplete="tel-national"
+        placeholder="987 654 321" [value]="celularVisible()" [disabled]="deshabilitado(celular())"
+        (input)="escribirCelular($event)" (keydown)="borrarSeparador($event)" (beforeinput)="antesDeEscribirCelular($event)" (blur)="celular().markAsTouched()"
+        [attr.aria-invalid]="invalido(celular())" [attr.aria-describedby]="identificador + '-celular-ayuda'" />
+    </div>
+    <p [id]="identificador + '-celular-ayuda'" class="yape-ayuda" [class.yape-error]="invalido(celular())" [attr.role]="invalido(celular()) ? 'alert' : null">
+      {{ invalido(celular()) ? 'Ingresa un celular peruano válido de 9 dígitos.' : 'Número de Perú (+51), de 9 dígitos.' }}
+    </p>
+  </div>
+
+  <div class="yape-campo">
+    <label [for]="identificador + '-codigo'">Código de aprobación</label>
+    <div class="yape-codigo" [class.yape-codigo-completo]="codigoCompleto()" [class.yape-codigo-error]="invalido(codigo())" [class.yape-deshabilitado]="deshabilitado(codigo())">
+      <div class="yape-casillas" aria-hidden="true">
+        @for (indice of casillas; track indice) {
+          <span class="yape-casilla" [class.yape-casilla-llena]="!!digitos()[indice]"
+            [class.yape-casilla-activa]="codigoEnfocado() && posicion() === indice">
+            @for (digito of digitos().slice(indice, indice + 1); track digito) {
+              <span class="yape-digito">{{ digito }}</span>
+            }
+          </span>
+        }
+      </div>
+      <input class="yape-input-codigo" [id]="identificador + '-codigo'" type="text" inputmode="numeric"
+        autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+        [value]="digitos()" [disabled]="deshabilitado(codigo())"
+        (input)="escribirCodigo($event)" (focus)="codigoEnfocado.set(true); actualizarCursor($event)"
+        (blur)="codigoEnfocado.set(false); codigo().markAsTouched()"
+        (click)="elegirCasilla($event)" (keyup)="actualizarCursor($event)" (select)="actualizarCursor($event)"
+        (paste)="pegarCodigo($event)"
+        [attr.aria-invalid]="invalido(codigo())" [attr.aria-describedby]="identificador + '-codigo-ayuda'" />
+    </div>
+    <span class="yape-solo-lectores" role="status" aria-live="polite">{{ codigoCompleto() ? 'Código completo. Puedes continuar con el pago.' : '' }}</span>
+    <p [id]="identificador + '-codigo-ayuda'" class="yape-ayuda" [class.yape-error]="invalido(codigo())" [attr.role]="invalido(codigo()) ? 'alert' : null">
+      {{ invalido(codigo()) ? 'Ingresa un código de aprobación de 6 dígitos.' : 'Ingresa los 6 dígitos de tu código de aprobación.' }}
+    </p>
+
+  </div>
+  </div>
+  @if (procesando() || confirmado() || rechazado()) {
+    <div class="yape-procesando" [class.yape-exito-activo]="confirmado()"
+      [class.yape-rechazo-activo]="rechazado() && !confirmado() && !procesando()"
+      (animationend)="terminarConfirmacion($event); terminarRechazo($event)">
+      @if (confirmado()) { <div class="yape-exito-fondo" aria-hidden="true"></div> }
+      <div class="yape-pulso" aria-hidden="true">
+        <span class="yape-onda"></span>
+        <span class="yape-onda yape-onda-segunda"></span>
+        <img src="/images/pagos/yape.png" alt="" width="56" height="56" />
+        <svg class="yape-rechazo-icono" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m16 16 16 16m0-16L16 32" /></svg>
+      </div>
+      <p class="yape-estado-texto">
+        <span class="yape-texto-procesando">Procesando pago...</span>
+        <span class="yape-texto-rechazo">No se pudo completar el pago</span>
+      </p>
+      @if (confirmado()) {
+        <div class="yape-exito-contenido">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 25 8 8 17-18" /></svg>
+          <p>Pago confirmado</p>
+        </div>
+      }
+    </div>
+  }
+</section>

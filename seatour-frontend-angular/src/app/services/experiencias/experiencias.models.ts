@@ -8,7 +8,7 @@ export interface PublicacionExperiencia {
 }
 export interface ComentarioExperiencia {
   id: number; autorId: number | null; autorNombre: string; texto: string;
-  creadaEn: string; actualizadaEn: string; version: number;
+  creadaEn: string; actualizadaEn: string; version: number; principalId?: number | null; totalRespuestas?: number;
 }
 export interface PublicacionesPagina {
   publicaciones: PublicacionExperiencia[]; pagina: number; tamanio: number; haySiguiente: boolean;

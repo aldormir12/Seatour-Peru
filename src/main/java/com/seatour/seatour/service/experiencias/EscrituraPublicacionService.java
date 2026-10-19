@@ -20,14 +20,17 @@ public class EscrituraPublicacionService {
     private final ElegibilidadExperienciaService elegibilidad;
     private final PropiedadPublicacionService propiedad;
     private final PublicacionRespuestaService respuestas;
+    private final LenguajeExperienciaValidator lenguaje;
     public EscrituraPublicacionService(PublicacionExperienciaRepository publicaciones,
             ElegibilidadExperienciaService elegibilidad, PropiedadPublicacionService propiedad,
-            PublicacionRespuestaService respuestas) {
+            PublicacionRespuestaService respuestas, LenguajeExperienciaValidator lenguaje) {
         this.publicaciones = publicaciones; this.elegibilidad = elegibilidad;
         this.propiedad = propiedad; this.respuestas = respuestas;
+        this.lenguaje = lenguaje;
     }
     public PublicacionRespuesta crear(@Valid PublicacionCreacion datos, LoginRespuesta actor) {
         var reserva = elegibilidad.exigirParaPublicar(datos.reservaId(), actor);
+        lenguaje.validar(datos.descripcion());
         var publicacion = publicaciones.saveAndFlush(new PublicacionExperiencia(reserva, datos.descripcion()));
         return respuestas.convertir(List.of(publicacion)).getFirst();
     }
@@ -36,6 +39,7 @@ public class EscrituraPublicacionService {
         PropiedadPublicacionService.exigirActiva(publicacion);
         if (publicacion.getVersion() != datos.version())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La publicación cambió. Vuelve a consultarla antes de editar");
+        lenguaje.validar(datos.descripcion());
         publicacion.editar(datos.descripcion());
         publicaciones.flush();
         return respuestas.convertir(List.of(publicacion)).getFirst();

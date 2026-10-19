@@ -58,9 +58,27 @@ public class Notificacion {
     public Instant getLeidaEn() { return leidaEn; }
     public boolean isLeida() { return leidaEn != null; }
 
+    /** Identificadores derivados exclusivamente de claves internas de eventos. */
+    public Long getReservaId() {
+        String familia = tipo == null ? "" : tipo.split(":")[0];
+        if (!java.util.Set.of("RESERVA_CREADA", "RESERVA_CONFIRMADA", "RESERVA_CANCELADA", "RESERVA_MODIFICADA").contains(familia)) return null;
+        return identificadorEvento(familia, familia.equals("RESERVA_MODIFICADA"));
+    }
+    public Long getSalidaId() {
+        if (!java.util.Set.of("SALIDA_REPROGRAMADA", "EMBARCACION_CAMBIADA", "SALIDA_CANCELADA", "SALIDA_COMPLETADA").contains(tipo == null ? "" : tipo)) return null;
+        return identificadorEvento(tipo, false);
+    }
+    private Long identificadorEvento(String familia, boolean ultimo) {
+        if (claveDeduplicacion == null || !claveDeduplicacion.startsWith(familia + ":")) return null;
+        String[] partes = claveDeduplicacion.split(":");
+        String valor = partes[ultimo ? partes.length - 1 : 1];
+        if (!valor.matches("[1-9][0-9]*")) return null;
+        try { return Long.valueOf(valor); } catch (NumberFormatException error) { return null; }
+    }
+
     /** Destino social derivado de la clave interna, sin cambiar el esquema ni los avisos anteriores. */
     public Long getPublicacionExperienciaId() {
-        if (!("EXPERIENCIA_ME_GUSTA".equals(tipo) || "EXPERIENCIA_COMENTARIO".equals(tipo))) return null;
+        if (!("EXPERIENCIA_ME_GUSTA".equals(tipo) || "EXPERIENCIA_COMENTARIO".equals(tipo) || "EXPERIENCIA_RESPUESTA".equals(tipo))) return null;
         if (claveDeduplicacion == null || !claveDeduplicacion.matches(tipo + ":[1-9][0-9]*:([1-9][0-9]*|GRUPO)")) return null;
         try {
             return Long.valueOf(claveDeduplicacion.split(":")[1]);

@@ -1,18 +1,23 @@
+import { RecomendacionesComponent } from '../dashboard-cliente/recomendaciones/recomendaciones';
+import { mensajeCheckout } from '../dashboard-cliente/recomendaciones/checkout-mensajes';
+import { ToastService } from '../../services/toast.service';
+import { compararFechaViaje } from '../../services/orden-listados';
+import { Tours } from '../../services/tours';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { distinctUntilChanged, finalize, Subscription, timeout } from 'rxjs';
 import { ReservaEdicionComponent } from './reserva-edicion';
 import { CalificarReserva } from '../resenas/calificar-reserva';
 import {
   Component,
   DestroyRef,
   PLATFORM_ID,
-  ElementRef,
   HostListener,
-  ViewChild,
-  afterEveryRender,
   computed,
+  effect,
+  untracked,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 
 import {
@@ -21,7 +26,7 @@ import {
   isPlatformBrowser
 } from '@angular/common';
 
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
 
@@ -37,19 +42,85 @@ import { ClienteShell } from '../../layouts/cliente-shell/cliente-shell';
   selector: 'app-reservas-lista',
   standalone: true,
 
-  imports: [CalificarReserva, ReservaEdicionComponent, 
+  imports: [RecomendacionesComponent, CalificarReserva, ReservaEdicionComponent,
     CurrencyPipe,
     DatePipe,
     RouterLink
   ],
 
-  templateUrl: './reservas-lista.html'
+  templateUrl: './reservas-lista.html',
+  styleUrl: './reservas-lista.css'
 })
 export class ReservasListaComponent {
   readonly clienteShell = inject(ClienteShell, { optional: true });
+  readonly checkoutPendiente = viewChild(RecomendacionesComponent);
+  private readonly pagoToasts = inject(ToastService);
+  mostrarErrorPago(mensaje: string): void {
+    this.pagoToasts.show('warning', mensajeCheckout(mensaje,
+      'No pudimos abrir el pago. Comprueba tu conexión e inténtalo nuevamente.'), 7000, 'Completar pago');
+  }
+
+  pagoVigente(reserva: Reserva): boolean {
+    return reserva.puedePagar === true && reserva.estado === 'PENDIENTE' && !reserva.pagada
+      && (!reserva.venceEn || Date.parse(reserva.venceEn) > this.api.ahora());
+  }
+
+  tiempoPago(reserva: Reserva): string {
+    if (!reserva.venceEn) return '';
+    const segundos = Math.max(0, Math.ceil((Date.parse(reserva.venceEn) - this.api.ahora()) / 1000));
+    return `${Math.floor(segundos / 60).toString().padStart(2, '0')}:${(segundos % 60).toString().padStart(2, '0')}`;
+  }
+
+  completarPago(reserva: Reserva): void {
+    if (!this.pagoVigente(reserva) || this.cancelando() || this.editandoReserva() || this.cargandoDetalle()) return;
+    this.errorDetalle.set('');
+    this.checkoutPendiente()?.abrirPagoPendiente(reserva);
+  }
+
+  alActualizarPago(reserva: Reserva): void {
+    this.actualizarReservaLocal(reserva);
+    if (this.reservaSeleccionada()?.id === reserva.id) {
+      ++this.revisionDetalle;
+      this.reservaSeleccionada.set(reserva);
+      this.ubicarReserva(reserva);
+    }
+  }
+
+  refrescarPagoCerrado(): void {
+    const id = this.reservaSeleccionada()?.id;
+    if (id && this.detalleMontado()) this.cargarDetalle(id);
+  }
 
   private readonly api = inject(ReservasService);
+  private readonly toursApi = inject(Tours);
+  private readonly duraciones = signal<Partial<Record<number, number>>>({});
+  readonly itinerarios = computed(() => {
+    const duraciones = this.duraciones();
+    return new Map<number, { duracion: string; retorno: string; dias: number } | null>(this.reservas().map(reserva => {
+      const minutos = reserva.tourId ? duraciones[reserva.tourId] : undefined;
+      if (minutos === undefined || !Number.isSafeInteger(minutos) || minutos <= 0)
+        return [reserva.id, null] as const;
+      const salida = Date.parse(reserva.fecha + 'T' + reserva.horaSalida + '-05:00');
+      const retorno = new Date(salida + minutos * 60000);
+      if (!Number.isFinite(retorno.getTime())) return [reserva.id, null] as const;
+      const horas = Math.floor(minutos / 60);
+      const resto = minutos % 60;
+      const duracion = [horas ? `${horas} h` : '', resto ? `${resto} min` : ''].filter(Boolean).join(' ');
+      const dias = Math.floor((Number(reserva.horaSalida.slice(0, 2)) * 60 + Number(reserva.horaSalida.slice(3, 5)) + minutos) / 1440);
+      return [reserva.id, { duracion, retorno: retorno.toISOString(), dias }] as const;
+    }));
+  });
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private cargaTerminada = false;
+  private destinoPendiente: number | null = null;
+  private versionDestino = 0;
+  private versionPanel = 0;
+  private consultaDestino?: Subscription;
+  private consultaDetalle?: Subscription;
+  readonly calificarDetalle = signal(false);
+  private calificarSolicitado = false;
   private sincronizandoDetalle = false;
   private revisionDetalle = 0;
   readonly auth = inject(AuthService);
@@ -80,6 +151,19 @@ export class ReservasListaComponent {
   readonly reservaSeleccionada =
     signal<Reserva | null>(null);
 
+  readonly etapasViaje = [
+    { nombre: 'Reservada', icono: 'M5 12l4 4L19 6' },
+    { nombre: 'Salida', icono: 'M4 15l8-3 8 3-2 4H6l-2-4ZM12 12V5m0 0h4l-4 3' },
+    { nombre: 'Finalizada', icono: 'M5 21V3m0 1h14l-3 4 3 4H5' }
+  ] as const;
+  readonly seguimientoViaje = computed(() => {
+    const reserva = this.reservaSeleccionada();
+    const cancelada = reserva?.estado === 'CANCELADA' || reserva?.estadoSalida === 'CANCELADA';
+    const alcanzadas = !reserva ? 0 : cancelada ? 1 : reserva.estadoSalida === 'COMPLETADA' ? 3
+      : reserva.estadoSalida === 'EN_CURSO' ? 2 : 1;
+    return { cancelada, alcanzadas };
+  });
+
   readonly confirmarCancelacion =
     signal(false);
 
@@ -89,15 +173,32 @@ export class ReservasListaComponent {
   readonly errorDetalle =
     signal('');
 
-  @ViewChild('carrusel')
-  private carrusel?: ElementRef<HTMLElement>;
-
-  private reiniciarCarrusel = false;
-
   private temporizadorCierre:
     ReturnType<typeof setTimeout> | null = null;
 
+  readonly pestanas = [
+    { id: 'proximas', nombre: 'Próximas' }, { id: 'historial', nombre: 'Historial' }
+  ] as const;
+  readonly pestana = signal<'proximas' | 'historial'>('proximas');
+
+  navegarPestanas(evento: KeyboardEvent, actual: 'proximas' | 'historial'): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(evento.key)) return;
+    evento.preventDefault();
+    const siguiente = evento.key === 'Home' ? 'proximas' : evento.key === 'End' ? 'historial'
+      : actual === 'proximas' ? 'historial' : 'proximas';
+    this.cambiarPestana(siguiente);
+    const documento = (evento.currentTarget as HTMLElement).ownerDocument;
+    documento.getElementById('tab-reservas-' + siguiente)?.focus();
+  }
+
   readonly visibles = computed(() => {
+    if (this.auth.usuario()?.rol === 'CLIENTE') {
+      return this.reservas().filter(r => {
+        const historial = r.estado === 'CANCELADA' || r.estadoSalida === 'COMPLETADA' || r.estadoSalida === 'CANCELADA';
+        return this.pestana() === 'historial' ? historial : !historial && (r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA');
+      }).sort((a, b) => compararFechaViaje(a, b, this.pestana() === 'historial'));
+    }
+
     const estado = this.filtro();
 
     if (!estado) {
@@ -117,28 +218,112 @@ export class ReservasListaComponent {
       );
   });
 
-  readonly hayAnterior = signal(false);
-  readonly haySiguiente = signal(false);
+  readonly tamanioPagina = 5;
+  private readonly paginaSolicitada = signal(0);
+  readonly totalPaginas = computed(() => Math.ceil(this.visibles().length / this.tamanioPagina));
+  readonly paginaActual = computed(() => Math.min(this.paginaSolicitada(), Math.max(0, this.totalPaginas() - 1)));
+  readonly inicioPagina = computed(() => this.paginaActual() * this.tamanioPagina);
+  readonly finPagina = computed(() => Math.min(this.inicioPagina() + this.tamanioPagina, this.visibles().length));
+  readonly reservasPagina = computed(() => this.visibles().slice(this.inicioPagina(), this.finPagina()));
+
+  cambiarPestana(pestana: 'proximas' | 'historial'): void {
+    this.pestana.set(pestana);
+    this.paginaSolicitada.set(0);
+  }
+
+  cambiarPagina(pagina: number, evento: Event): void {
+    if (this.cargando() || pagina < 0 || pagina >= this.totalPaginas()) return;
+    this.paginaSolicitada.set(pagina);
+    const documento = (evento.currentTarget as HTMLElement).ownerDocument;
+    documento.getElementById('panel-reservas')?.focus({ preventScroll: true });
+  }
 
   constructor() {
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       const refresco = setInterval(() => this.sincronizarDetalle(), 15000);
       this.destroyRef.onDestroy(() => clearInterval(refresco));
     }
-    afterEveryRender(() => {
-      if (this.reiniciarCarrusel) {
-        this.carrusel?.nativeElement.scrollTo({
-          left: 0,
-          behavior: 'smooth'
-        });
-
-        this.reiniciarCarrusel = false;
-      }
-
-      this.actualizarEstadoCarrusel();
+    this.toursApi.listarActivos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: tours => this.duraciones.set(Object.fromEntries(tours.map(tour => [tour.id, tour.duracionMinutos]))),
+      error: () => { /* Sin duracion verificada, se omite el retorno estimado. */ }
     });
-
     this.cargar();
+    effect(() => {
+      if (!this.cancelando() && !this.editandoReserva()) {
+        untracked(() => this.abrirDestinoPendiente());
+      }
+    });
+    if (this.auth.usuario()?.rol === 'CLIENTE') {
+      this.route.queryParamMap.pipe(
+        distinctUntilChanged((a, b) => a.get('reservaId') === b.get('reservaId') && a.get('calificar') === b.get('calificar')),
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe(params => {
+        const valor = params.get('reservaId');
+        ++this.versionDestino;
+        this.consultaDestino?.unsubscribe();
+        this.consultaDetalle?.unsubscribe();
+        ++this.revisionDetalle;
+        this.cargandoDetalle.set(false);
+        this.calificarDetalle.set(false);
+        this.calificarSolicitado = params.get('calificar') === '1';
+        this.destinoPendiente = null;
+        if (valor === null) {
+          this.cerrarDetalle(false);
+          return;
+        }
+        if (!/^[1-9]\d*$/.test(valor) || !Number.isSafeInteger(Number(valor))) {
+          this.cerrarDetalle(false);
+          this.error.set('La reserva indicada no es válida.');
+          return;
+        }
+        this.destinoPendiente = Number(valor);
+        this.abrirDestinoPendiente();
+      });
+    }
+    this.destroyRef.onDestroy(() => {
+      this.consultaDestino?.unsubscribe();
+      this.consultaDetalle?.unsubscribe();
+      if (this.temporizadorCierre) clearTimeout(this.temporizadorCierre);
+    });
+  }
+
+  private ubicarReserva(reserva: Reserva): void {
+    if (this.auth.usuario()?.rol !== 'CLIENTE') return;
+    const historial = reserva.estado === 'CANCELADA' || reserva.estadoSalida === 'COMPLETADA'
+      || reserva.estadoSalida === 'CANCELADA';
+    this.pestana.set(historial ? 'historial' : 'proximas');
+    const indice = this.visibles().findIndex(r => r.id === reserva.id);
+    this.paginaSolicitada.set(indice < 0 ? 0 : Math.floor(indice / this.tamanioPagina));
+  }
+
+  private abrirDestinoPendiente(): void {
+    const id = this.destinoPendiente;
+    if (!id || !this.cargaTerminada || this.cargando() || this.cancelando() || this.editandoReserva()) return;
+    this.destinoPendiente = null;
+    this.error.set('');
+    const reserva = this.reservas().find(r => r.id === id);
+    if (reserva) {
+      this.ubicarReserva(reserva);
+      this.abrirDetalle(reserva);
+      return;
+    }
+    const version = this.versionDestino;
+    this.cerrarDetalle(false);
+    this.consultaDestino = this.api.consultar(id).pipe(
+      timeout(15000), takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: actual => {
+        if (version !== this.versionDestino) return;
+        this.reservas.update(lista => [...lista.filter(r => r.id !== id), actual]);
+        this.ubicarReserva(actual);
+        this.abrirDetalle(actual, false);
+        this.calificarDetalle.set(this.calificarSolicitado && actual.puedeCalificar === true);
+      },
+      error: error => {
+        if (version !== this.versionDestino) return;
+        this.error.set(errorReserva(error));
+      }
+    });
   }
 
   // =========================================================
@@ -155,10 +340,13 @@ export class ReservasListaComponent {
 
     this.api
       .listar(this.auth.tieneRol('OPERADOR', 'ADMIN'))
+      .pipe(timeout(15000), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: reservas => {
           this.reservas.set(reservas);
           this.cargando.set(false);
+          this.cargaTerminada = true;
+          this.abrirDestinoPendiente();
         },
 
         error: error => {
@@ -169,6 +357,8 @@ export class ReservasListaComponent {
           );
 
           this.cargando.set(false);
+          this.cargaTerminada = true;
+          this.abrirDestinoPendiente();
         }
       });
   }
@@ -182,74 +372,7 @@ export class ReservasListaComponent {
       'COMPLETADA'
   ): void {
     this.filtro.set(estado);
-    this.reiniciarCarrusel = true;
-  }
-
-  // =========================================================
-  // CARRUSEL
-  // =========================================================
-
-  moverCarrusel(
-    direccion: -1 | 1
-  ): void {
-    const elemento =
-      this.carrusel?.nativeElement;
-
-    if (!elemento) {
-      return;
-    }
-
-    const tarjeta =
-      elemento.querySelector('article');
-
-    if (!tarjeta) {
-      return;
-    }
-
-    const desplazamiento =
-      tarjeta.getBoundingClientRect().width +
-      (parseFloat(
-        getComputedStyle(elemento).columnGap
-      ) || 0);
-
-    elemento.scrollBy({
-      left:
-        desplazamiento *
-        direccion,
-
-      behavior: 'smooth'
-    });
-
-    window.setTimeout(
-      () =>
-        this.actualizarEstadoCarrusel(),
-      350
-    );
-  }
-
-  actualizarEstadoCarrusel(): void {
-    const elemento =
-      this.carrusel?.nativeElement;
-
-    if (!elemento) {
-      this.hayAnterior.set(false);
-      this.haySiguiente.set(false);
-
-      return;
-    }
-
-    const margen = 8;
-
-    this.hayAnterior.set(
-      elemento.scrollLeft > margen
-    );
-
-    this.haySiguiente.set(
-      elemento.scrollLeft +
-      elemento.clientWidth <
-      elemento.scrollWidth -
-      margen
-    );
+    this.paginaSolicitada.set(0);
   }
 
   // =========================================================
@@ -257,9 +380,17 @@ export class ReservasListaComponent {
   // =========================================================
 
   abrirDetalle(
-    reserva: Reserva
+    reserva: Reserva,
+    actualizar = true
   ): void {
+    ++this.versionDestino;
+    this.consultaDestino?.unsubscribe();
+    this.destinoPendiente = null;
+    this.consultaDetalle?.unsubscribe();
+    this.cargandoDetalle.set(false);
+    this.calificarDetalle.set(false);
     ++this.revisionDetalle;
+    const versionPanel = ++this.versionPanel;
     if (this.temporizadorCierre) {
       clearTimeout(
         this.temporizadorCierre
@@ -292,13 +423,12 @@ export class ReservasListaComponent {
      */
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        this.detalleAbierto.set(true);
+        if (!this.destroyRef.destroyed && this.detalleMontado() && this.reservaSeleccionada()?.id === reserva.id
+            && versionPanel === this.versionPanel) this.detalleAbierto.set(true);
       });
     });
 
-    this.cargarDetalle(
-      reserva.id
-    );
+    if (actualizar) this.cargarDetalle(reserva.id);
   }
 
   private sincronizarDetalle(): void {
@@ -320,51 +450,54 @@ export class ReservasListaComponent {
     });
   }
 
-  private cargarDetalle(
-    id: number
-  ): void {
-    if (this.cargandoDetalle()) {
+  private cargarDetalle(id: number): void {
+    this.consultaDetalle?.unsubscribe();
+    const revision = ++this.revisionDetalle;
+    this.cargandoDetalle.set(true);
+    this.consultaDetalle = this.api.consultar(id).pipe(
+      timeout(15000), takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        if (revision === this.revisionDetalle) this.cargandoDetalle.set(false);
+      })
+    ).subscribe({
+      next: reserva => {
+        if (revision !== this.revisionDetalle) return;
+        this.reservaSeleccionada.set(reserva);
+        this.actualizarReservaLocal(reserva);
+        if (this.route.snapshot.queryParamMap.get('reservaId') === String(id)) {
+          this.ubicarReserva(reserva);
+          this.calificarDetalle.set(this.calificarSolicitado && reserva.puedeCalificar === true);
+        }
+      },
+      error: error => {
+        if (revision !== this.revisionDetalle) return;
+        this.errorDetalle.set(errorReserva(error));
+        // No ofrecer acciones sobre una reserva que el servidor ya no permite consultar.
+        this.error.set(errorReserva(error));
+        this.cerrarDetalle(false);
+      }
+    });
+  }
+
+  cerrarDetalle(limpiarParametro = true): void {
+    if (this.cancelando() || this.editandoReserva()) {
       return;
     }
 
     ++this.revisionDetalle;
-    this.cargandoDetalle.set(true);
-
-    this.api
-      .consultar(id)
-      .subscribe({
-        next: reserva => {
-          this.reservaSeleccionada.set(
-            reserva
-          );
-
-          this.actualizarReservaLocal(
-            reserva
-          );
-
-          this.cargandoDetalle.set(
-            false
-          );
-        },
-
-        error: error => {
-          this.errorDetalle.set(
-            errorReserva(error)
-          );
-
-          this.cargandoDetalle.set(
-            false
-          );
-        }
-      });
-  }
-
-  cerrarDetalle(): void {
-    if (
-      this.cancelando() || this.editandoReserva() ||
-      !this.detalleMontado()
-    ) {
-      return;
+    ++this.versionPanel;
+    if (this.temporizadorCierre) clearTimeout(this.temporizadorCierre);
+    this.consultaDetalle?.unsubscribe();
+    this.cargandoDetalle.set(false);
+    this.calificarDetalle.set(false);
+    if (limpiarParametro && this.auth.usuario()?.rol === 'CLIENTE') {
+      ++this.versionDestino;
+      this.destinoPendiente = null;
+      this.consultaDestino?.unsubscribe();
+      void this.router.navigate([], {
+        relativeTo: this.route, queryParams: { reservaId: null },
+        queryParamsHandling: 'merge', preserveFragment: true, replaceUrl: true
+      }).catch(() => this.error.set('No se pudo actualizar el enlace de la reserva.'));
     }
 
     /*
@@ -533,7 +666,8 @@ export class ReservasListaComponent {
   @HostListener(
     'document:keydown.escape'
   )
-  cerrarConEscape(): void {
+  cerrarConEscape(evento?: Event): void {
+    if (evento?.defaultPrevented || this.checkoutPendiente()?.modalAbierto()) return;
     if (
       this.confirmarCancelacion()
     ) {

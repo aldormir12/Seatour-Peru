@@ -29,7 +29,7 @@ export class MeGustaExperiencia {
       onCleanup(() => this.peticion?.unsubscribe());
     });
   }
-  dar(): void { this.cambiar(true); }
+  dar(): void { if (this.estado() !== true) this.cambiar(true); }
   quitar(): void { this.cambiar(false); }
   alternar(): void { this.cambiar(this.estado() !== true); }
   private cambiar(dar: boolean): void {

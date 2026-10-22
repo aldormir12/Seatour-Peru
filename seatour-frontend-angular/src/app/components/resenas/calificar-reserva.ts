@@ -1,15 +1,19 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Reserva, ReservasService } from '../../services/reservas.service';
 import { AuthService } from '../../services/auth.service';
 import { ResenasService } from '../../services/resenas.service';
+import { errorExperiencias } from '../../services/experiencias/experiencias-error';
 @Component({
   selector: 'app-calificar-reserva',
   template: `
-    @if (auth.usuario()?.rol === 'CLIENTE') {
+    @if (!modoEdicion() && auth.usuario()?.rol === 'CLIENTE') {
       @if (propia(); as resena) {
         <p class="own-rating">Tu calificación: ★ {{ resena.puntuacion }} / 5</p>
-      } @else if (reserva().puedeCalificar) {
+        @if (mostrarVerResena()) {
+          <button type="button" class="review-own-link" (click)="verResena.emit()">Ver mi reseña</button>
+        }
+      } @else if (puedeCalificar()) {
         <button type="button" class="rate-action" (click)="abrir()"><span aria-hidden="true">★</span> Calificar</button>
       }
     }
@@ -18,9 +22,9 @@ import { ResenasService } from '../../services/resenas.service';
       <div class="review-body">
         <button type="button" class="review-close" aria-label="Cerrar calificación" (click)="cerrar()" [disabled]="enviando()">×</button>
         <span class="review-eyebrow">SEATOUR · TU EXPERIENCIA</span>
-        <h2>{{ propia() ? 'Gracias por tu opinión' : '¿Cómo fue tu experiencia?' }}</h2>
+        <h2>{{ modoEdicion() ? 'Editar tu reseña' : propia() ? 'Gracias por tu opinión' : '¿Cómo fue tu experiencia?' }}</h2>
         <p>{{ reserva().tourNombre }}</p>
-        @if (propia(); as resena) {
+        @if (!modoEdicion() && propia(); as resena) {
           <p class="own-rating">★ <span [class.automatic-rating-score]="automatico()">{{ resena.puntuacion }} / 5</span></p>
           <button type="button" class="rate-button" (click)="cerrar()">Listo</button>
         } @else {
@@ -38,7 +42,7 @@ import { ResenasService } from '../../services/resenas.service';
             (input)="comentario.set($any($event.target).value)" [disabled]="enviando()" placeholder="Cuéntanos qué te pareció"></textarea>
           <small>{{ comentario().length }} / 2000</small>
           <button type="button" class="rate-button submit-rating" (click)="enviar()" [disabled]="puntuacion() === 0 || enviando()">
-            {{ enviando() ? 'Enviando…' : 'Enviar calificación' }}
+            {{ enviando() ? 'Enviando…' : modoEdicion() ? 'Guardar cambios' : 'Enviar calificación' }}
           </button>
         }
         @if (error()) { <p class="review-error" role="alert">{{ error() }}</p> }
@@ -48,14 +52,21 @@ import { ResenasService } from '../../services/resenas.service';
   styleUrl: './resenas.css'
 })
 export class CalificarReserva {
-  readonly reserva = input.required<Reserva>();
+  readonly reserva = input.required<Pick<Reserva, 'id' | 'tourNombre' | 'puedeCalificar' | 'resena' | 'clienteId' | 'estado' | 'estadoSalida'>>();
+  readonly modoEdicion = input(false);
+  readonly mostrarVerResena = input(false);
+  readonly verResena = output<void>();
+  readonly guardada = output<void>();
+  readonly cerrado = output<void>();
   readonly automatico = input(false);
   readonly auth = inject(AuthService);
   private readonly api = inject(ResenasService);
   private readonly reservas = inject(ReservasService);
   private readonly destroy = inject(DestroyRef);
   private readonly modal = viewChild<ElementRef<HTMLDialogElement>>('modal');
-  readonly propia = computed(() => this.api.propias()[this.reserva().id] ?? this.reserva().resena);
+  readonly propia = computed(() => this.api.propia(this.reserva()));
+  readonly puedeCalificar = computed(() => !this.propia() && this.reserva().clienteId === this.auth.usuario()?.id
+    && this.reserva().estado === 'CONFIRMADA' && this.reserva().estadoSalida === 'COMPLETADA');
   readonly puntuacion = signal(0);
   readonly hoverPuntuacion = signal(0);
   readonly comentario = signal('');
@@ -63,28 +74,45 @@ export class CalificarReserva {
   readonly error = signal('');
   constructor() { afterNextRender(() => { if (this.automatico()) this.abrir(); }); }
   abrir(): void {
-    if (this.auth.usuario()?.rol !== 'CLIENTE' || !this.reserva().puedeCalificar || this.propia()) return;
+    if (this.auth.usuario()?.rol !== 'CLIENTE' || this.reserva().clienteId !== this.auth.usuario()?.id) return;
+    if (this.modoEdicion()) {
+      const resena = this.propia();
+      if (!resena || resena.clienteId !== this.auth.usuario()?.id) return;
+      this.puntuacion.set(resena.puntuacion);
+      this.comentario.set(resena.comentario ?? '');
+    } else if (!this.puedeCalificar()) return;
+    this.error.set('');
     this.modal()?.nativeElement.showModal();
   }
   cerrar(): void {
     if (!this.enviando()) {
       this.hoverPuntuacion.set(0);
       this.modal()?.nativeElement.close();
+      this.cerrado.emit();
     }
   }
   enviar(): void {
-    if (this.enviando() || this.propia() || !this.reserva().puedeCalificar || this.puntuacion() < 1 || this.puntuacion() > 5) return;
+    if (this.enviando() || this.puntuacion() < 1 || this.puntuacion() > 5) return;
+    if (this.modoEdicion() ? this.propia()?.clienteId !== this.auth.usuario()?.id : !this.puedeCalificar()) return;
     this.enviando.set(true); this.error.set('');
-    this.api.crear(this.reserva().id, this.puntuacion(), this.comentario()).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    const solicitud = this.modoEdicion()
+      ? this.api.editar(this.reserva().id, this.puntuacion(), this.comentario())
+      : this.api.crear(this.reserva().id, this.puntuacion(), this.comentario());
+    solicitud.pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: resena => {
         this.enviando.set(false);
-        this.api.listar(resena.tourId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-          error: () => this.error.set('Tu calificación se guardó. No se pudo refrescar el resumen; abre Ver reseñas para actualizarlo.')
-        });
+        if (!this.modoEdicion()) {
+          this.puntuacion.set(0); this.comentario.set('');
+          this.api.listar(resena.tourId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+            error: () => this.error.set('Tu calificación se guardó. No se pudo refrescar el resumen; abre Ver reseñas para actualizarlo.')
+          });
+        }
+        this.guardada.emit();
+        if (this.modoEdicion()) this.cerrar();
       },
       error: error => {
         this.enviando.set(false);
-        this.error.set(error.error?.detail || 'No se pudo guardar la calificación. Inténtalo nuevamente.');
+        this.error.set(errorExperiencias(error));
         if (error.status === 409) this.reservas.consultar(this.reserva().id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
           next: reserva => { if (reserva.resena) this.api.propias.update(actual => ({ ...actual, [reserva.id]: reserva.resena! })); },
           error: () => {}

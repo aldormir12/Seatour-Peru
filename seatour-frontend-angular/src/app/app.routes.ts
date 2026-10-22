@@ -52,6 +52,10 @@ const adminSalidas = () =>
   import('./components/admin-salidas/admin-salidas')
     .then(m => m.AdminSalidas);
 
+const adminModeracion = () =>
+  import('./components/admin-moderacion/admin-moderacion-contenedor')
+    .then(m => m.AdminModeracionContenedor);
+
 const reservas = () =>
   import('./components/reservas/reservas-lista')
     .then(m => m.ReservasListaComponent);
@@ -98,6 +102,18 @@ const reservasAnteriores: RedirectFunction = ({
 
 function gestion(admin: boolean): Routes {
   return [
+
+    ...(admin ? [
+      {
+        path: 'moderacion', loadComponent: adminModeracion,
+        children: [{
+          path: ':id',
+          loadComponent: () => import('./components/admin-moderacion/admin-moderacion-detalle')
+            .then(m => m.AdminModeracionDetalle),
+          canDeactivate: [(componente: { puedeSalir(): boolean }) => componente.puedeSalir()]
+        }]
+      }
+    ] : []),
 
     {
       path: '',

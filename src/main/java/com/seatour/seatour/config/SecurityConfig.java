@@ -63,9 +63,13 @@ public class SecurityConfig {
                                 "/api/experiencias/{id}/fotos/{fotoId}").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/experiencias/{id}/me-gusta",
                                 "/api/experiencias/{id}/comentarios/{comentarioId}").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/experiencias/{id}/comentarios").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/experiencias/{id}/comentarios",
+                                "/api/experiencias/{id}/denuncias",
+                                "/api/experiencias/{id}/comentarios/{comentarioId}/denuncias").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/experiencias/{id}/me-gusta",
                                 "/api/experiencias/{id}/comentarios/{comentarioId}").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/experiencias/{id}/estado-publicacion",
+                                "/api/experiencias/{id}/comentarios/{comentarioId}/estado-publicacion").authenticated()
                         .requestMatchers("/api/experiencias", "/api/experiencias/**").hasRole("CLIENTE")
 
                         .requestMatchers("/api/admin/modo-demo", "/api/salidas/demo").hasRole("ADMIN")
@@ -78,6 +82,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/live/**").denyAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/reservas/*/resena").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.PUT, "/api/reservas/*/resena").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/reservas/*/resena").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/api/reservas/*/pagos").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/api/reservas").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.GET, "/api/reservas/mis-reservas").hasRole("CLIENTE")

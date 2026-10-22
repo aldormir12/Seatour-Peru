@@ -9,6 +9,9 @@
 :host ::ng-deep .itinerario-calificacion .rate-action { color: #526577; }
 :host ::ng-deep .itinerario-calificacion .rate-action:hover { color: #102d41; }
 :host ::ng-deep .itinerario-calificacion .own-rating { color: #526577; }
+:host ::ng-deep aside[aria-label="Detalle de reserva"] app-calificar-reserva .own-rating {
+  color: #102d41;
+}
 @media (max-width: 720px) {
   .reservas-hero-local::before { height: 760px; background-position: center, 58% center; }
 }

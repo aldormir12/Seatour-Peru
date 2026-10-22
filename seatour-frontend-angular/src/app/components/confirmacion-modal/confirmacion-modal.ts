@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, viewChild } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,7 +10,8 @@ import { ConfirmacionService } from '../../services/confirmacion.service';
   imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialogo aria-labelledby="confirmacion-titulo" aria-describedby="confirmacion-mensaje"
+    <dialog #dialogo [attr.aria-labelledby]="identificador() + '-titulo'" [attr.aria-describedby]="identificador() + '-mensaje'"
+            [class.confirmacion-formulario]="contenidoDesplazable()"
             class="confirmacion-dialogo fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm"
             (cancel)="$event.preventDefault(); servicio.responder(false)">
       @if (servicio.solicitud(); as opciones) {
@@ -19,16 +20,17 @@ import { ConfirmacionService } from '../../services/confirmacion.service';
           <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full text-xl font-bold"
                [ngClass]="opciones.variante === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'"
                aria-hidden="true">!</div>
-          <h2 id="confirmacion-titulo" class="text-lg font-bold">{{ opciones.titulo }}</h2>
-          <p id="confirmacion-mensaje" class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{{ opciones.mensaje }}</p>
+          <h2 [id]="identificador() + '-titulo'" class="text-lg font-bold">{{ opciones.titulo }}</h2>
+          <p [id]="identificador() + '-mensaje'" class="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{{ opciones.mensaje }}</p>
+          <ng-content />
         </div>
         <div class="confirmacion-acciones flex flex-wrap justify-end gap-3 border-t border-slate-100 px-6 py-4">
           <button type="button" autofocus (click)="servicio.responder(false)"
                   class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2">
             {{ opciones.textoCancelar || 'Cancelar' }}
           </button>
-          <button type="button" (click)="servicio.responder(true)"
-                  class="rounded-lg px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+          <button type="button" (click)="servicio.responder(true)" [disabled]="confirmarDeshabilitado()"
+                  class="rounded-lg px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
                   [ngClass]="opciones.variante === 'warning' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-red-600 hover:bg-red-700'">
             {{ opciones.textoConfirmar || 'Confirmar' }}
           </button>
@@ -38,6 +40,11 @@ import { ConfirmacionService } from '../../services/confirmacion.service';
     </dialog>
   `,
   styles: `
+    .confirmacion-formulario { max-height: calc(100dvh - 32px); overflow: hidden; }
+    .confirmacion-formulario .confirmacion-panel { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); min-width: 0; }
+    .confirmacion-formulario .confirmacion-cuerpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .confirmacion-formulario .confirmacion-acciones { flex-shrink: 0; }
+    .confirmacion-formulario button { min-height: 44px; }
     :host-context(app-operator-layout) .confirmacion-dialogo { max-height: calc(100dvh - 32px); overflow: hidden; }
     :host-context(app-operator-layout) .confirmacion-panel { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); min-width: 0; }
     :host-context(app-operator-layout) .confirmacion-cuerpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
@@ -51,6 +58,9 @@ import { ConfirmacionService } from '../../services/confirmacion.service';
   `
 })
 export class ConfirmacionModal implements OnDestroy {
+  readonly identificador = input('confirmacion');
+  readonly confirmarDeshabilitado = input(false);
+  readonly contenidoDesplazable = input(false);
   readonly servicio = inject(ConfirmacionService);
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogo');
 

@@ -5,6 +5,7 @@ import com.seatour.seatour.dto.experiencias.*;
 import com.seatour.seatour.model.experiencias.ComentarioExperiencia;
 import com.seatour.seatour.repository.UsuarioRepository;
 import com.seatour.seatour.repository.experiencias.*;
+import com.seatour.seatour.service.experiencias.ia.ColaModeracionIA;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -23,14 +24,19 @@ public class ComentarioExperienciaService {
     private final UsuarioRepository usuarios;
     private final AvisoExperienciaService avisos;
     private final LenguajeExperienciaValidator lenguaje;
+    private final ColaModeracionIA colaIA;
+    private final com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA;
     private final com.seatour.seatour.service.NotificacionService notificaciones;
     public ComentarioExperienciaService(ComentarioExperienciaRepository comentarios,
             PublicacionExperienciaRepository consultas, PropiedadPublicacionService publicaciones,
             UsuarioRepository usuarios, AvisoExperienciaService avisos, com.seatour.seatour.service.NotificacionService notificaciones,
-            LenguajeExperienciaValidator lenguaje) {
+            LenguajeExperienciaValidator lenguaje, ColaModeracionIA colaIA,
+            com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA) {
         this.comentarios = comentarios; this.consultas = consultas; this.publicaciones = publicaciones;
         this.usuarios = usuarios; this.avisos = avisos; this.notificaciones = notificaciones;
         this.lenguaje = lenguaje;
+        this.colaIA = colaIA;
+        this.configIA = configIA;
     }
     @Transactional(readOnly = true)
     public ComentariosPagina listar(Long id, int pagina, int tamanio) {
@@ -56,9 +62,14 @@ public class ComentarioExperienciaService {
         var publicacion = publicaciones.bloquear(id);
         PropiedadPublicacionService.exigirVisible(publicacion);
         var principal = datos.principalId() == null ? null : principalVisible(id, datos.principalId());
+        var enRespuestaA = datos.enRespuestaAId() == null ? null : intervencionVisible(id, principal, datos.enRespuestaAId());
         lenguaje.validar(datos.texto());
-        var comentario = comentarios.saveAndFlush(new ComentarioExperiencia(publicacion,
-                usuarios.getReferenceById(actor.id()), datos.texto(), principal));
+        var comentario = new ComentarioExperiencia(publicacion,
+                usuarios.getReferenceById(actor.id()), datos.texto(), principal, enRespuestaA);
+        comentario.iniciarModeracionPreventiva(configIA.isEvaluacionHabilitada());
+        comentarios.saveAndFlush(comentario);
+        colaIA.registrar(id, comentario.getId());
+        if (comentario.isRetenidaIA()) return respuesta(comentario); // No avisar sobre contenido aún privado.
         // Reservar destinatarios en orden antes de emitir los dos avisos de una respuesta.
         var destinatarios = new java.util.TreeSet<Long>();
         Long autorPublicacion = publicacion.getReserva().getCliente().getId();
@@ -75,7 +86,16 @@ public class ComentarioExperienciaService {
     private ComentarioExperiencia principalVisible(Long id, Long principalId) {
         PropiedadPublicacionService.validarId(principalId);
         return comentarios.findByIdAndPublicacion_Id(principalId, id)
-                .filter(c -> c.getPrincipal() == null && c.getEliminadaEn() == null && !c.isOculto())
+                .filter(c -> c.getPrincipal() == null && c.getEliminadaEn() == null && !c.isOculto() && !c.isRetenidaIA())
+                .orElseThrow(ComentarioExperienciaService::noEncontrado);
+    }
+    private ComentarioExperiencia intervencionVisible(Long id, ComentarioExperiencia principal, Long destinoId) {
+        PropiedadPublicacionService.validarId(destinoId);
+        if (principal == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica el hilo de la intervención respondida");
+        return comentarios.findByIdAndPublicacion_Id(destinoId, id)
+                .filter(c -> c.getEliminadaEn() == null && !c.isOculto() && !c.isRetenidaIA())
+                .filter(c -> (c.getPrincipal() == null ? c.getId() : c.getPrincipal().getId()).equals(principal.getId()))
                 .orElseThrow(ComentarioExperienciaService::noEncontrado);
     }
     public ComentarioRespuesta editar(Long id, Long comentarioId, @Valid ComentarioEdicion datos, LoginRespuesta actor) {
@@ -85,8 +105,11 @@ public class ComentarioExperienciaService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El comentario cambió. Vuelve a consultarlo antes de editar");
         if (comentario.getPrincipal() != null) principalVisible(id, comentario.getPrincipal().getId());
         lenguaje.validar(datos.texto());
+        boolean cambiaTexto = !comentario.getTexto().equals(datos.texto().strip());
         comentario.editar(datos.texto());
+        if (cambiaTexto || comentario.isRetenidaIA()) comentario.reevaluarPreventivamente(configIA.isEvaluacionHabilitada());
         comentarios.flush();
+        colaIA.registrar(id, comentario.getId());
         return respuesta(comentario);
     }
     public void eliminar(Long id, Long comentarioId, LoginRespuesta actor) {
@@ -99,7 +122,9 @@ public class ComentarioExperienciaService {
     private ComentarioExperiencia bloquearPropio(Long id, Long comentarioId, LoginRespuesta actor) {
         PropiedadPublicacionService.exigirAutenticado(actor);
         PropiedadPublicacionService.validarId(comentarioId);
-        PropiedadPublicacionService.exigirVisible(publicaciones.bloquear(id));
+        var publicacion = publicaciones.bloquear(id);
+        PropiedadPublicacionService.exigirActiva(publicacion);
+        if (publicacion.isOculta()) throw noEncontrado();
         var comentario = comentarios.findByIdAndPublicacion_Id(comentarioId, id).orElseThrow(ComentarioExperienciaService::noEncontrado);
         if (!comentario.getAutor().getId().equals(actor.id())) throw noEncontrado();
         return comentario;
@@ -108,9 +133,18 @@ public class ComentarioExperienciaService {
         return respuesta(comentario, 0);
     }
     private static ComentarioRespuesta respuesta(ComentarioExperiencia comentario, long totalRespuestas) {
+        var destino = comentario.getEnRespuestaA();
+        var principal = comentario.getPrincipal();
+        boolean destinoVisible = destino != null && principal != null
+                && principal.getEliminadaEn() == null && !principal.isOculto() && !principal.isRetenidaIA()
+                && destino.getEliminadaEn() == null && !destino.isOculto() && !destino.isRetenidaIA()
+                && destino.getPublicacion().getId().equals(comentario.getPublicacion().getId())
+                && (destino.getPrincipal() == null ? destino.getId() : destino.getPrincipal().getId()).equals(principal.getId());
         return new ComentarioRespuesta(comentario.getId(), comentario.getAutor().getNombre(),
                 comentario.getTexto(), comentario.getCreadaEn(), comentario.getActualizadaEn(), comentario.getVersion(), comentario.getAutor().getId(),
-                comentario.getPrincipal() == null ? null : comentario.getPrincipal().getId(), totalRespuestas);
+                principal == null ? null : principal.getId(), totalRespuestas,
+                destinoVisible ? destino.getId() : null, destinoVisible ? destino.getAutor().getNombre() : null,
+                comentario.getEstadoPublicacionIA());
     }
     public static void validarPagina(int pagina, int tamanio) {
         if (pagina < 0 || tamanio < 1 || tamanio > 50)

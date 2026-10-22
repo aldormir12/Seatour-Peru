@@ -1,13 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  HostListener,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   computed,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -34,6 +41,21 @@ import { ConfirmacionModal } from '../../components/confirmacion-modal/confirmac
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminLayout implements OnInit, OnDestroy {
+  readonly compacto = signal(false);
+  readonly menuMovil = signal(false);
+  readonly esMovil = signal(false);
+  private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
+  private readonly botonMenu = viewChild<ElementRef<HTMLButtonElement>>('botonMenu');
+  private consultaMovil?: MediaQueryList;
+  private focoMenu?: number;
+  private readonly actualizarPantalla = () => {
+    this.esMovil.set(this.consultaMovil?.matches ?? false);
+    this.menuMovil.set(false);
+    if (this.esMovil() && this.sidebar()?.nativeElement.contains(document.activeElement)) {
+      this.botonMenu()?.nativeElement.focus();
+    }
+  };
   readonly auth = inject(AuthService);
   readonly demo = inject(ModoDemoService);
   private readonly confirmacion = inject(ConfirmacionService);
@@ -68,12 +90,50 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   private readonly router = inject(Router);
 
-  readonly ahora = signal(new Date());
-  readonly usuario = this.auth.usuario;
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(evento => {
+      if (evento instanceof NavigationEnd && this.menuMovil()) this.cerrarMenuMovil(true);
+    });
+  }
 
-  readonly nombre = computed(
-    () => this.usuario()?.nombre?.trim() || 'Administrador'
-  );
+  alternarMenu(): void {
+    if (this.esMovil()) {
+      if (this.menuMovil()) { this.cerrarMenuMovil(); return; }
+      this.menuMovil.set(true);
+      this.focoMenu = requestAnimationFrame(() => {
+        this.focoMenu = undefined;
+        if (this.menuMovil()) this.sidebar()?.nativeElement.querySelector<HTMLAnchorElement>('nav a')?.focus();
+      });
+    } else this.compacto.update(compacto => !compacto);
+  }
+
+  cerrarMenuMovil(devolverFoco = false): void {
+    if (this.focoMenu !== undefined) cancelAnimationFrame(this.focoMenu);
+    this.focoMenu = undefined;
+    this.menuMovil.set(false);
+    if (devolverFoco) this.botonMenu()?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.escape')
+  escaparMenu(): void {
+    if (this.menuMovil() && !this.confirmacion.solicitud()) this.cerrarMenuMovil(true);
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  cerrarAlSalir(evento: PointerEvent): void {
+    if (!this.menuMovil() || this.confirmacion.solicitud()) return;
+    const objetivo = evento.target;
+    if (objetivo instanceof Node && !this.sidebar()?.nativeElement.contains(objetivo)
+        && !this.botonMenu()?.nativeElement.contains(objetivo)) this.cerrarMenuMovil();
+  }
+
+  @HostListener('document:focusin', ['$event'])
+  cerrarAlCambiarFoco(evento: FocusEvent): void {
+    if (!this.menuMovil() || this.confirmacion.solicitud()) return;
+    if (evento.target instanceof Node && !this.sidebar()?.nativeElement.contains(evento.target)) this.cerrarMenuMovil();
+  }
+
+  readonly usuario = this.auth.usuario;
 
   readonly iniciales = computed(() => {
     const nombre = this.usuario()?.nombre?.trim() ?? '';
@@ -85,37 +145,20 @@ export class AdminLayout implements OnInit, OnDestroy {
       .join('') || 'AD';
   });
 
-  private reloj?: ReturnType<typeof setInterval>;
-
   ngOnInit(): void {
+    if (this.navegador) {
+      this.consultaMovil = window.matchMedia('(width < 768px)');
+      this.actualizarPantalla();
+      this.consultaMovil.addEventListener('change', this.actualizarPantalla);
+    }
     this.demo.consultar();
     this.sincronizacionDemo = setInterval(() => this.demo.consultar(), 15_000);
-    this.reloj = setInterval(() => {
-      this.ahora.set(new Date());
-    }, 1_000);
   }
 
   ngOnDestroy(): void {
+    this.consultaMovil?.removeEventListener('change', this.actualizarPantalla);
+    if (this.focoMenu !== undefined) cancelAnimationFrame(this.focoMenu);
     clearInterval(this.sincronizacionDemo);
-    if (this.reloj) {
-      clearInterval(this.reloj);
-    }
-  }
-
-  fecha(): string {
-    return new Intl.DateTimeFormat('es-PE', {
-      weekday: 'long',
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    }).format(this.ahora());
-  }
-
-  hora(): string {
-    return new Intl.DateTimeFormat('es-PE', {
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(this.ahora());
   }
 
   async salir(): Promise<void> {

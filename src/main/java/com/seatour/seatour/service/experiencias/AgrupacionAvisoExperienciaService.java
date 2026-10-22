@@ -62,6 +62,8 @@ public class AgrupacionAvisoExperienciaService {
 
     private void reconciliar(Usuario destinatario, PublicacionExperiencia publicacion, String tipo,
             List<Notificacion> existentes, boolean nuevaActividad) {
+        // Conservar avisos históricos de actividad que ya fue pública; no incorporar actividad retenida.
+        if (publicacion != null && publicacion.getEliminadaEn() == null && !publicacion.isOculta() && publicacion.isRetenidaIA()) return;
         if (publicacion == null || publicacion.getEliminadaEn() != null || publicacion.isOculta()
                 || !destinatario.getId().equals(publicacion.getReserva().getCliente().getId())) {
             notificaciones.deleteAll(existentes); return;
@@ -94,7 +96,7 @@ public class AgrupacionAvisoExperienciaService {
         Long id = Long.valueOf(evento);
         if (ME_GUSTA.equals(aviso.getTipo())) return participantes.contains(id);
         return comentarios.findByIdAndPublicacion_Id(id, aviso.getPublicacionExperienciaId())
-                .filter(c -> c.getEliminadaEn() == null && !c.isOculto()
+                .filter(c -> c.getEliminadaEn() == null && !c.isOculto() && !c.isRetenidaIA()
                         && !autorId.equals(c.getAutor().getId()) && participantes.contains(c.getAutor().getId())).isPresent();
     }
 

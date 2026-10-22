@@ -1,0 +1,330 @@
+<section class="min-h-full min-w-0 max-w-full bg-slate-50 p-3">
+  @if (conflicto()) {
+    <p role="status" class="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{{ conflicto() }}</p>
+  }
+  @if (cargando()) {
+    <div class="flex min-h-40 items-center justify-center gap-2 text-sm text-slate-500" role="status">
+      <span class="h-6 w-6 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600" aria-hidden="true"></span>Cargando incidente...
+    </div>
+  } @else if (error()) {
+    <div class="rounded-xl border border-red-200 bg-white p-3 text-sm" role="alert">
+      <p class="font-semibold text-slate-900">No se pudo cargar el incidente</p>
+      <p class="mt-1 text-slate-600">{{ error() }}</p>
+      <button type="button" (click)="cargar()" class="mt-3 rounded-lg bg-sky-600 px-3 py-2 font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar</button>
+    </div>
+  } @else if (detalle(); as datos) {
+    @let incidente = datos.incidente;
+    <article class="mb-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="min-w-0 break-words text-sm font-semibold text-slate-900">{{ datos.autorNombre }}</h3>
+        <span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{{ incidente.eliminado ? 'Eliminado' : incidente.oculto ? 'Oculto' : incidente.visiblePublicamente ? 'Visible' : 'No visible' }}</span>
+      </div>
+      <div class="mt-2 space-y-1 border-t border-slate-100 pt-2 text-xs text-slate-600" aria-label="Visibilidad y retención actuales">
+        <p><span class="font-semibold">Retención:</span> {{ estadoPreventivo(incidente.contenido.estadoPublicacionIA) }}</p>
+        <p><span class="font-semibold">Visibilidad efectiva:</span> {{ incidente.visiblePublicamente ? 'Visible públicamente' : 'No visible públicamente' }} · {{ incidente.eliminado ? 'Contenido eliminado' : incidente.oculto ? 'Ocultación propia activa' : 'Sin ocultación propia' }}</p>
+        @if (!incidente.visiblePublicamente && !incidente.oculto && !incidente.eliminado) {
+          <p>La retención o el contexto pueden impedir la visibilidad; no implica una sanción ADMIN.</p>
+        }
+        @if (incidente.tipoContenido !== 'PUBLICACION') {
+          <p>Publicación asociada: {{ estadoPreventivo(incidente.publicacionAsociada.estadoPublicacionIA) }}@if (incidente.publicacionAsociada.oculto) { · Oculta }@if (incidente.publicacionAsociada.eliminado) { · Eliminada }</p>
+          @if (incidente.comentarioPadre; as padre) {
+            <p>Hilo raíz: {{ estadoPreventivo(padre.estadoPublicacionIA) }}@if (padre.oculto) { · Oculto }@if (padre.eliminado) { · Eliminado }</p>
+          }
+        }
+      </div>
+      <p class="mt-1 text-xs text-slate-500">Caso registrado el <time [attr.datetime]="incidente.creadaEn">{{ incidente.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</time> · Horario de Perú</p>
+      <p class="texto-contenido mt-3 text-sm leading-relaxed text-slate-700">{{ datos.contenidoActual || 'Sin texto disponible en el detalle.' }}</p>
+      @if (incidente.comentarioPadre; as padre) {
+        <div class="mt-2 border-l-2 border-slate-200 pl-3 text-xs text-slate-600">
+          <p class="font-semibold">Comentario padre · {{ padre.autorNombre }}</p>
+          <p class="mt-1 break-words">{{ padre.extracto || 'Sin texto disponible' }}@if (padre.eliminado) { · Eliminado } @else if (padre.oculto) { · Oculto }</p>
+        </div>
+      }
+      @if (incidente.tipoContenido !== 'PUBLICACION') {
+        <details class="mt-2 text-xs text-slate-600">
+          <summary class="cursor-pointer rounded py-1 font-semibold text-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Contexto de la publicación · {{ incidente.publicacionAsociada.autorNombre }}</summary>
+          <p class="mt-1 break-words">{{ incidente.publicacionAsociada.extracto || 'Sin texto disponible' }}@if (incidente.publicacionAsociada.eliminado) { · Eliminada } @else if (incidente.publicacionAsociada.oculto) { · Oculta }</p>
+          <button type="button" (click)="mostrarFotosContexto.set(!mostrarFotosContexto())" [attr.aria-expanded]="mostrarFotosContexto()" aria-controls="moderacion-fotos-contexto"
+            class="mt-2 min-h-10 rounded-lg px-2 py-2 font-semibold text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100">{{ mostrarFotosContexto() ? 'Cerrar fotografías del contexto' : 'Consultar fotografías del contexto' }}</button>
+        </details>
+      }
+
+    <section class="mt-3 border-t border-slate-100 pt-2" aria-labelledby="origen-revision-titulo">
+      <h3 id="origen-revision-titulo" class="text-sm font-semibold text-slate-900">Origen de la revisión</h3>
+      <p class="mt-1 text-sm text-slate-700">{{ origenRevision() }}@if (incidente.denunciasCiclo > 0) { · {{ incidente.denunciasCiclo }} {{ incidente.denunciasCiclo === 1 ? 'denuncia registrada' : 'denuncias registradas' }} }</p>
+      @if (auditoria.cargando()) {
+        <p role="status" class="mt-1 text-xs text-slate-500">Consultando origen…</p>
+      } @else if (auditoria.error()) {
+        <p class="mt-1 text-xs text-amber-700">Origen incompleto · Reintentar en Auditoría.</p>
+      } @else if (!auditoriaOrigenCompleta()) {
+        <p class="mt-1 text-xs text-slate-500">Auditoría sin completar.</p>
+      }
+      <p class="mt-2 text-xs text-slate-600">
+        @if (incidente.estado === 'CERRADO') {
+          Resolución administrativa: {{ incidente.resolucion ? etiquetaResolucion(incidente.resolucion) : 'Sin registro' }}.
+          Medidas tomadas: {{ incidente.medidasTomadas ? 'Sí' : 'No' }}.
+        } @else {
+          Pendiente de resolución administrativa.
+        }
+      </p>
+    </section>
+
+    <details class="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+      <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Información técnica</summary>
+      <p class="mt-3 break-words">Incidente #{{ incidente.id }} · Publicación #{{ incidente.publicacionId }}@if (incidente.comentarioId !== null) { · Comentario #{{ incidente.comentarioId }} } · Autor #{{ datos.autorId }}@if (incidente.comentarioPadre; as padre) { · Comentario padre #{{ padre.id }} }</p>
+      <dl class="metadatos mt-3">
+        <div><dt>Huella actual del contenido</dt><dd class="break-all">{{ datos.huellaActual }}</dd></div>
+        <div><dt>Ciclo actual</dt><dd>{{ incidente.ciclo }}</dd></div>
+        <div><dt>Versión del incidente</dt><dd>{{ incidente.version }}</dd></div>
+        <div><dt>Versión actual del contenido</dt><dd>{{ incidente.versionContenido }}</dd></div>
+        <div><dt>Versión revisada</dt><dd>{{ incidente.versionRevisada ?? 'Sin registro' }}</dd></div>
+        <div><dt>Denuncias</dt><dd>{{ incidente.denunciasCiclo }} en el ciclo · {{ incidente.denunciasTotal }} en total</dd></div>
+        <div><dt>Creado</dt><dd>{{ incidente.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</dd></div>
+        <div><dt>Actualizado</dt><dd>{{ incidente.actualizadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</dd></div>
+        <div><dt>Cierre</dt><dd>{{ incidente.cerradaEn ? (incidente.cerradaEn | date:'dd/MM/yyyy HH:mm':'-0500') : 'Sin cierre' }}</dd></div>
+      </dl>
+      <p class="mt-3">El texto y el contexto corresponden al contenido actual, no a la evidencia histórica. La fecha principal es la del registro del caso; el DTO no incluye la fecha de publicación del contenido. El comentario padre representa la raíz del hilo.</p>
+      <p class="mt-2">Se muestran los orígenes confirmados mediante denuncias de la revisión actual y eventos IA del mismo ciclo. La auditoría es paginada: pueden existir otros orígenes en las páginas no consultadas. La ausencia de una consulta o un fallo no descartan su existencia.</p>
+      <p class="mt-2">Una señal IA o una denuncia solicita revisión; no confirma por sí sola una infracción. La señal IA no sustituye la resolución administrativa ni determina por sí sola la visibilidad.</p>
+    </details>
+    </article>
+
+    <div id="moderacion-fotos-contexto">
+      @if (incidente.tipoContenido === 'PUBLICACION' || mostrarFotosContexto()) {
+        <app-admin-moderacion-inspeccion [incidenteId]="incidente.id" [publicacionId]="incidente.publicacionId"
+          [versionIncidente]="incidente.version" [versionContenido]="incidente.versionContenido" />
+      }
+    </div>
+
+    <section class="mb-3 rounded-xl border border-slate-200 bg-white p-3" aria-label="Resumen IA">
+      <h3 class="text-sm font-semibold text-slate-900">Resumen IA</h3>
+      @if (ia.resumenIa(); as resumen) {
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <span class="rounded-full px-2 py-1 text-xs font-semibold" [ngClass]="ia.claseDecision(resumen.estado === 'COMPLETADA' ? resumen.decision : null)">OpenAI · {{ ia.resultadoInicial(resumen) }}</span>
+          <span class="text-xs text-slate-500">{{ ia.estado(resumen.estado) }} · {{ resumen.tipo === 'IMAGEN' ? 'Imagen' : 'Texto' }} · {{ resumen.solicitadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</span>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1" aria-label="Categorías marcadas de la evaluación más reciente consultada">
+          @for (marcada of ia.categoriasMarcadas(resumen); track marcada.categoria) {
+            <span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">{{ ia.categoria(marcada.categoria) }}</span>
+          } @empty { <p class="text-xs text-slate-500">Sin categorías marcadas registradas; consultar el estado del análisis.</p> }
+        </div>
+        @if (resumen.ultimoError) { <p class="mt-1 text-xs text-amber-800">{{ ia.errorSeguro(resumen.ultimoError) }}</p> }
+        @if (ia.resumenContextuales()[0]; as contextual) {
+          <p class="mt-2 text-xs font-semibold text-slate-700">Groq · {{ ia.estadoContextual(contextual) }} · {{ ia.decision(contextual.decisionContextual) }}</p>
+          @if (contextual.categoria) { <p class="mt-1 text-xs text-slate-600">{{ ia.categoria(contextual.categoria) }}</p> }
+          @if (contextual.explicacion) { <p class="mt-1 whitespace-pre-line break-words text-xs text-slate-600">{{ contextual.explicacion }}</p> }
+          <p class="mt-1 text-xs font-semibold text-slate-700">Final registrada: {{ ia.decision(contextual.decisionFinalRegistrada) }}</p>
+          <p class="mt-1 text-xs text-slate-500">{{ ia.motivoContextual(contextual.motivo) }}</p>
+          @if (contextual.ultimoError) { <p class="mt-1 text-xs text-amber-800">{{ ia.errorContextual(contextual.ultimoError) }}</p> }
+          @if (contextual.estado === 'OBSOLETA' || contextual.estado === 'ADMIN_PRIORITARIO' || resumen.estado === 'OBSOLETA') {
+            <p class="mt-1 text-xs text-amber-800">Resultado histórico o con prioridad ADMIN; no representa una decisión vigente.</p>
+          } @else if (contextual.estado !== 'COMPLETADA') {
+            <p class="mt-1 text-xs text-amber-800">La decisión final puede conservar la clasificación inicial mientras no haya resultado contextual aplicado.</p>
+          }
+        } @else {
+          <p class="mt-2 text-xs text-slate-500">{{ resumen.tipo === 'IMAGEN' ? 'Groq no analiza imágenes.' : 'Sin tarea contextual registrada para esta evaluación; no equivale a aprobación.' }}</p>
+        }
+        <p class="mt-2 text-xs text-slate-500">Resumen de la evaluación más reciente consultada, no una decisión agregada de toda la publicación. La visibilidad y las decisiones ADMIN se muestran por separado.</p>
+        @if (!resumen.coincideVersionActual) { <p class="mt-1 text-xs text-amber-800">Resultado histórico; no coincide con las versiones actuales.</p> }
+      } @else {
+        <p class="mt-1 text-xs text-slate-500">{{ ia.cargandoIa() ? 'Consultando evaluación IA…' : ia.errorIa() ? 'Resumen no disponible. Reintenta en Evaluación IA.' : ia.evaluaciones()?.total === 0 ? 'Sin evaluaciones registradas; no equivale a aprobación.' : 'Consulta la primera página de Evaluación IA para ver el resumen más reciente.' }}</p>
+      }
+    </section>
+    <div role="tablist" aria-label="Información del incidente" (keydown)="tecladoPestanas($event)" class="mb-3 flex gap-1 overflow-x-auto border-b border-slate-200">
+      @for (opcion of pestanas; track opcion.id) {
+        <button type="button" role="tab" [id]="'moderacion-tab-' + opcion.id" [attr.aria-controls]="'moderacion-panel-' + opcion.id"
+          [attr.aria-selected]="pestana() === opcion.id" [attr.tabindex]="pestana() === opcion.id ? 0 : -1" (click)="seleccionarPestana(opcion.id)"
+          [class.moderacion-tab-activa]="pestana() === opcion.id" class="shrink-0 rounded-t-lg border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-500">{{ opcion.titulo }}</button>
+      }
+    </div>
+    <app-admin-moderacion-inspeccion #ia seccion="ia" [activa]="pestana() === 'ia'" [incidenteId]="incidente.id" [publicacionId]="incidente.publicacionId"
+      [versionIncidente]="incidente.version" [versionContenido]="incidente.versionContenido" />
+    <div id="moderacion-panel-denuncias" role="tabpanel" aria-labelledby="moderacion-tab-denuncias" tabindex="0" [hidden]="pestana() !== 'denuncias'">
+      <ng-container [ngTemplateOutlet]="historial" [ngTemplateOutletContext]="{ $implicit: denuncias, tipo: 'denuncias', titulo: 'Denuncias' }" />
+    </div>
+    <div id="moderacion-panel-auditoria" role="tabpanel" aria-labelledby="moderacion-tab-auditoria" tabindex="0" [hidden]="pestana() !== 'auditoria'">
+      <ng-container [ngTemplateOutlet]="historial" [ngTemplateOutletContext]="{ $implicit: auditoria, tipo: 'auditoria', titulo: 'Auditoría' }" />
+    </div>
+  }
+</section>
+
+<ng-template #pieAcciones>
+  @if (detalle(); as datos) {
+    @let incidente = datos.incidente;
+    <div id="moderacion-acciones" tabindex="-1" class="moderacion-acciones" [attr.aria-busy]="guardando()">
+      @if (incidente.estado === 'CERRADO') {
+        <p class="p-3 text-sm text-slate-500">Incidente cerrado · Sin acciones disponibles.</p>
+      } @else if (accionSeleccionada(); as accion) {
+        <form class="moderacion-accion-form" (ngSubmit)="ejecutar(accion)" aria-labelledby="moderacion-accion-titulo">
+          <div class="moderacion-accion-campos">
+            <h3 id="moderacion-accion-titulo" class="mb-2 text-sm font-semibold text-slate-900">{{ tituloAccion() }}</h3>
+            <fieldset class="min-w-0" [disabled]="guardando() || confirmando()">
+              <legend class="sr-only">Datos de la acción administrativa</legend>
+          <label for="incidente-nota" class="mb-1.5 block text-sm font-medium text-slate-700">Nota administrativa</label>
+          <textarea id="incidente-nota" name="nota" rows="2" [required]="accion === 'CERRAR'" maxlength="1000" [ngModel]="nota()" (ngModelChange)="nota.set($event)"
+            aria-describedby="incidente-nota-ayuda" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100 disabled:bg-slate-50"></textarea>
+          <div id="incidente-nota-ayuda" class="mt-1 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+            <span>Obligatoria al cerrar; opcional para las demás acciones. Se registrará en auditoría.</span>
+            <span>{{ nota().length }}/1000</span>
+          </div>
+
+
+              @if (accion === 'CERRAR') {
+            <div class="moderacion-cierre-campos mt-3 grid gap-2">
+              <div>
+                <label for="incidente-resolucion" class="mb-1.5 block text-sm font-medium text-slate-700">Resolución</label>
+                <select id="incidente-resolucion" name="resolucion" required [ngModel]="resolucion()" (ngModelChange)="cambiarResolucion($event)" class="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100 disabled:bg-slate-50">
+                  <option value="">Selecciona una resolución</option>
+                  @if (incidente.eliminado) {
+                    <option value="CONTENIDO_ELIMINADO">Contenido eliminado</option>
+                  } @else {
+                    <option value="INFRACCION_CONFIRMADA">Infracción confirmada</option>
+                    <option value="SIN_INFRACCION">Sin infracción</option>
+                  }
+                </select>
+              </div>
+              @if (!incidente.eliminado) {
+                <div>
+                  <label for="incidente-visibilidad" class="mb-1.5 block text-sm font-medium text-slate-700">Ocultación al cerrar</label>
+                  <select id="incidente-visibilidad" name="visibilidad" [ngModel]="visibilidadCierre()" (ngModelChange)="visibilidadCierre.set($event)" class="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100 disabled:bg-slate-50">
+                    <option value="MANTENER">Conservar estado actual</option>
+                    @if (incidente.oculto) {
+                      <option value="RESTAURAR">Restaurar contenido</option>
+                    } @else if (resolucion() !== 'SIN_INFRACCION') {
+                      <option value="OCULTAR">Ocultar contenido</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+            @if (resolucion() === 'SIN_INFRACCION' && incidente.oculto && visibilidadCierre() === 'MANTENER') {
+              <p class="mt-3 text-xs text-amber-700">El contenido seguirá oculto. Selecciona «Restaurar contenido» si quieres retirar su ocultación al cerrar.</p>
+            }
+
+                @if (incidente.eliminado) { <p class="mt-2 text-xs text-slate-500">Solo puede resolverse como contenido eliminado.</p> }
+              } @else if (accion === 'OCULTAR' || accion === 'RESTAURAR') {
+                <p class="mt-2 text-xs text-slate-500">La acción deja el incidente en revisión. Restaurar retira la ocultación propia; la visibilidad también depende de la publicación y el hilo.</p>
+              }
+            </fieldset>
+            @if (errorAccion()) { <p role="alert" class="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">{{ errorAccion() }}</p> }
+          </div>
+          <div class="moderacion-accion-controles">
+            <span role="status" class="text-xs text-slate-500">{{ guardando() ? 'Guardando acción...' : confirmando() ? 'Confirma en el diálogo.' : '' }}</span>
+            <div class="flex min-w-0 flex-wrap justify-end gap-2">
+              <button type="button" (click)="cancelarAccion()" [disabled]="guardando() || confirmando()" class="min-h-11 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:opacity-50">Cancelar</button>
+              <button id="moderacion-confirmar-accion" type="submit" [disabled]="guardando() || confirmando() || (accion === 'CERRAR' && (!resolucion() || !nota().trim()))" class="min-h-11 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Continuar</button>
+            </div>
+          </div>
+        </form>
+      } @else {
+        <div class="moderacion-acciones-botones">
+          @for (opcion of accionesDisponibles(); track opcion.accion) {
+            <button type="button" [id]="'moderacion-accion-' + opcion.accion" (click)="prepararAccion(opcion.accion, $event)" [disabled]="guardando() || confirmando()"
+              class="min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              [ngClass]="opcion.accion === 'CERRAR' ? 'border-sky-600 bg-sky-600 text-white hover:bg-sky-700' : opcion.accion === 'OCULTAR' ? 'border-amber-200 text-amber-700 hover:bg-amber-50' : 'border-slate-200 text-sky-700 hover:bg-sky-50'">{{ opcion.texto }}</button>
+          }
+        </div>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #historial let-panel let-tipo="tipo" let-titulo="titulo">
+  <section class="mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" [attr.aria-busy]="panel.cargando()" [attr.aria-label]="titulo">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-3">
+      <h2 class="text-lg font-bold text-slate-900">{{ titulo }}</h2>
+      @if (panel.datos(); as pagina) { <p class="text-sm text-slate-500">{{ pagina.total }} {{ tipo === 'denuncias' ? 'denuncias' : 'eventos' }} en total</p> }
+    </div>
+    @if (panel.cargando()) {
+      <div class="flex min-h-24 flex-col items-center justify-center gap-3 p-3 text-sm text-slate-500" role="status">
+        <span class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600" aria-hidden="true"></span>
+        Cargando {{ tipo === 'denuncias' ? 'denuncias' : 'auditoría' }}...
+      </div>
+    } @else if (panel.error()) {
+      <div class="flex min-h-24 flex-col items-center justify-center gap-3 p-3 text-center" role="alert">
+        <p class="font-semibold text-slate-900">{{ tipo === 'denuncias' ? 'No se pudieron cargar las denuncias' : 'No se pudo cargar la auditoría' }}</p>
+        <p class="max-w-md text-sm text-slate-500">{{ panel.error() }}</p>
+        <button type="button" (click)="tipo === 'denuncias' ? cargarDenuncias() : cargarAuditoria()" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar</button>
+      </div>
+    } @else if (panel.datos(); as pagina) {
+      @if (pagina.elementos.length === 0) {
+        <div class="flex min-h-24 flex-col items-center justify-center gap-2 p-3 text-center" role="status">
+          <p class="font-semibold text-slate-900">No hay {{ tipo === 'denuncias' ? 'denuncias' : 'eventos de auditoría' }} en esta página</p>
+          <p class="text-sm text-slate-500">{{ pagina.total === 0 ? 'Aún no hay registros disponibles.' : 'Utiliza la paginación para consultar los registros anteriores.' }}</p>
+        </div>
+      } @else {
+        <div class="historial-tabla">
+          <table class="w-full table-fixed text-left text-sm">
+            <caption class="sr-only">{{ titulo }} del incidente</caption>
+            <colgroup><col class="w-[18%]" /><col class="w-[32%]" /><col class="w-[50%]" /></colgroup>
+            <thead class="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500"><tr><th scope="col">Fecha</th><th scope="col">Registro</th><th scope="col">Detalle y evidencia</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (registro of pagina.elementos; track registro.id) {
+                <tr class="align-top transition hover:bg-slate-50/70">
+                  <td class="text-slate-700">{{ registro.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</td>
+                  <td><ng-container [ngTemplateOutlet]="tipo === 'denuncias' ? registroDenuncia : registroEvento" [ngTemplateOutletContext]="{ $implicit: registro }" /></td>
+                  <td><ng-container [ngTemplateOutlet]="evidencia" [ngTemplateOutletContext]="{ $implicit: registro }" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="historial-tarjetas grid gap-2 p-3">
+          @for (registro of pagina.elementos; track registro.id) {
+            <article class="min-w-0 border-b border-slate-100 pb-3 last:border-b-0 last:pb-0">
+              <p class="mb-3 text-xs text-slate-500">{{ registro.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</p>
+              <ng-container [ngTemplateOutlet]="tipo === 'denuncias' ? registroDenuncia : registroEvento" [ngTemplateOutletContext]="{ $implicit: registro }" />
+              <div class="mt-3 border-t border-slate-100 pt-3"><ng-container [ngTemplateOutlet]="evidencia" [ngTemplateOutletContext]="{ $implicit: registro }" /></div>
+            </article>
+          }
+        </div>
+      }
+      <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-3" [attr.aria-label]="'Paginación de ' + titulo">
+        <p class="text-sm text-slate-500">Página {{ pagina.pagina + 1 }} de {{ paginas(pagina) }} · {{ pagina.total }} registros</p>
+        <div class="flex gap-2">
+          <button type="button" (click)="paginar(tipo, -1)" [disabled]="panel.cargando() || pagina.pagina === 0" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Anterior</button>
+          <button type="button" (click)="paginar(tipo, 1)" [disabled]="panel.cargando() || !pagina.haySiguiente" class="h-10 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Siguiente</button>
+        </div>
+      </nav>
+    }
+  </section>
+</ng-template>
+
+<ng-template #registroDenuncia let-registro>
+  <p class="text-sm font-semibold text-slate-900">Denuncia registrada</p>
+  <span class="mt-1 inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">{{ etiquetaMotivo(registro.motivo) }}</span>
+  <details class="mt-2 text-xs text-slate-500">
+    <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Detalles técnicos</summary>
+    <p class="mt-2">Denuncia #{{ registro.id }} · Denunciante #{{ registro.denuncianteId }}</p>
+    <p class="mt-1">Ciclo {{ registro.ciclo }} · Versión del contenido {{ registro.versionContenido }}</p>
+  </details>
+</ng-template>
+
+<ng-template #registroEvento let-registro>
+  <p class="text-sm font-semibold text-slate-900">{{ etiquetaAccion(registro.accion) }}</p>
+  <span class="mt-1 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Origen: {{ registro.origen }}</span>
+  <details class="mt-2 text-xs text-slate-500">
+    <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Detalles técnicos</summary>
+    <p class="mt-2">Evento #{{ registro.id }} · Actor: {{ registro.actorId !== null ? 'Usuario #' + registro.actorId : 'Sin usuario asociado' }}</p>
+    <p class="mt-1">Ciclo {{ registro.ciclo ?? 'sin registro' }} · Versión del contenido {{ registro.versionContenido }}</p>
+    @if (registro.evaluacionIaId !== null) { <p class="mt-1">Evaluación IA #{{ registro.evaluacionIaId }}</p> }
+  </details>
+  @if (registro.estadoAnterior !== null || registro.estadoNuevo !== null) {
+    <p class="mt-2 text-sm text-slate-700">Estado: {{ etiquetaEstado(registro.estadoAnterior) }} → {{ etiquetaEstado(registro.estadoNuevo) }}</p>
+  }
+  @if (registro.ocultoAnterior !== null || registro.ocultoNuevo !== null) {
+    <p class="mt-1 text-sm text-slate-700">Ocultación: {{ ocultacion(registro.ocultoAnterior) }} → {{ ocultacion(registro.ocultoNuevo) }}</p>
+  }
+  @if (registro.resolucion) { <p class="mt-1 text-sm text-slate-700">{{ etiquetaResolucion(registro.resolucion) }}</p> }
+  @if (registro.medidasTomadas !== null) { <p class="mt-1 text-xs text-slate-500">Medidas tomadas: {{ registro.medidasTomadas ? 'Sí' : 'No' }}</p> }
+</ng-template>
+
+<ng-template #evidencia let-registro>
+  <p class="mb-1 text-xs font-semibold text-slate-500">Detalle</p>
+  <p class="texto-contenido text-sm text-slate-700">{{ registro.detalle || 'Sin detalle adicional.' }}</p>
+  <details class="mt-3 text-sm">
+    <summary class="cursor-pointer rounded text-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Evidencia registrada</summary>
+    <p class="mt-2 text-xs text-slate-500">Versión {{ registro.versionContenido }}</p>
+    <p class="texto-contenido mt-2 rounded-xl bg-slate-50 p-3 text-slate-700">{{ registro.evidencia || 'Sin texto de evidencia disponible.' }}</p>
+  </details>
+</ng-template>

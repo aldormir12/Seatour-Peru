@@ -59,16 +59,50 @@
 }
 
 .carrusel-fotografia {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   width: auto;
   height: auto;
   max-width: 100%;
   max-height: var(--experiencia-foto-altura, min(520px, 70svh));
 }
 
+.carrusel-corazon {
+  position: absolute;
+  z-index: 10;
+  width: clamp(80px, 18vw, 112px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.carrusel-corazon-icono {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #FE2C55;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 22%));
+  pointer-events: none;
+  animation: carrusel-latido 800ms both;
+}
+@keyframes carrusel-latido {
+  0% { opacity: 0.35; transform: scale(0.2); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  24% { opacity: 1; transform: scale(1.25); animation-timing-function: ease-in-out; }
+  38% { opacity: 1; transform: scale(0.92); animation-timing-function: ease-out; }
+  50% { opacity: 1; transform: scale(1.04); }
+  60%, 68% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .carrusel-corazon-icono { animation-name: carrusel-corazon-suave; }
   .carrusel-pista,
   button,
   button span { transition: none !important; }
+}
+@keyframes carrusel-corazon-suave {
+  0%, 100% { opacity: 0; }
+  20%, 65% { opacity: 1; }
 }
 
 :host-context(app-experiencia-detalle) .group {

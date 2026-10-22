@@ -1,4 +1,46 @@
 <section aria-label="Comentarios de la experiencia" class="flex min-h-0 flex-1 flex-col">
+  <ng-template #enviosLocales let-hilo="hilo">
+    @if (provisionalDelHilo(hilo); as envio) {
+      <article #envioProvisional class="flex min-w-0 items-start gap-3" aria-label="Tu comentario provisional" aria-busy="true">
+        <app-avatar-usuario [usuarioId]="envio.autorId" [nombre]="envio.autorNombre" [tamano]="32" />
+        <div class="min-w-0 flex-1">
+          <p class="break-words text-xs font-semibold text-slate-900">{{ envio.autorNombre }}</p>
+          <p class="mt-1 whitespace-pre-line break-words text-[13px] leading-[1.65] text-slate-700">{{ envio.texto }}</p>
+          <p class="mt-1 text-[10px] text-slate-400" role="status">Enviando… · Solo tú</p>
+        </div>
+      </article>
+    }
+    @for (envio of privadosDelHilo(hilo); track envio.comentario.id) {
+      <article class="flex min-w-0 items-start gap-3" aria-label="Tu intervención provisional">
+        <app-avatar-usuario [usuarioId]="envio.comentario.autorId" [nombre]="envio.comentario.autorNombre" [tamano]="32" />
+        <div class="min-w-0 flex-1 space-y-2">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <p class="break-words text-xs font-semibold text-slate-900">{{ envio.comentario.autorNombre }}</p>
+            <span class="text-[10px] text-slate-400">Provisional · Solo tú</span>
+          </div>
+          @if (editando()?.id === envio.comentario.id) {
+            <form (ngSubmit)="guardarEdicion()" class="space-y-2">
+              <textarea name="edicionPrivada" [(ngModel)]="textoEdicion" maxlength="500" rows="3" [disabled]="ocupado()"
+                aria-label="Editar tu envío privado" class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea>
+              <button type="submit" [disabled]="ocupado() || !textoEdicion.trim()" class="rounded px-2 py-2 text-xs font-semibold text-sky-700 disabled:opacity-50">Guardar cambios</button>
+              <button type="button" (click)="cancelarEdicion()" [disabled]="ocupado()" class="rounded px-2 py-2 text-xs text-slate-600">Cancelar</button>
+            </form>
+          } @else {
+            <p class="whitespace-pre-line break-words text-[13px] leading-[1.65] text-slate-700">@if (envio.comentario.enRespuestaAAutorNombre) {<span class="mr-1 font-medium text-sky-700">&#64;{{ envio.comentario.enRespuestaAAutorNombre }}</span>}{{ envio.comentario.texto }}</p>
+            <div class="flex gap-3 text-xs">
+              <button type="button" (click)="comenzarEdicion(envio.comentario)" [disabled]="ocupado()" class="rounded px-1 py-2 font-semibold text-sky-700">Editar</button>
+              <button type="button" (click)="eliminar(envio.comentario)" [disabled]="ocupado()" class="rounded px-1 py-2 font-semibold text-rose-700">Eliminar</button>
+            </div>
+          }
+          <app-estado-publicacion-experiencia [publicacionId]="publicacionId()" [comentarioId]="envio.comentario.id"
+            [autorId]="envio.comentario.autorId" [version]="envio.comentario.version"
+            [estadoInicial]="envio.comentario.estadoPublicacionIA" [discreto]="true"
+            [automatico]="consultaAutomaticaComentario(envio.comentario.id)"
+            [ocupado]="ocupado() || editando() !== null || texto.trim().length > 0" (cambiado)="alConsultarEstado($event)" />
+        </div>
+      </article>
+    }
+  </ng-template>
   <!-- Lista de comentarios -->
   <div
     class="comentarios-desplazables min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-5 pt-6"
@@ -23,7 +65,7 @@
     }
 
     @for (comentario of comentarios(); track comentario.id) {
-      <article class="flex min-w-0 items-start gap-3">
+      <article #mensaje [attr.data-comentario-id]="comentario.id" class="flex min-w-0 items-start gap-3">
         <app-avatar-usuario [usuarioId]="comentario.autorId" [nombre]="comentario.autorNombre" [tamano]="32" />
 
         <!-- Contenido -->
@@ -32,6 +74,7 @@
             <span class="break-words text-xs font-semibold text-slate-900">
               {{ comentario.autorNombre }}
             </span>
+            @if (permisos.esAutor(comentario.autorId)) { <span class="text-[10px] font-semibold text-emerald-700">Publicado</span> }
             @if (comentario.autorId !== null && comentario.autorId === autorPublicacionId()) {
               <span class="text-[10px] font-semibold text-sky-700">Autor</span>
             }
@@ -43,11 +86,18 @@
             >
               {{ fechasComentarios().get(comentario.id)?.texto }}
             </time>
+            <span class="ml-auto shrink-0">
+              <app-reportar-experiencia [publicacionId]="publicacionId()" [comentarioId]="comentario.id"
+                [autorId]="comentario.autorId" [tipo]="comentario.principalId ? 'respuesta' : 'comentario'" />
+            </span>
           </div>
 
           @if (editando()?.id === comentario.id) {
             <!-- Editar -->
             <form (ngSubmit)="guardarEdicion()" class="mt-2 space-y-2">
+              @if (comentario.principalId && comentario.enRespuestaAId && comentario.enRespuestaAAutorNombre) {
+                <span class="text-[13px] font-medium text-sky-700" aria-label="Destinatario de la respuesta, no editable">&#64;{{ comentario.enRespuestaAAutorNombre }}</span>
+              }
               <textarea
                 name="textoEdicion"
                 [(ngModel)]="textoEdicion"
@@ -84,9 +134,7 @@
           } @else {
             <p
               class="mt-1 whitespace-pre-line break-words text-[13px] leading-[1.65] text-slate-700"
-            >
-              {{ comentario.texto }}
-            </p>
+            >@if (comentario.principalId && comentario.enRespuestaAId && comentario.enRespuestaAAutorNombre) {<span class="mr-1 font-medium text-sky-700">&#64;{{ comentario.enRespuestaAAutorNombre }}</span>}{{ comentario.texto }}</p>
 
             @if (permisos.esAutor(comentario.autorId)) {
               <div class="mt-2 flex items-center gap-3">
@@ -110,13 +158,12 @@
               </div>
             }
           }
-          @if (principalId() === null) {
             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
               <button type="button" (click)="comenzarRespuesta(comentario)" [disabled]="ocupado()"
                 class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed rounded-sm font-medium transition-colors hover:text-slate-700 focus-visible:outline-slate-400">
                 Responder
               </button>
-              @if ((comentario.totalRespuestas ?? 0) > 0) {
+              @if (principalId() === null && (comentario.totalRespuestas ?? 0) > 0) {
                 <button type="button" (click)="alternarRespuestas(comentario.id)"
                   [attr.aria-expanded]="respuestasAbiertas().has(comentario.id)"
                   class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-slate-700 focus-visible:outline-slate-400">
@@ -128,17 +175,25 @@
                 </button>
               }
             </div>
-            @if (respuestasAbiertas().has(comentario.id)) {
+          @if (principalId() === null) {
+            @if (respuestasAbiertas().has(comentario.id) || tieneEnviosEnHilo(comentario.id)) {
               <div class="respuestas-comentario mt-3 border-l border-slate-200 pl-2">
                 <app-comentarios-experiencia [publicacionId]="publicacionId()" [autorPublicacionId]="autorPublicacionId()"
-                  [principalId]="comentario.id" [revisionRespuestas]="recargasRespuestas()[comentario.id] ?? 0" (cambioCantidad)="alCambiarRespuestas(comentario.id, $event)" />
+                  [principalId]="comentario.id" [respuestaPublicada]="publicadas()[comentario.id] ?? null"
+                  [envioProvisionalVisible]="tieneEnviosEnHilo(comentario.id)"
+                  (respuestaRecibida)="alRecibirRespuesta(comentario.id)"
+                  (estadoCambiado)="recargarHilo(comentario.id); estadoCambiado.emit()"
+                  (solicitarRespuesta)="comenzarRespuesta($event)" (cambioCantidad)="alCambiarRespuestas(comentario.id, $event)" />
+                <div class="space-y-3">
+                  <ng-container [ngTemplateOutlet]="enviosLocales" [ngTemplateOutletContext]="{ hilo: comentario.id }" />
+                </div>
               </div>
             }
           }
         </div>
       </article>
     } @empty {
-      @if (!cargando() && !error()) {
+      @if (!cargando() && !error() && !envioProvisionalVisible() && !tieneEnviosEnHilo(principalId())) {
         <div class="flex flex-col items-center justify-center gap-2 py-10 text-center">
           <svg
             class="h-7 w-7 text-slate-300"
@@ -156,6 +211,12 @@
           <p class="text-xs text-slate-400">{{ principalId() === null ? 'Sé la primera persona en compartir algo.' : 'Puedes responder a este comentario.' }}</p>
         </div>
       }
+    }
+
+    @if (principalId() === null) {
+      <div class="space-y-5">
+        <ng-container [ngTemplateOutlet]="enviosLocales" [ngTemplateOutletContext]="{ hilo: null }" />
+      </div>
     }
 
     @if (cargando()) {
@@ -180,7 +241,9 @@
     @if (permisos.puedeInteractuar()) {
       @if (respondiendo(); as respuesta) {
         <div class="mb-2 flex min-w-0 items-center justify-between gap-3 text-xs text-slate-500" role="status">
-          <span class="min-w-0 break-words">Respondiendo a <span class="font-semibold">@{{ respuesta.autor }}</span></span>
+          <span class="min-w-0 break-words">Respondiendo a <span class="font-semibold">{{ respuesta.autor }}</span>
+            <span class="block text-[10px]">Respuesta dentro del hilo original.</span>
+          </span>
           <button type="button" (click)="cancelarRespuesta()" [disabled]="ocupado()"
             class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed shrink-0 rounded-sm px-1 py-1 font-medium hover:text-slate-800 disabled:opacity-40" aria-label="Cancelar respuesta">Cancelar</button>
         </div>
@@ -188,9 +251,6 @@
       <form (ngSubmit)="crear()" class="flex min-w-0 items-center gap-2">
       <app-selector-emojis [campo]="campoComentario" [ocupado]="ocupado()" />
         <div class="min-w-0 flex-1">
-          @if (respondiendo(); as respuesta) {
-            <span class="mb-1 block truncate text-xs font-medium text-sky-700" [title]="'@' + respuesta.autor" aria-hidden="true">@{{ respuesta.autor }}</span>
-          }
         <textarea
           name="texto"
           #campoComentario
@@ -198,7 +258,7 @@
           maxlength="500"
           rows="1"
           [disabled]="ocupado()"
-          [attr.aria-label]="respondiendo() ? 'Responder a @' + respondiendo()!.autor + ' (maximo 500 caracteres)' : 'Escribir comentario (maximo 500 caracteres)'"
+          [attr.aria-label]="respondiendo() ? 'Responder a ' + respondiendo()!.autor + ' dentro del hilo (maximo 500 caracteres)' : 'Escribir comentario (maximo 500 caracteres)'"
           [placeholder]="!respondiendo() ? 'Añade un comentario...' : 'Escribe una respuesta...'"
           class="campo-comentario w-full min-w-0 resize-none border-0 bg-transparent p-0 text-[13px] leading-5 text-slate-700 outline-none placeholder:text-slate-400 focus-visible:ring-0 disabled:opacity-50"
         ></textarea>
@@ -208,7 +268,7 @@
         [disabled]="ocupado() || !texto.trim()"
         class="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 hover:text-sky-900 disabled:opacity-40 disabled:hover:bg-transparent"
       >
-        {{ ocupado() ? (respondiendo() ? 'Respondiendo...' : 'Publicando...') : respondiendo() ? 'Responder' : 'Publicar' }}
+        {{ ocupado() ? 'Enviando...' : respondiendo() ? 'Responder' : 'Publicar' }}
       </button>
 
       </form>

@@ -67,7 +67,29 @@
       </div>
     }
 
+    @if (estadoSinContenido(); as propio) {
+      @if (permisos.esAutor(estadoAutorId())) {
+      <section class="space-y-4 p-6" aria-label="Estado privado de tu envío">
+        <p class="text-sm font-semibold text-slate-800">Tu envío todavía no está disponible públicamente.</p>
+        <app-estado-publicacion-experiencia [publicacionId]="propio.publicacionId" [autorId]="estadoAutorId()"
+          [version]="propio.version" [estadoInicial]="propio.estado" (cambiado)="$event.visiblePublicamente ? recargar() : estadoSinContenido.set($event)" />
+        <p class="text-xs text-slate-500">Puedes consultar el contenido desde Mis publicaciones.</p>
+      </section>
+      }
+    }
     @if (publicacion(); as experiencia) {
+      @if (contextoPrivado()) {
+        @if (permisos.esAutor(experiencia.autorId)) {
+          <section class="space-y-4 overflow-y-auto p-6" aria-label="Tu publicación privada">
+            <p class="text-xs font-semibold text-sky-800">Envío recibido · Solo tú</p>
+            <p class="whitespace-pre-line break-words text-sm text-slate-700">{{ experiencia.descripcion }}</p>
+            <app-estado-publicacion-experiencia [publicacionId]="experiencia.id" [autorId]="experiencia.autorId"
+              [version]="experiencia.version" [estadoInicial]="experiencia.estadoPublicacionIA" [ocupado]="editor()?.abierto() ?? false"
+              (cambiado)="estadoPrivado($event)" />
+            <button type="button" (click)="abrirEditar(experiencia)" class="rounded-lg px-3 py-2 text-sm font-semibold text-sky-700">Editar</button>
+          </section>
+        }
+      } @else {
       <div class="experiencia-contenido flex min-h-0 flex-1 flex-col md:flex-row">
         <!-- IZQUIERDA: FOTOGRAFÍAS -->
         <section
@@ -76,7 +98,8 @@
         >
           @if (experiencia.fotografias.length > 0) {
             <div class="w-full overflow-hidden">
-              <app-carrusel-experiencia [fotografias]="experiencia.fotografias" />
+              <app-carrusel-experiencia [fotografias]="experiencia.fotografias"
+                (meGustaSolicitado)="reaccion()?.dar()" />
             </div>
           } @else {
             <div
@@ -116,6 +139,9 @@
                   <span class="text-[13px] font-semibold text-slate-900">
                     {{ experiencia.autorNombre }}
                   </span>
+                  @if (permisos.esAutor(experiencia.autorId)) {
+                    <span class="text-[10px] font-semibold text-emerald-700">Publicado</span>
+                  }
 
                   <span
                     title="Publicación vinculada a una excursión completada"
@@ -162,6 +188,7 @@
                 }
               </div>
 
+              <app-reportar-experiencia [publicacionId]="experiencia.id" [autorId]="experiencia.autorId" />
               @if (permisos.puedeEditarPublicacion(experiencia.autorId)) {
                 <button
                   type="button"
@@ -181,6 +208,7 @@
               [publicacionId]="experiencia.id"
               [autorPublicacionId]="experiencia.autorId"
               (cambioCantidad)="actualizarComentarios($event)"
+              (estadoCambiado)="refrescarEstadoComentarios()"
             >
               <div cabeceraComentarios>
                 <div class="experiencia-resumen shrink-0 border-b border-slate-100 py-3">
@@ -245,7 +273,8 @@
         </section>
       </div>
 
-      <app-editor-experiencia (actualizada)="actualizar($event)" />
+      }
+      <app-editor-experiencia (actualizada)="actualizar($event)" (guardada)="alGuardar($event)" />
     }
   </main>
 </div>

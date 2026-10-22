@@ -166,11 +166,11 @@
                 @for (foto of fotografias(); track foto.id) {
                   <div class="relative min-w-0">
                     <div class="aspect-square overflow-hidden rounded-xl bg-slate-200">
-                      <img
+                      @if (publicacion()?.estadoPublicacionIA === 'PUBLICADO') {<img
                         [src]="foto.url"
                         alt="Fotografía guardada"
                         class="h-full w-full object-cover"
-                      />
+                      />} @else {<p class="flex h-full items-center justify-center p-3 text-center text-xs text-slate-600">Guardada. Disponible tras su publicación.</p>}
                     </div>
 
                     <div class="mt-2 flex items-center justify-between gap-2">
@@ -398,7 +398,7 @@
             </svg>
 
             <p class="text-xs leading-5 text-slate-600">
-              Tu publicación será visible para quienes exploren Experiencias.
+              El envío se confirma al guardarlo. Si requiere análisis, solo será público cuando se apruebe.
             </p>
           </div>
         </section>

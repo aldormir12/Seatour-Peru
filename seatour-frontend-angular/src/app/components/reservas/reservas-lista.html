@@ -215,7 +215,11 @@
                 </div>
               </div>
               @if (auth.usuario()?.rol === 'CLIENTE' && r.estadoSalida === 'COMPLETADA') {
-                <div class="itinerario-calificacion mt-2"><app-calificar-reserva [reserva]="r" /></div>
+                <div class="itinerario-calificacion mt-2">
+                  <app-calificar-reserva [reserva]="r" [mostrarVerResena]="true" (verResena)="resenasReserva.abrir()" />
+                  <app-resenas-tour #resenasReserva [soloModal]="true" [reservaDestacada]="r.id"
+                    [tour]="{ id: r.tourId!, nombre: r.tourNombre }" />
+                </div>
               }
             </article>
           } @empty {
@@ -321,7 +325,9 @@
             </div>
           } @else if (reservaSeleccionada(); as r) {
             @for (id of [r.id]; track id) {
-              <app-calificar-reserva [reserva]="r" [automatico]="calificarDetalle()" />
+              <app-calificar-reserva [reserva]="r" [automatico]="calificarDetalle()" [mostrarVerResena]="true" (verResena)="resenasDetalle.abrir()" />
+              <app-resenas-tour #resenasDetalle [soloModal]="true" [reservaDestacada]="r.id"
+                [tour]="{ id: r.tourId!, nombre: r.tourNombre }" />
             }
             @let progreso = seguimientoViaje();
             <section class="mb-7 border-b border-slate-100 pb-6" aria-label="Seguimiento del viaje">

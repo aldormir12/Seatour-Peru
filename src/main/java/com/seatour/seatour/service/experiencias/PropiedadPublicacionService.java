@@ -44,7 +44,7 @@ public class PropiedadPublicacionService {
 
     public static void exigirVisible(PublicacionExperiencia publicacion) {
         exigirActiva(publicacion);
-        if (publicacion.isOculta()) throw noEncontrada();
+        if (publicacion.isOculta() || publicacion.isRetenidaIA()) throw noEncontrada();
     }
 
     public static void validarId(Long id) {

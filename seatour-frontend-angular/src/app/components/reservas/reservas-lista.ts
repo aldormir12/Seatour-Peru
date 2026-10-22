@@ -7,6 +7,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, finalize, Subscription, timeout } from 'rxjs';
 import { ReservaEdicionComponent } from './reserva-edicion';
 import { CalificarReserva } from '../resenas/calificar-reserva';
+import { ResenasTour } from '../resenas/resenas-tour';
 import {
   Component,
   DestroyRef,
@@ -42,7 +43,7 @@ import { ClienteShell } from '../../layouts/cliente-shell/cliente-shell';
   selector: 'app-reservas-lista',
   standalone: true,
 
-  imports: [RecomendacionesComponent, CalificarReserva, ReservaEdicionComponent,
+  imports: [RecomendacionesComponent, CalificarReserva, ResenasTour, ReservaEdicionComponent,
     CurrencyPipe,
     DatePipe,
     RouterLink

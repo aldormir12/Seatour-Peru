@@ -2,8 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_URL } from '../auth.service';
 import { ReservasService } from '../reservas.service';
-import { map } from 'rxjs';
-import { PublicacionExperiencia, PublicacionesPagina, TourMasCompartido } from './experiencias.models';
+import { map, Observable, of, switchMap, throwError } from 'rxjs';
+import { PublicacionExperiencia, PublicacionesPagina, TourMasCompartido, EstadoPreventivoRespuesta } from './experiencias.models';
 
 @Injectable({ providedIn: 'root' })
 export class ExperienciasService {
@@ -17,6 +17,15 @@ export class ExperienciasService {
     return this.http.get<TourMasCompartido[]>(this.base + '/tours-mas-compartidos');
   }
   detalle(id: number) { return this.http.get<PublicacionExperiencia>(this.base + '/' + id); }
+  estadoPublicacion(id: number) { return this.http.get<EstadoPreventivoRespuesta>(this.base + '/' + id + '/estado-publicacion'); }
+  propia(id: number, pagina = 0): Observable<PublicacionExperiencia> {
+    return this.feed(pagina, 50, true).pipe(switchMap(r => {
+      const p = r.publicaciones.find(p => p.id === id);
+      if (p) return of(p);
+      return r.haySiguiente && pagina < 19 ? this.propia(id, pagina + 1)
+        : throwError(() => new Error('PUBLICACION_PROPIA_NO_DISPONIBLE'));
+    }));
+  }
   crear(reservaId: number, descripcion: string) {
     return this.http.post<PublicacionExperiencia>(this.base, { reservaId, descripcion: descripcion.trim() });
   }

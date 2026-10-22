@@ -37,6 +37,11 @@ services:
       SEATOUR_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:${SEATOUR_PORT:-8088},http://127.0.0.1:${SEATOUR_PORT:-8088},https://*.trycloudflare.com
       SEATOUR_IMAGENES_DIRECTORIO: /app/uploads/tours
       SEATOUR_EMBARCACIONES_IMAGENES_DIRECTORIO: /app/uploads/embarcaciones
+      # Solo variables del backend; no incluir estos valores en frontend ni argumentos de build.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SEATOUR_IA_HABILITADA: ${SEATOUR_IA_HABILITADA:-false}
+      SEATOUR_IA_ACCIONES_AUTOMATICAS: ${SEATOUR_IA_ACCIONES_AUTOMATICAS:-false}
+      SEATOUR_IA_POLITICA_REVISADA: ${SEATOUR_IA_POLITICA_REVISADA:-false}
     volumes:
       - uploads_data:/app/uploads
     depends_on:

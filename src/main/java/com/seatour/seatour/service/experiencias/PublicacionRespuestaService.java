@@ -40,7 +40,7 @@ public class PublicacionRespuestaService {
                     tour.getNombre(), p.getDescripcion(), p.getCreadaEn(), p.getActualizadaEn(),
                     fotografias.getOrDefault(p.getId(), List.of()).stream().map(PublicacionRespuestaService::foto).toList(),
                     likes.getOrDefault(p.getId(), 0L), respuestas.getOrDefault(p.getId(), 0L), p.getVersion(),
-                    reserva.getCliente().getId(), nombreZona(tour.getZonaMaritima()), likesUsuario.contains(p.getId()));
+                    reserva.getCliente().getId(), nombreZona(tour.getZonaMaritima()), likesUsuario.contains(p.getId()), p.getEstadoPublicacionIA());
         }).toList();
     }
     private static String nombreZona(ZonaMaritima zona) {

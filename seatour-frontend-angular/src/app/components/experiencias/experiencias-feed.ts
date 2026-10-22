@@ -3,10 +3,11 @@ import { Tours } from '../../services/tours';
 import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription, timeout } from 'rxjs';
 import { ExperienciasService } from '../../services/experiencias/experiencias.service';
 import { ExperienciasPermisosService } from '../../services/experiencias/experiencias-permisos.service';
-import { PublicacionExperiencia as Publicacion, TourMasCompartido } from '../../services/experiencias/experiencias.models';
+import { PublicacionExperiencia as Publicacion, TourMasCompartido, EstadoPreventivoRespuesta } from '../../services/experiencias/experiencias.models';
+import { ExperienciasPrivadasService } from '../../services/experiencias/experiencias-privadas.service';
 import { errorExperiencias } from '../../services/experiencias/experiencias-error';
 import { EditorExperiencia } from './editor-experiencia';
 import { PublicacionExperiencia } from './publicacion-experiencia';
@@ -33,6 +34,9 @@ export class ExperienciasFeed implements OnInit {
   readonly error = signal('');
   readonly haySiguiente = signal(false);
   readonly permisos = inject(ExperienciasPermisosService);
+  readonly privadas = inject(ExperienciasPrivadasService);
+  private readonly consultasEstado = new Map<number, Subscription>();
+  readonly confirmando = signal<Set<number>>(new Set());
   readonly editor = viewChild(EditorExperiencia);
   private readonly api = inject(ExperienciasService);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,12 +44,14 @@ export class ExperienciasFeed implements OnInit {
   private lecturaToursMasCompartidos?: Subscription;
   private pagina = -1;
   constructor() {
+    this.destroyRef.onDestroy(() => this.consultasEstado.forEach(s => s.unsubscribe()));
     let usuarioAnterior = this.permisos.usuario()?.id;
     effect(() => {
       const usuarioId = this.permisos.usuario()?.id;
       if (usuarioId !== usuarioAnterior) {
         usuarioAnterior = usuarioId;
         untracked(() => {
+          this.consultasEstado.forEach(s => s.unsubscribe()); this.consultasEstado.clear();
           if (this.soloMias()) { this.soloMias.set(false); this.recargar(); }
         });
       }
@@ -97,7 +103,8 @@ export class ExperienciasFeed implements OnInit {
     this.lectura = this.api.feed(pagina, 20, this.soloMias()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.publicaciones.update(lista => {
         const todas = pagina === 0 ? r.publicaciones : [...lista, ...r.publicaciones];
-        return [...new Map(todas.map(p => [p.id, p])).values()];
+        return [...new Map(todas.map(p => [p.id, p])).values()].filter(p =>
+          p.estadoPublicacionIA === 'PUBLICADO' || (this.soloMias() && this.permisos.esAutor(p.autorId)));
       }); this.pagina = r.pagina; this.haySiguiente.set(r.haySiguiente); this.cargando.set(false); },
       error: e => { this.cargando.set(false); this.error.set(errorExperiencias(e)); }
     });
@@ -105,14 +112,51 @@ export class ExperienciasFeed implements OnInit {
   abrirCrear(): void { this.editor()?.abrirCrear(); }
   abrirEditar(publicacion: Publicacion): void { this.editor()?.abrirEditar(publicacion); }
   actualizar(publicacion: Publicacion): void {
+    if (this.editor()?.guardando() && this.privadas.publicaciones().some(p => p.id === publicacion.id)
+        && publicacion.estadoPublicacionIA === 'PUBLICADO') return;
+    if (publicacion.estadoPublicacionIA !== 'PUBLICADO') {
+      this.privadas.guardarPublicacion(publicacion);
+      if (!this.soloMias()) {
+        this.publicaciones.update(lista => lista.filter(p => p.id !== publicacion.id));
+        return;
+      }
+    }
     this.publicaciones.update(lista => lista.some(p => p.id === publicacion.id)
       ? lista.map(p => p.id === publicacion.id ? publicacion : p) : [publicacion, ...lista]);
+  }
+  alGuardar(publicacion: Publicacion): void {
+    if (publicacion.estadoPublicacionIA === 'PUBLICADO') this.confirmarPublica(publicacion.id, publicacion.version);
+    else this.actualizar(publicacion);
+  }
+  estadoPrivado(estado: EstadoPreventivoRespuesta): void {
+    if (estado.comentarioId !== null) return;
+    const p = this.privadas.publicaciones().find(p => p.id === estado.publicacionId)
+      ?? this.publicaciones().find(p => p.id === estado.publicacionId);
+    if (!p || p.version !== estado.version || !this.permisos.esAutor(p.autorId)) return;
+    if (estado.visiblePublicamente) this.confirmarPublica(p.id, estado.version);
+    else if (estado.retenido) this.actualizar({ ...p, estadoPublicacionIA: estado.estado });
+  }
+  private confirmarPublica(id: number, version: number): void {
+    if (this.confirmando().has(id)) return;
+    this.consultasEstado.get(id)?.unsubscribe();
+    this.confirmando.update(ids => new Set([...ids, id]));
+    const usuarioId = this.permisos.usuario()?.id;
+    this.consultasEstado.set(id, this.api.detalle(id).pipe(timeout(15000), takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.confirmando.update(ids => { const siguiente = new Set(ids); siguiente.delete(id); return siguiente; }))).subscribe({
+      next: p => {
+        const local = this.privadas.publicaciones().find(x => x.id === id) ?? this.publicaciones().find(x => x.id === id);
+        if (local && local.version !== version) return;
+        if (usuarioId !== this.permisos.usuario()?.id || p.version !== version || p.estadoPublicacionIA !== 'PUBLICADO') return;
+        this.privadas.quitarPublicacion(id); this.actualizar(p); this.cargarToursMasCompartidos();
+      },
+      error: e => { this.error.set(errorExperiencias(e)); } // Nunca publicar la instantánea local tras un 404.
+    }));
   }
   eliminar(publicacion: Publicacion): void {
     if (this.eliminando() || !this.permisos.puedeEditarPublicacion(publicacion.autorId)) return;
     this.eliminando.set(publicacion.id); this.error.set('');
     this.api.eliminar(publicacion.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.eliminando.set(null); this.recargar(); },
+      next: () => { this.privadas.quitarPublicacion(publicacion.id); this.eliminando.set(null); this.recargar(); },
       error: e => { this.eliminando.set(null); this.error.set(errorExperiencias(e)); }
     });
   }

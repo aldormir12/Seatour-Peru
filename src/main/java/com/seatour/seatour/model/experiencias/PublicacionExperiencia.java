@@ -24,6 +24,9 @@ public class PublicacionExperiencia {
     // Ocultar no libera la reserva: solo eliminar permite volver a publicar.
     @Column(nullable = false)
     private boolean oculta;
+    @org.hibernate.annotations.OptimisticLock(excluded = true)
+    @Enumerated(EnumType.STRING) @Column(name = "estado_publicacion_ia", nullable = false, length = 32)
+    private EstadoPublicacionIA estadoPublicacionIA = EstadoPublicacionIA.PUBLICADO;
     @Version
     private long version;
 
@@ -47,6 +50,16 @@ public class PublicacionExperiencia {
         actualizadaEn = Instant.now();
     }
     public void registrarCambioFotografias() { actualizadaEn = Instant.now(); }
+    public void iniciarModeracionPreventiva(boolean habilitada) {
+        if (habilitada) estadoPublicacionIA = EstadoPublicacionIA.PENDIENTE_OPENAI;
+    }
+    public void reevaluarPreventivamente(boolean habilitada) {
+        if (habilitada || isRetenidaIA())
+            estadoPublicacionIA = habilitada ? EstadoPublicacionIA.PENDIENTE_OPENAI : EstadoPublicacionIA.REVISION_ADMIN;
+    }
+    public void estadoPreventivo(EstadoPublicacionIA estado) { estadoPublicacionIA = java.util.Objects.requireNonNull(estado); }
+    public EstadoPublicacionIA getEstadoPublicacionIA() { return estadoPublicacionIA; }
+    public boolean isRetenidaIA() { return estadoPublicacionIA != EstadoPublicacionIA.PUBLICADO; }
     public Long getId() { return id; }
     public Reserva getReserva() { return reserva; }
     public String getDescripcion() { return descripcion; }

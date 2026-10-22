@@ -308,13 +308,27 @@
           </div>
         }
 
+        @if (!soloMias() && privadas.publicaciones().length) {
+          <section class="space-y-3" aria-label="Tus envíos privados">
+            <p class="px-1 text-xs font-semibold text-sky-800">Tus envíos · Solo tú</p>
+            @for (propia of privadas.publicaciones(); track propia.id; let i = $index) {
+              <article class="mx-auto max-w-[520px] overflow-hidden rounded-2xl border border-sky-100 bg-white">
+                <app-publicacion-experiencia [publicacion]="propia" [contextoPrivado]="true" [consultaAutomatica]="i < 3" [ocupado]="(editor()?.abierto() ?? false) || detalleId() !== null"
+                  (editar)="abrirEditar($event)" (eliminar)="eliminar($event)" (estadoCambiado)="estadoPrivado($event)" />
+              </article>
+            }
+          </section>
+        }
         <!-- LISTADO -->
-        @for (publicacion of publicaciones(); track publicacion.id) {
+        @for (publicacion of publicaciones(); track publicacion.id; let i = $index) {
           <article
             class="experiencia-feed-publicacion mx-auto w-full max-w-[520px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.035)]"
           >
             <app-publicacion-experiencia
               [publicacion]="publicacion"
+              [contextoPrivado]="soloMias() && publicacion.estadoPublicacionIA !== 'PUBLICADO'"
+              [consultaAutomatica]="i < 3"
+              [ocupado]="(editor()?.abierto() ?? false) || detalleId() !== null" (estadoCambiado)="estadoPrivado($event)"
               (abrirComentarios)="detalleId.set($event)"
               (editar)="abrirEditar($event)"
               (eliminar)="eliminar($event)"
@@ -521,7 +535,7 @@
 </div>
 
 <!-- MODAL DE PUBLICACIÓN -->
-<app-editor-experiencia (actualizada)="actualizar($event)" (guardada)="recargar()" />
+<app-editor-experiencia (actualizada)="actualizar($event)" (guardada)="alGuardar($event)" />
 
 @if (detalleId(); as id) {
   <app-experiencia-detalle

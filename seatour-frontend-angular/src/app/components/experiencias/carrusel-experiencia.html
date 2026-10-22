@@ -19,9 +19,27 @@
             <img [src]="fotografia.url" alt="" aria-hidden="true"
               class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-3xl" />
             <img [src]="fotografia.url"
+              draggable="false"
+              (pointerdown)="iniciarToque($event)"
+              (pointermove)="moverToque($event)"
+              (pointerup)="terminarToque($event)"
+              (pointercancel)="cancelarToque()"
+              (pointerleave)="salirToque($event)"
+              (dblclick)="dobleClic($event)"
               [alt]="'Fotografía ' + (i + 1) + ' de ' + total() + ' de la experiencia'"
               [attr.loading]="i <= indiceActual() + 1 ? 'eager' : 'lazy'"
               class="carrusel-fotografia relative h-full w-full object-contain" />
+            @for (corazon of corazones(); track corazon.id) {
+              @if (corazon.fotoId === fotografia.id) {
+                <span class="carrusel-corazon" aria-hidden="true"
+                  [style.left.px]="corazon.x" [style.top.px]="corazon.y">
+                  <svg viewBox="0 0 24 24" class="carrusel-corazon-icono"
+                    (animationend)="terminarAnimacion(corazon.id)">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+                  </svg>
+                </span>
+              }
+            }
           </div>
         }
       </div>

@@ -34,6 +34,7 @@ public class EvaluacionModeracionIAService {
     private final EventoModeracionExperienciaRepository eventos;
     private final RegistroContextualGroq contextual;
     private final PublicacionCondicionadaService retencion;
+    private final PoliticaModeracionConjuntaIA politicaConjunta;
 
     public EvaluacionModeracionIAService(EvaluacionModeracionIARepository evaluaciones,
             ComentarioExperienciaRepository comentarios, FotografiaExperienciaRepository fotos,
@@ -41,7 +42,8 @@ public class EvaluacionModeracionIAService {
             EntradaModeracionIAService entradas, ConfiguracionModeracionIA config,
             PoliticaModeracionIA politica, ModeracionExperienciaService moderacion, IncidenteExperienciaRepository incidentes,
             IncidenteExperienciaService gestionIncidentes, ColaModeracionIA cola, EventoModeracionExperienciaRepository eventos,
-            RegistroContextualGroq contextual, PublicacionCondicionadaService retencion) {
+            RegistroContextualGroq contextual, PublicacionCondicionadaService retencion,
+            PoliticaModeracionConjuntaIA politicaConjunta) {
         this.evaluaciones = evaluaciones; this.comentarios = comentarios; this.fotos = fotos;
         this.bloqueos = bloqueos; this.huellas = huellas; this.entradas = entradas; this.config = config;
         this.politica = politica; this.moderacion = moderacion;
@@ -51,6 +53,7 @@ public class EvaluacionModeracionIAService {
         this.eventos = eventos;
         this.contextual = contextual;
         this.retencion = retencion;
+        this.politicaConjunta = politicaConjunta;
     }
 
     /** La instantánea se toma después del commit de la escritura y bajo su mismo bloqueo raíz. */
@@ -136,7 +139,11 @@ public class EvaluacionModeracionIAService {
         evaluacion.completar(resultado.modeloRespuesta(), resultado.marcado(), categorias, decision, vigente(evaluacion));
         evaluaciones.flush();
         if (evaluacion.getEstado() == Estado.OBSOLETA) renovar(evaluacion);
-        if (evaluacion.getEstado() == Estado.COMPLETADA && evaluacion.getTipo() != Tipo.IMAGEN && decision != Decision.APROBADO)
+        // También contrastar marcas interpersonales altas: una cita o crítica no debe
+        // convertirse en sanción sin comprobar contexto, aunque supere el corte OpenAI.
+        if (evaluacion.getEstado() == Estado.COMPLETADA && evaluacion.getTipo() != Tipo.IMAGEN
+                && (decision == Decision.REVISION || decision == Decision.BLOQUEADO
+                    && politica.requiereContextoInterpersonal(resultado, evaluacion.getTipo())))
             contextual.registrar(evaluacion);
         if (evaluacion.getEstado() == Estado.COMPLETADA && !decisionHumanaVigente(evaluacion))
             retencion.actualizar(evaluacion);
@@ -144,11 +151,8 @@ public class EvaluacionModeracionIAService {
             if (decisionHumanaVigente(evaluacion)) evaluacion.omitirAccion("RESOLUCION_ADMIN_VIGENTE");
             else gestionIncidentes.registrarEvaluacionIA(evaluacion);
         }
-        if (evaluacion.getEstado() == Estado.COMPLETADA && evaluacion.getTipo() != Tipo.IMAGEN
-                && decision != Decision.APROBADO) {
-            return; // Segunda etapa durable; nunca esperar HTTP ni ocultar desde esta coordinación.
-        }
-        // La acción futura y su resultado/auditoría se confirman juntos, sin ventana tras el commit.
+        // Solo BLOQUEADO puede actuar; REVISION y fallos conservan su flujo administrativo.
+        // La ocultación y su resultado/auditoría se confirman juntos, sin ventana tras el commit.
         aplicarBloqueo(id);
     }
     public void fallar(Long id, UUID token) { bloquear(id).fallar(token); }
@@ -178,8 +182,6 @@ public class EvaluacionModeracionIAService {
         if (!config.isEvaluacionHabilitada() || !config.isAccionesAutomaticasHabilitadas()
                 || !config.isPoliticaCalibrada()) return false;
         var evaluacion = bloquear(id);
-        if (evaluacion.getPublicacion().isRetenidaIA()
-                || (evaluacion.getComentario() != null && evaluacion.getComentario().isRetenidaIA())) return false;
         if (evaluacion.getAplicadaEn() != null) return false;
         if (evaluacion.getEstado() != Estado.COMPLETADA || evaluacion.getDecision() != Decision.BLOQUEADO) return false;
         if (!vigente(evaluacion)) { evaluacion.obsoleta(); return false; }
@@ -190,10 +192,29 @@ public class EvaluacionModeracionIAService {
         var categorias = new LinkedHashMap<String, ProveedorModeracionIA.Categoria>();
         evaluacion.getCategorias().forEach((nombre, c) -> categorias.put(nombre,
                 new ProveedorModeracionIA.Categoria(c.isMarcada(), c.getPuntuacion(), c.isAplicaTexto(), c.isAplicaImagen())));
-        if (politica.decidir(new ProveedorModeracionIA.Resultado(evaluacion.getModeloRespuesta(),
-                Boolean.TRUE.equals(evaluacion.getMarcado()), categorias), evaluacion.getTipo()) != Decision.BLOQUEADO) return false;
+        var resultado = new ProveedorModeracionIA.Resultado(evaluacion.getModeloRespuesta(),
+                Boolean.TRUE.equals(evaluacion.getMarcado()), categorias);
+        if (politica.requiereContextoInterpersonal(resultado, evaluacion.getTipo())) return false;
+        if (politica.decidir(resultado, evaluacion.getTipo()) != Decision.BLOQUEADO) return false;
         moderacion.ocultarPorIA(evaluacion);
         evaluacion.aplicada();
+        evaluaciones.flush();
+        return true;
+    }
+
+    /** Solo al completar una tarea contextual nueva, bajo los locks raíz/evaluación/contextual y en su transacción. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public boolean aplicarBloqueoConjunto(EvaluacionContextualGroq contextual) {
+        var evaluacion = bloquear(contextual.getEvaluacion().getId());
+        if (contextual.isBloqueoConjuntoAplicado() || !politicaConjunta.permite(contextual)) return false;
+        if (!vigente(evaluacion)) return false;
+        if (decisionHumanaVigente(evaluacion)) return false;
+        if (eventos.existsByEvaluacionIa_IdAndAccion(evaluacion.getId(), EventoModeracionExperiencia.Accion.OCULTADO))
+            return false;
+        moderacion.ocultarPorIAConjunta(contextual);
+        // aplicadaEn de OpenAI está reservado por CHECK a su decisión propia BLOQUEADO.
+        // Se conserva la decisión original: la ejecución conjunta vive en contextual y auditoría.
+        contextual.bloqueoConjuntoAplicado();
         evaluaciones.flush();
         return true;
     }
@@ -204,7 +225,9 @@ public class EvaluacionModeracionIAService {
         var revisado = c == null ? incidentes.findByPublicacion_IdAndComentarioIsNull(p.getId())
                 : incidentes.findByComentario_Id(c.getId());
         if (revisado.isPresent() && revisado.get().getEstado() == IncidenteExperiencia.Estado.CERRADO
-                && huella.equals(revisado.get().getHuellaRevisada())) return true;
+                && huella.equals(revisado.get().getHuellaRevisada())
+                && !eventos.existsByIncidente_IdAndCicloAndAccionAndOrigen(revisado.get().getId(), revisado.get().getCiclo(),
+                    EventoModeracionExperiencia.Accion.CERRADO, EventoModeracionExperiencia.Origen.IA)) return true;
         // También respetar moderación ADMIN histórica fuera del flujo de incidentes.
         return c == null ? eventos.existsByPublicacion_IdAndComentarioIsNullAndOrigenAndHuellaContenido(
                 p.getId(), EventoModeracionExperiencia.Origen.ADMIN, huella)

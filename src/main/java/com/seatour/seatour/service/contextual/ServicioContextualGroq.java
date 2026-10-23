@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
 
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
@@ -17,13 +18,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static com.seatour.seatour.service.contextual.FalloContextualGroq.Codigo.*;
+import static com.seatour.seatour.service.contextual.FalloContextualGroq.Diagnostico.*;
 
 /** Servicio interno opt-in. No publica endpoints, persiste datos ni toma medidas. */
 @Service
 public class ServicioContextualGroq {
     private static final String ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-    private static final String VERSION_POLITICA = "local-contextual-v1";
-    private static final Set<String> CAMPOS = Set.of("decision_sugerida", "categoria", "explicacion_breve", "revision_humana");
+    public static final String VERSION_POLITICA = "local-contextual-v3-turismo";
+    private static final Set<String> CAMPOS = Set.of("decision_sugerida", "categoria", "explicacion_breve");
     private final ConfiguracionContextualGroq config;
     private final CuotaContextualGroq cuota;
     private final RestClient cliente;
@@ -87,56 +89,92 @@ public class ServicioContextualGroq {
                         if (status == 429) {
                             Instant hasta = noAntes(respuesta.getHeaders().getFirst("Retry-After"));
                             cuota.bloquear(hasta);
-                            throw new FalloContextualGroq(LIMITE_PROVEEDOR, hasta);
+                            throw new FalloContextualGroq(LIMITE_PROVEEDOR, hasta, HTTP, "status", status, null);
                         }
-                        if (status == 401 || status == 403) throw fallo(AUTENTICACION_O_PERMISO);
-                        if (status < 200 || status >= 300) throw fallo(HTTP_PROVEEDOR);
-                        var mime = respuesta.getHeaders().getContentType();
-                        if (mime == null || !MediaType.APPLICATION_JSON.isCompatibleWith(mime)) throw fallo(RESPUESTA_INVALIDA);
+                        if (status == 401 || status == 403)
+                            throw new FalloContextualGroq(AUTENTICACION_O_PERMISO, null, HTTP, "status", status, null);
+                        if (status < 200 || status >= 300)
+                            throw new FalloContextualGroq(HTTP_PROVEEDOR, null, HTTP, "status", status, null);
+                        MediaType mime;
+                        try { mime = respuesta.getHeaders().getContentType(); }
+                        catch (IllegalArgumentException error) {
+                            throw invalida(ESQUEMA_INCOMPATIBLE, "Content-Type", status, error);
+                        }
+                        if (mime == null || !MediaType.APPLICATION_JSON.isCompatibleWith(mime))
+                            throw invalida(ESQUEMA_INCOMPATIBLE, "Content-Type", status, null);
                         byte[] raw = respuesta.getBody().readNBytes(65537);
-                        if (raw.length > 65536) throw fallo(RESPUESTA_INVALIDA);
-                        Map<?, ?> data = json.readValue(raw, Map.class);
+                        if (raw.length > 65536)
+                            throw invalida(RESPUESTA_DEMASIADO_GRANDE, "body", status, null);
+                        Map<?, ?> data = objetoJson(raw, "body", status);
                         UsoTokens uso = uso(data.get("usage"));
                         cuota.contabilizar(reserva, uso.total());
-                        if (!modelo.equals(data.get("model"))) throw fallo(RESPUESTA_INVALIDA);
+                        if (!modelo.equals(data.get("model")))
+                            throw invalida(MODELO_INCOMPATIBLE, "model", status, null);
                         if (!(data.get("choices") instanceof List<?> choices) || choices.size() != 1
-                                || !(choices.getFirst() instanceof Map<?, ?> choice)
-                                || !"stop".equals(choice.get("finish_reason"))
-                                || !(choice.get("message") instanceof Map<?, ?> message)
-                                || !(message.get("content") instanceof String content)) throw fallo(RESPUESTA_INVALIDA);
-                        return interpretar(json.readValue(content, Map.class), modelo, uso);
+                                || !(choices.getFirst() instanceof Map<?, ?> choice))
+                            throw invalida(ESQUEMA_INCOMPATIBLE, "choices", status, null);
+                        if (!"stop".equals(choice.get("finish_reason")))
+                            throw invalida(TERMINACION_INCOMPLETA, "choices.finish_reason", status, null);
+                        if (!(choice.get("message") instanceof Map<?, ?> message)
+                                || !(message.get("content") instanceof String content))
+                            throw invalida(ESQUEMA_INCOMPATIBLE, "choices.message.content", status, null);
+                        return interpretar(objetoJson(content.getBytes(StandardCharsets.UTF_8),
+                                "choices.message.content", status), modelo, uso, status);
                     });
         } catch (FalloContextualGroq error) { throw error; }
-        catch (ResourceAccessException error) { throw fallo(RED_O_TIMEOUT); }
-        catch (RuntimeException error) { throw fallo(RESPUESTA_INVALIDA); }
+        catch (ResourceAccessException error) {
+            throw new FalloContextualGroq(RED_O_TIMEOUT, null, TRANSPORTE, "http", null, error);
+        }
+        catch (RuntimeException error) { throw invalida(EXCEPCION_INTERNA, "cliente", null, error); }
         finally { cuota.finalizar(reserva); }
     }
 
     public String huellaPolitica() { return huellaPolitica; }
     public String versionPolitica() { return VERSION_POLITICA; }
 
-    private Resultado interpretar(Map<?, ?> value, String modelo, UsoTokens uso) {
-        if (!value.keySet().equals(CAMPOS)
-                || !(value.get("decision_sugerida") instanceof String decision)
-                || !(value.get("categoria") instanceof String categoria)
-                || !(value.get("explicacion_breve") instanceof String explicacion)
-                || !(value.get("revision_humana") instanceof Boolean humana)
-                || explicacion.isBlank() || explicacion.codePointCount(0, explicacion.length()) > 350)
-            throw fallo(RESPUESTA_INVALIDA);
-        Decision d = Decision.valueOf(decision);
-        Categoria c = Categoria.valueOf(categoria);
-        if (humana != (d != Decision.APROBADO)) throw fallo(RESPUESTA_INVALIDA);
+    private Map<?, ?> objetoJson(byte[] raw, String campo, int status) {
+        Object value;
+        try { value = json.readValue(raw, Object.class); }
+        catch (JacksonException error) { throw invalida(JSON_MALFORMADO, campo, status, error); }
+        if (!(value instanceof Map<?, ?> map))
+            throw invalida(ESQUEMA_INCOMPATIBLE, campo, status, null);
+        return map;
+    }
+
+    private Resultado interpretar(Map<?, ?> value, String modelo, UsoTokens uso, int status) {
+        // No imprimir nombres desconocidos: también podrían contener datos del usuario.
+        for (String campo : new TreeSet<>(CAMPOS)) {
+            if (!value.containsKey(campo)) throw invalida(ESQUEMA_INCOMPATIBLE, campo + ".ausente", status, null);
+        }
+        if (!value.keySet().equals(CAMPOS)) throw invalida(ESQUEMA_INCOMPATIBLE, "campos_adicionales", status, null);
+        if (!(value.get("decision_sugerida") instanceof String decision))
+            throw invalida(ESQUEMA_INCOMPATIBLE, "decision_sugerida.tipo", status, null);
+        if (!(value.get("categoria") instanceof String categoria))
+            throw invalida(ESQUEMA_INCOMPATIBLE, "categoria.tipo", status, null);
+        if (!(value.get("explicacion_breve") instanceof String explicacion))
+            throw invalida(ESQUEMA_INCOMPATIBLE, "explicacion_breve.tipo", status, null);
+        if (explicacion.isBlank() || explicacion.codePointCount(0, explicacion.length()) > 350)
+            throw invalida(ESQUEMA_INCOMPATIBLE, "explicacion_breve.longitud", status, null);
+        Decision d;
+        Categoria c;
+        try { d = Decision.valueOf(decision); }
+        catch (IllegalArgumentException error) { throw invalida(ESQUEMA_INCOMPATIBLE, "decision_sugerida.enum", status, error); }
+        try { c = Categoria.valueOf(categoria); }
+        catch (IllegalArgumentException error) { throw invalida(ESQUEMA_INCOMPATIBLE, "categoria.enum", status, error); }
+        if ((d == Decision.BLOQUEADO) != c.esInfraccionGrave())
+            throw invalida(ESQUEMA_INCOMPATIBLE, "decision_categoria.consistencia", status, null);
+        // Dato interno derivado solo después de validar la respuesta; nunca una señal del proveedor.
+        boolean humana = d != Decision.APROBADO;
         return new Resultado(d, c, explicacion, humana, modelo, VERSION_POLITICA, huellaPolitica, Instant.now(), uso);
     }
 
     private static Map<String, Object> esquema() {
         return Map.of("type", "object", "additionalProperties", false,
-                "required", List.of("decision_sugerida", "categoria", "explicacion_breve", "revision_humana"),
+                "required", List.of("decision_sugerida", "categoria", "explicacion_breve"),
                 "properties", Map.of(
                         "decision_sugerida", Map.of("type", "string", "enum", Arrays.stream(Decision.values()).map(Enum::name).toList()),
                         "categoria", Map.of("type", "string", "enum", Arrays.stream(Categoria.values()).map(Enum::name).toList()),
-                        "explicacion_breve", Map.of("type", "string"),
-                        "revision_humana", Map.of("type", "boolean")));
+                        "explicacion_breve", Map.of("type", "string")));
     }
 
     private static Long entero(Object valor) {
@@ -163,5 +201,9 @@ public class ServicioContextualGroq {
     }
     private static FalloContextualGroq fallo(FalloContextualGroq.Codigo codigo) {
         return new FalloContextualGroq(codigo, null);
+    }
+    private static FalloContextualGroq invalida(FalloContextualGroq.Diagnostico diagnostico,
+            String campo, Integer status, Throwable causa) {
+        return new FalloContextualGroq(RESPUESTA_INVALIDA, null, diagnostico, campo, status, causa);
     }
 }

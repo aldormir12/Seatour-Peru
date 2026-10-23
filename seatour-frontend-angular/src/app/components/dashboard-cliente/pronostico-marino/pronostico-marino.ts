@@ -4,13 +4,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { HoraMarina, OceanService } from '../../../services/ocean.service';
 import { ZONAS_MARITIMAS, ZonaMaritima } from '../zonas-maritimas';
+import { IconoTiempo, paletaTiempo } from './icono-tiempo';
 
 @Component({
   selector: 'app-pronostico-marino',
   standalone: true,
+  imports: [IconoTiempo],
   templateUrl: './pronostico-marino.html'
 })
 export class PronosticoMarino implements OnChanges {
+  readonly paletaTiempo = paletaTiempo;
   @Input({ required: true }) fecha = '';
   @Output() fechaChange = new EventEmitter<string>();
   readonly zonas = ZONAS_MARITIMAS.filter(zona => zona.id !== 'el-nuro');

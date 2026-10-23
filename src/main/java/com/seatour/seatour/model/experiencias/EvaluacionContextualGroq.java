@@ -10,6 +10,8 @@ import java.util.UUID;
 @Table(name = "experiencias_evaluaciones_contextuales", uniqueConstraints = @UniqueConstraint(
         name = "uk_experiencia_contextual", columnNames = {"evaluacion_id", "modelo", "huella_politica"}))
 public class EvaluacionContextualGroq {
+    public static final String MOTIVO_BLOQUEO_CONJUNTO = "BLOQUEO_CONJUNTO_TURISMO_APLICADO";
+    public static final String MOTIVO_BLOQUEO_CONJUNTO_ANTERIOR = "BLOQUEO_CONJUNTO_AMENAZA_APLICADO";
     public enum Estado { PENDIENTE, EN_PROCESO, COMPLETADA, OBSOLETA, ADMIN_PRIORITARIO, SUSPENDIDA }
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -79,6 +81,18 @@ public class EvaluacionContextualGroq {
         ultimoError = null;
         terminar(Estado.COMPLETADA, "DECISION_CONTEXTUAL_V2");
     }
+    /** Evidencia de ejecución conjunta en columnas existentes; no altera ninguna decisión de modelo. */
+    public void bloqueoConjuntoAplicado() {
+        if (estado != Estado.COMPLETADA || decisionContextual != ContextualDtos.Decision.BLOQUEADO
+                || categoria == null || !categoria.esInfraccionGrave())
+            throw new IllegalStateException("La evaluación contextual no autoriza una infracción grave");
+        motivo = MOTIVO_BLOQUEO_CONJUNTO;
+        finalizadaEn = Instant.now();
+    }
+    public boolean isBloqueoConjuntoAplicado() {
+        return MOTIVO_BLOQUEO_CONJUNTO.equals(motivo) || MOTIVO_BLOQUEO_CONJUNTO_ANTERIOR.equals(motivo);
+    }
+    public Instant getAplicadaEn() { return isBloqueoConjuntoAplicado() ? finalizadaEn : null; }
     public void fallar(String codigo, Instant hasta, boolean temporal, boolean sinSolicitud) {
         ultimoError = codigo; motivo = "CONSERVADA_DECISION_INICIAL";
         ultimaFallaEn = Instant.now();

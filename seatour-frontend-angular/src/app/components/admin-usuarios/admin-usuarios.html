@@ -1,23 +1,22 @@
-<!-- Plantilla pendiente de ADMIN > Usuarios. -->
 <section class="min-h-full min-w-0 max-w-full bg-slate-50 px-5 py-6 lg:px-8">
   <!-- Encabezado -->
-  <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+  <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
     <div>
-      <p class="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-600">
+      <p class="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-sky-600">
         Administración
       </p>
 
       <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Usuarios</h1>
 
       <p class="mt-1 max-w-2xl text-sm text-slate-500">
-        Gestiona clientes, operadores y administradores registrados en SeaTour.
+        Gestiona operadores y administradores registrados en SeaTour.
       </p>
     </div>
 
     <button
       type="button"
       (click)="abrirCrear()"
-      class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-100"
+      class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100"
     >
       <svg
         viewBox="0 0 24 24"
@@ -34,21 +33,20 @@
     </button>
   </div>
 
-  <!-- Métricas -->
-  <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <div class="usuarios-metricas mb-4">
+    <article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-slate-500">Total</p>
+        <p class="text-xs font-medium text-slate-500">Total</p>
 
         <div
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500"
+          class="flex h-7 w-7 items-center justify-center rounded-xl bg-slate-100 text-slate-500"
         >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
-            class="h-4.5 w-4.5"
+            class="h-3.5 w-3.5"
             aria-hidden="true"
           >
             <path
@@ -60,46 +58,21 @@
         </div>
       </div>
 
-      <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+      <p class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
         {{ total() }}
       </p>
     </article>
-
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-slate-500">Clientes</p>
+        <p class="text-xs font-medium text-slate-500">Operadores</p>
 
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
+        <div class="flex h-7 w-7 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
-            class="h-4.5 w-4.5"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="8" r="4" />
-            <path stroke-linecap="round" d="M5 21a7 7 0 0 1 14 0" />
-          </svg>
-        </div>
-      </div>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-slate-700">
-        {{ clientes() }}
-      </p>
-    </article>
-
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-slate-500">Operadores</p>
-
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            class="h-4.5 w-4.5"
+            class="h-3.5 w-3.5"
             aria-hidden="true"
           >
             <path
@@ -111,24 +84,23 @@
         </div>
       </div>
 
-      <p class="mt-2 text-3xl font-bold tracking-tight text-teal-700">
+      <p class="mt-1 text-2xl font-bold tracking-tight text-sky-700">
         {{ operadores() }}
       </p>
     </article>
-
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-slate-500">Administradores</p>
+        <p class="text-xs font-medium text-slate-500">Administradores</p>
 
         <div
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600"
+          class="flex h-7 w-7 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600"
         >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
-            class="h-4.5 w-4.5"
+            class="h-3.5 w-3.5"
             aria-hidden="true"
           >
             <path
@@ -141,24 +113,23 @@
         </div>
       </div>
 
-      <p class="mt-2 text-3xl font-bold tracking-tight text-violet-700">
+      <p class="mt-1 text-2xl font-bold tracking-tight text-cyan-700">
         {{ administradores() }}
       </p>
     </article>
-
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-slate-500">Activos</p>
+        <p class="text-xs font-medium text-slate-500">Activos</p>
 
         <div
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
+          class="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
         >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
-            class="h-4.5 w-4.5"
+            class="h-3.5 w-3.5"
             aria-hidden="true"
           >
             <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
@@ -166,7 +137,7 @@
         </div>
       </div>
 
-      <p class="mt-2 text-3xl font-bold tracking-tight text-emerald-700">
+      <p class="mt-1 text-2xl font-bold tracking-tight text-emerald-700">
         {{ activos() }}
       </p>
     </article>
@@ -193,22 +164,23 @@
 
           <input
             type="search"
+            id="usuarios-busqueda"
+            aria-label="Buscar usuarios por nombre o correo"
             [ngModel]="busqueda()"
             (ngModelChange)="cambiarBusqueda($event)"
             placeholder="Buscar por nombre o correo"
-            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
+            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
           />
         </div>
 
         <!-- Rol -->
         <select
           [ngModel]="filtroRol()"
+          aria-label="Filtrar usuarios por rol"
           (ngModelChange)="cambiarFiltroRol($event)"
-          class="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
+          class="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
         >
           <option value="TODOS">Todos los roles</option>
-
-          <option value="CLIENTE">Clientes</option>
 
           <option value="OPERADOR">Operadores</option>
 
@@ -218,8 +190,9 @@
         <!-- Estado -->
         <select
           [ngModel]="filtroEstado()"
+          aria-label="Filtrar usuarios por estado"
           (ngModelChange)="cambiarFiltroEstado($event)"
-          class="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
+          class="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
         >
           <option value="TODOS">Todos los estados</option>
 
@@ -257,7 +230,7 @@
     @if (cargando()) {
       <div class="flex min-h-72 flex-col items-center justify-center gap-3 p-8">
         <div
-          class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-teal-600"
+          class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600"
         ></div>
 
         <p class="text-sm text-slate-500">Cargando usuarios...</p>
@@ -292,659 +265,244 @@
           </p>
         </div>
       } @else {
-        <!-- Tabla escritorio -->
-        <div class="usuarios-tabla min-w-0 max-w-full">
-          <table class="w-full table-fixed">
-            <colgroup>
-              <col style="width: 30%" />
-              <col style="width: 28%" />
-              <col style="width: 17%" />
-              <col style="width: 15%" />
-              <col style="width: 10%" />
-            </colgroup>
-
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/70 text-left">
-                <th
-                  class="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                >
-                  Usuario
-                </th>
-
-                <th
-                  class="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                >
-                  Correo
-                </th>
-
-                <th
-                  class="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                >
-                  Rol
-                </th>
-
-                <th
-                  class="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                >
-                  Estado
-                </th>
-
-                <th
-                  class="px-5 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-slate-500"
-                >
-                  Acción
-                </th>
-              </tr>
-            </thead>
-
-            <tbody class="divide-y divide-slate-100">
-              @for (usuario of usuariosFiltrados(); track usuario.id) {
-                <tr class="transition hover:bg-slate-50/80">
-                  <!-- Usuario -->
-                  <td class="px-5 py-4">
-                    <div class="flex min-w-0 items-center gap-3">
-                      <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-600"
-                      >
-                        {{ iniciales(usuario) }}
-                      </div>
-
-                      <div class="min-w-0">
-                        <div class="flex min-w-0 items-center gap-2">
-                          <p
-                            class="truncate font-semibold text-slate-900"
-                            [title]="usuario.nombre + ' ' + usuario.apellido"
-                          >
-                            {{ usuario.nombre }} {{ usuario.apellido }}
-                          </p>
-
-                          @if (esUsuarioActual(usuario)) {
-                            <span
-                              class="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-700"
-                            >
-                              Tú
-                            </span>
-                          }
-                        </div>
-
-                        <p class="mt-0.5 text-xs text-slate-400">Usuario #{{ usuario.id }}</p>
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Correo -->
-                  <td class="px-5 py-4">
-                    <div class="flex min-w-0 items-center gap-2 text-sm text-slate-600">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        class="h-4 w-4 shrink-0 text-slate-400"
-                        aria-hidden="true"
-                      >
-                        <rect x="3" y="5" width="18" height="14" rx="2" />
-
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 6 8-6" />
-                      </svg>
-
-                      <span class="min-w-0 truncate" [title]="usuario.correo">
-                        {{ usuario.correo }}
-                      </span>
-                    </div>
-                  </td>
-
-                  <!-- Rol -->
-                  <td class="px-5 py-4">
-                    @switch (usuario.rol) {
-                      @case ('ADMIN') {
-                        <span
-                          class="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            class="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M12 3 5 6v5c0 4.5 2.8 8.4 7 10 4.2-1.6 7-5.5 7-10V6l-7-3Z"
-                            />
-                          </svg>
-
-                          Administrador
-                        </span>
-                      }
-
-                      @case ('OPERADOR') {
-                        <span
-                          class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            class="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M4 19h16M6 17V9h12v8M9 9V6h6v3"
-                            />
-                          </svg>
-
-                          Operador
-                        </span>
-                      }
-
-                      @case ('CLIENTE') {
-                        <span
-                          class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            class="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <circle cx="12" cy="8" r="3" />
-
-                            <path stroke-linecap="round" d="M6 20a6 6 0 0 1 12 0" />
-                          </svg>
-
-                          Cliente
-                        </span>
-                      }
-                    }
-                  </td>
-
-                  <!-- Estado -->
-                  <td class="px-5 py-4">
-                    @if (usuario.activo) {
-                      <span
-                        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-                      >
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                        Activo
-                      </span>
-                    } @else {
-                      <span
-                        class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500"
-                      >
-                        <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
-                        Inactivo
-                      </span>
-                    }
-                  </td>
-
-                  <!-- Acción -->
-                  <td class="px-5 py-4">
-                    <div class="usuarios-acciones flex flex-wrap items-center justify-end gap-1">
-                      @if (usuario.rol === 'OPERADOR') {
-                        <button type="button" (click)="abrirEditar(usuario)"
-                          title="Editar operador" aria-label="Editar operador"
-                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-teal-50 hover:text-teal-700">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6.5 17.5 10.5M4 20l4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L4 20Z" />
-                          </svg>
-                        </button>
-                        <button type="button" (click)="abrirPassword(usuario)"
-                          title="Restablecer contraseña" aria-label="Restablecer contraseña"
-                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-teal-50 hover:text-teal-700">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
-                            <rect x="5" y="10" width="14" height="10" rx="2" />
-                            <path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3" />
-                          </svg>
-                        </button>
-                      }
-                      <button
-                        type="button"
-                        (click)="cambiarEstado(usuario)"
-                        [disabled]="
-                          estaCambiandoEstado(usuario) ||
-                          (usuario.activo && esUsuarioActual(usuario))
-                        "
-                        [title]="usuario.activo ? 'Desactivar usuario' : 'Activar usuario'"
-                        [attr.aria-label]="
-                          usuario.activo ? 'Desactivar usuario' : 'Activar usuario'
-                        "
-                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition disabled:cursor-not-allowed disabled:opacity-30"
-                        [ngClass]="
-                          usuario.activo
-                            ? 'hover:bg-red-50 hover:text-red-600'
-                            : 'hover:bg-emerald-50 hover:text-emerald-700'
-                        "
-                      >
-                        @if (estaCambiandoEstado(usuario)) {
-                          <span
-                            class="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-slate-600"
-                          ></span>
-                        } @else if (usuario.activo) {
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            class="h-4 w-4"
-                            aria-hidden="true"
-                          >
-                            <circle cx="12" cy="12" r="9" />
-
-                            <path stroke-linecap="round" d="m9 9 6 6m0-6-6 6" />
-                          </svg>
-                        } @else {
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            class="h-4 w-4"
-                            aria-hidden="true"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="m5 12 4 4L19 6"
-                            />
-                          </svg>
-                        }
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Tarjetas móvil/tablet -->
-        <div class="usuarios-tarjetas grid min-w-0 gap-4 p-4">
-          @for (usuario of usuariosFiltrados(); track usuario.id) {
-            <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-              <div class="flex items-start gap-3">
-                <div
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-600"
-                >
-                  {{ iniciales(usuario) }}
-                </div>
-
-                <div class="min-w-0 flex-1">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <h3
-                      class="truncate font-semibold text-slate-900"
-                      [title]="usuario.nombre + ' ' + usuario.apellido"
-                    >
-                      {{ usuario.nombre }} {{ usuario.apellido }}
-                    </h3>
-
-                    @if (esUsuarioActual(usuario)) {
-                      <span
-                        class="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-700"
-                      >
-                        Tú
-                      </span>
-                    }
-                  </div>
-
-                  <p class="mt-1 truncate text-sm text-slate-500" [title]="usuario.correo">
-                    {{ usuario.correo }}
-                  </p>
-                </div>
-              </div>
-
-              <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
-                <div>
-                  <p class="text-xs text-slate-400">Rol</p>
-
-                  <p class="mt-1 text-sm font-semibold text-slate-700">
-                    {{ etiquetaRol(usuario.rol) }}
-                  </p>
-                </div>
-
-                <div>
-                  <p class="text-xs text-slate-400">Estado</p>
-
-                  <p
-                    class="mt-1 text-sm font-semibold"
-                    [ngClass]="usuario.activo ? 'text-emerald-700' : 'text-slate-500'"
-                  >
-                    {{ usuario.activo ? 'Activo' : 'Inactivo' }}
-                  </p>
-                </div>
-              </div>
-
-              <div class="mt-4">
-                @if (usuario.rol === 'OPERADOR') {
-                  <div class="mb-3 flex flex-wrap gap-2">
-                    <button type="button" (click)="abrirEditar(usuario)"
-                      class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-teal-50 hover:text-teal-700">
-                      Editar
-                    </button>
-                    <button type="button" (click)="abrirPassword(usuario)"
-                      class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-teal-50 hover:text-teal-700">
-                      Restablecer contraseña
-                    </button>
-                  </div>
-                }
-                <button
-                  type="button"
-                  (click)="cambiarEstado(usuario)"
-                  [disabled]="
-                    estaCambiandoEstado(usuario) || (usuario.activo && esUsuarioActual(usuario))
-                  "
-                  class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-                  [ngClass]="
-                    usuario.activo
-                      ? 'border-red-200 text-red-600 hover:bg-red-50'
-                      : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                  "
-                >
-                  @if (estaCambiandoEstado(usuario)) {
-                    <span
-                      class="h-4 w-4 animate-spin rounded-full border-2 border-current/20 border-t-current"
-                    ></span>
-
-                    Procesando...
-                  } @else {
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      class="h-4 w-4"
-                      aria-hidden="true"
-                    >
-                      @if (usuario.activo) {
-                        <circle cx="12" cy="12" r="9" />
-                        <path stroke-linecap="round" d="m9 9 6 6m0-6-6 6" />
-                      } @else {
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
-                      }
-                    </svg>
-
-                    {{ usuario.activo ? 'Desactivar' : 'Activar' }}
-                  }
-                </button>
-              </div>
-            </article>
-          }
-        </div>
+        <!-- Directorio: una sola lista en todos los anchos, sin tabla. -->
+        <ng-container [ngTemplateOutlet]="directorioUsuarios" />
       }
     }
   </div>
 
-  <!-- Modal crear operador -->
-  @if (modalAbierto()) {
-    <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
-      (mousedown)="cerrarModal()"
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-nuevo-operador"
-        class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
-        (mousedown)="$event.stopPropagation()"
-      >
-        <!-- Cabecera -->
-        <div
-          class="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-white px-6 py-5 sm:px-7"
-        >
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-teal-600">
-              Equipo SeaTour
-            </p>
-
-            <h2 id="titulo-nuevo-operador" class="mt-1 text-xl font-bold text-slate-900">
-              {{ modoModal() === 'CREAR' ? 'Nuevo operador' : modoModal() === 'EDITAR' ? 'Editar operador' : 'Restablecer contraseña' }}
-            </h2>
-
-            <p class="mt-1 text-sm text-slate-500">
-              @if (modoModal() === 'CREAR') {
-                Crea una cuenta con acceso operativo al sistema.
-              } @else {
-                {{ operadorSeleccionado()?.nombre }} {{ operadorSeleccionado()?.apellido }}
-              }
-            </p>
-          </div>
-
-          <button
-            type="button"
-            (click)="cerrarModal()"
-            [disabled]="guardando()"
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
-            aria-label="Cerrar"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
-
-        <form class="p-6 sm:p-7" (ngSubmit)="guardar()">
-          <div class="grid gap-5 sm:grid-cols-2">
-            <!-- Nombre -->
-            @if (modoModal() !== 'PASSWORD') {
-            <div>
-              <label for="operador-nombre" class="mb-2 block text-sm font-semibold text-slate-700">
-                Nombre
-              </label>
-
-              <input
-                id="operador-nombre"
-                name="nombre"
-                type="text"
-                autocomplete="given-name"
-                [(ngModel)]="formulario.nombre"
-                [disabled]="guardando()"
-                placeholder="Ej. Carlos"
-                class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-50 disabled:bg-slate-50"
-              />
-            </div>
-
-            <!-- Apellido -->
-            <div>
-              <label
-                for="operador-apellido"
-                class="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Apellido
-              </label>
-
-              <input
-                id="operador-apellido"
-                name="apellido"
-                type="text"
-                autocomplete="family-name"
-                [(ngModel)]="formulario.apellido"
-                [disabled]="guardando()"
-                placeholder="Ej. Ramírez"
-                class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-50 disabled:bg-slate-50"
-              />
-            </div>
-
-            <!-- Correo -->
-            <div class="sm:col-span-2">
-              <label for="operador-correo" class="mb-2 block text-sm font-semibold text-slate-700">
-                Correo electrónico
-              </label>
-
-              <div class="relative">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 6 8-6" />
-                </svg>
-
-                <input
-                  id="operador-correo"
-                  name="correo"
-                  type="email"
-                  autocomplete="email"
-                  [(ngModel)]="formulario.correo"
-                  [disabled]="guardando()"
-                  placeholder="operador@seatour.pe"
-                  class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-50 disabled:bg-slate-50"
-                />
-              </div>
-            </div>
-
-            }
-            <!-- Password -->
-            @if (modoModal() !== 'EDITAR') {
-            <div class="sm:col-span-2">
-              <label
-                for="operador-password"
-                class="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Contraseña
-              </label>
-
-              <div class="relative">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
-                >
-                  <rect x="5" y="10" width="14" height="10" rx="2" />
-                  <path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
-
-                <input
-                  id="operador-password"
-                  name="password"
-                  type="password"
-                  autocomplete="new-password"
-                  [(ngModel)]="formulario.password"
-                  [disabled]="guardando()"
-                  [placeholder]="modoModal() === 'CREAR' ? 'Contraseña inicial' : 'Nueva contraseña'"
-                  maxlength="1024"
-                  class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-50 disabled:bg-slate-50"
-                />
-              </div>
-
-              <p class="mt-1.5 text-xs text-slate-400">
-                {{ modoModal() === 'CREAR' ? 'El operador podrá iniciar sesión inmediatamente después de crear la cuenta.' : 'La nueva contraseña reemplazará la contraseña actual del operador.' }}
-              </p>
-            </div>
-            }
-          </div>
-
-          <!-- Info -->
-          @if (modoModal() === 'CREAR') {
-          <div class="mt-6 rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-3">
-            <div class="flex gap-3">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                class="mt-0.5 h-4 w-4 shrink-0 text-teal-600"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path stroke-linecap="round" d="M12 11v5M12 8h.01" />
-              </svg>
-
-              <p class="text-xs leading-5 text-teal-800">
-                La cuenta será creada automáticamente con rol
-                <strong>Operador</strong> y estado activo. Desde esta pantalla no se pueden crear
-                administradores.
-              </p>
-            </div>
-          </div>
-
-          }
-          <!-- Error -->
-          @if (errorFormulario()) {
-            <div
-              class="mt-5 flex gap-3 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
-              role="alert"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                class="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path stroke-linecap="round" d="M12 7v6M12 17h.01" />
-              </svg>
-
-              <span>
-                {{ errorFormulario() }}
-              </span>
-            </div>
-          }
-
-          <!-- Acciones -->
-          <div
-            class="mt-7 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end"
-          >
-            <button
-              type="button"
-              (click)="cerrarModal()"
-              [disabled]="guardando()"
-              class="h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              Cancelar
-            </button>
-
-            <button
-              type="submit"
-              [disabled]="guardando()"
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              @if (guardando()) {
-                <span
-                  class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-                ></span>
-
-                Guardando...
-              } @else {
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  class="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-                </svg>
-
-                {{ modoModal() === 'CREAR' ? 'Crear operador' : modoModal() === 'EDITAR' ? 'Guardar cambios' : 'Restablecer contraseña' }}
-              }
-            </button>
-          </div>
-        </form>
-      </div>
+  <ng-template #directorioUsuarios>
+    <div class="usuarios-directorio-cabecera">
+      <h2>Directorio de usuarios</h2>
+      <p role="status">{{ usuariosFiltrados().length }} {{ usuariosFiltrados().length === 1 ? 'usuario' : 'usuarios' }}</p>
     </div>
-  }
+    <ul class="usuarios-directorio" aria-label="Operadores y administradores">
+      @for (usuario of usuariosFiltrados(); track usuario.id) {
+        <li class="usuario-fila" [class.seleccionada]="usuarioSeleccionadoId() === usuario.id">
+          <button type="button" class="usuario-seleccionar" (click)="seleccionarUsuario(usuario, $event)"
+            aria-haspopup="dialog" aria-controls="usuario-offcanvas"
+            [attr.aria-expanded]="detalleAbierto() && usuarioSeleccionadoId() === usuario.id">
+            <span class="usuario-avatar" aria-hidden="true">{{ iniciales(usuario) }}</span>
+            <span class="usuario-identidad">
+              <span class="usuario-nombre">{{ usuario.nombre }} {{ usuario.apellido }}
+                @if (esUsuarioActual(usuario)) { <small class="usuario-tu">Tú</small> }
+              </span>
+              <span class="usuario-correo">{{ usuario.correo }}</span>
+              <span class="usuario-fechas">
+                <span><span class="usuario-fecha-etiqueta">Registro:</span> {{ fechaAdministrativa(usuario.fechaCreacion) }}</span>
+                <span><span class="usuario-fecha-etiqueta">Último login:</span> {{ fechaAdministrativa(usuario.ultimoLoginExitoso) }}</span>
+              </span>
+            </span>
+            <span class="usuario-badges">
+              <span class="usuario-rol" [class.es-admin]="usuario.rol === 'ADMIN'">{{ etiquetaRol(usuario.rol) }}</span>
+              <span class="usuario-estado" [class.activo]="usuario.activo">
+                <span aria-hidden="true"></span>{{ usuario.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </ng-template>
+
+  <!-- Mismo patrón de capa superior y animación que el detalle de Salidas. -->
+  <dialog #detalleUsuario id="usuario-offcanvas" class="usuario-offcanvas" aria-labelledby="usuario-offcanvas-titulo" aria-modal="true"
+    (cancel)="$event.preventDefault(); cerrarDetalle()" (click)="cerrarDesdeOverlay($event)">
+    <div class="usuario-offcanvas-overlay" aria-hidden="true"></div>
+    <section class="usuario-offcanvas-panel" [inert]="cerrandoDetalle()">
+      <header class="usuario-offcanvas-cabecera">
+        @if (usuarioSeleccionado(); as usuario) {
+          <span class="usuario-avatar" aria-hidden="true">{{ iniciales(usuario) }}</span>
+          <div class="usuario-offcanvas-identidad">
+            <p class="usuario-offcanvas-etiqueta">Detalle de usuario</p>
+            <h2 id="usuario-offcanvas-titulo">{{ usuario.nombre }} {{ usuario.apellido }}</h2>
+            <p class="usuario-correo">{{ usuario.correo }}</p>
+            <div class="usuario-badges">
+              <span class="usuario-rol" [class.es-admin]="usuario.rol === 'ADMIN'">{{ etiquetaRol(usuario.rol) }}</span>
+              <span class="usuario-estado" [class.activo]="usuario.activo"><span aria-hidden="true"></span>{{ usuario.activo ? 'Activo' : 'Inactivo' }}</span>
+            </div>
+          </div>
+        } @else { <h2 id="usuario-offcanvas-titulo">Usuario no disponible</h2> }
+        <button type="button" autofocus class="usuario-offcanvas-cerrar" aria-label="Cerrar detalle de usuario" (click)="cerrarDetalle()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
+      <div class="usuario-offcanvas-pestanas" role="tablist" aria-label="Detalle de usuario">
+        @for (pestana of pestanasDetalle; track pestana.id) {
+          <button type="button" role="tab" [id]="'usuario-tab-' + pestana.id" aria-controls="usuario-panel-detalle"
+            [attr.aria-selected]="pestanaDetalle() === pestana.id" [attr.tabindex]="pestanaDetalle() === pestana.id ? 0 : -1"
+            [class.activa]="pestanaDetalle() === pestana.id" (click)="pestanaDetalle.set(pestana.id)" (keydown)="navegarPestanasDetalle($event)">{{ pestana.nombre }}</button>
+        }
+      </div>
+      <div class="usuario-offcanvas-cuerpo" id="usuario-panel-detalle" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'usuario-tab-' + pestanaDetalle()">
+        @if (usuarioSeleccionado(); as usuario) {
+          @switch (pestanaDetalle()) {
+            @case ('INFORMACION') {
+              <h3>Información personal</h3>
+              <dl class="usuario-detalle-datos">
+                <div><dt>Nombre completo</dt><dd>{{ usuario.nombre }} {{ usuario.apellido }}</dd></div>
+                <div class="dato-completo"><dt>Correo electrónico</dt><dd>{{ usuario.correo }}</dd></div>
+                <div class="dato-completo"><dt>Fecha de registro</dt><dd>{{ fechaAdministrativa(usuario.fechaCreacion) }}</dd></div>
+              </dl>
+            }
+            @case ('SEGURIDAD') {
+              <h3>Seguridad y acceso</h3>
+              <p class="usuario-rol-descripcion">
+                @if (usuario.rol === 'OPERADOR') {
+                  Gestiona las salidas asignadas y consulta y confirma las reservas vinculadas a ellas.
+                } @else {
+                  Gestiona operadores, salidas y reservas, y revisa y resuelve incidentes de moderación.
+                }
+              </p>
+              <dl class="usuario-detalle-datos">
+                <div><dt>Rol</dt><dd>{{ etiquetaRol(usuario.rol) }}</dd></div>
+                <div><dt>Estado de acceso</dt><dd>{{ usuario.activo ? 'Habilitado' : 'Deshabilitado' }}</dd></div>
+                <div class="dato-completo"><dt>Último login exitoso</dt><dd>{{ fechaAdministrativa(usuario.ultimoLoginExitoso) }}</dd></div>
+              </dl>
+            }
+            @case ('ACTIVIDAD') {
+              <h3>{{ usuario.rol === 'OPERADOR' ? 'Salidas del operador' : 'Actividad de moderación' }}</h3>
+              @if (usuario.rol === 'OPERADOR') {
+                @if (usuario.actividadSalidas; as actividad) {
+                  <dl class="usuario-actividad-salidas">
+                    <div><dt>Salidas asignadas</dt><dd>{{ actividad.asignadas | number: '1.0-0' }}</dd></div>
+                    <div><dt>Salidas completadas</dt><dd>{{ actividad.completadas | number: '1.0-0' }}</dd></div>
+                  </dl>
+                  <div class="usuario-actividad-barra" aria-hidden="true">
+                    <span [style.width.%]="actividad.asignadas > 0 ? actividad.completadas / actividad.asignadas * 100 : 0"></span>
+                  </div>
+                  <p class="usuario-actividad-proporcion">{{ actividad.completadas | number: '1.0-0' }} de {{ actividad.asignadas | number: '1.0-0' }} salidas completadas</p>
+                } @else { <p class="usuario-detalle-vacio">Sin registro disponible</p> }
+                <section class="usuario-salidas-recientes" aria-labelledby="usuario-salidas-titulo">
+                  <h4 id="usuario-salidas-titulo">Últimas salidas por fecha</h4>
+                  @if (cargandoSalidas()) {
+                    <p class="usuario-salidas-vacio" role="status">Cargando salidas…</p>
+                  } @else if (errorSalidas()) {
+                    <p class="usuario-salidas-vacio" role="status">No se pudieron consultar las salidas.</p>
+                  } @else if (!ultimasSalidas().length) {
+                    <p class="usuario-salidas-vacio">No hay salidas asociadas a este operador.</p>
+                  } @else {
+                    <ul>
+                      @for (salida of ultimasSalidas(); track salida.id) {
+                        <li>
+                          <p>{{ salida.tourNombre }}</p>
+                          <div><span>{{ fechaSalida(salida.fecha) }} · {{ salida.horaSalida.slice(0, 5) }}</span>
+                            <span class="usuario-salida-estado" [attr.data-estado]="salida.estado">{{ estadoSalida(salida.estado) }}</span>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </section>
+              } @else if (usuario.rol === 'ADMIN') {
+                @if (usuario.actividadModeracion; as actividad) {
+                  <dl class="usuario-detalle-datos">
+                    <div class="dato-completo"><dt>Eventos de moderación atribuidos</dt><dd>{{ actividad.eventos | number: '1.0-0' }}</dd></div>
+                    <div class="dato-completo usuario-detalle-fecha"><dt>Último evento de moderación</dt><dd>{{ fechaAdministrativa(actividad.ultimaActividad) }}</dd></div>
+                  </dl>
+                } @else { <p class="usuario-detalle-vacio">Sin registro disponible</p> }
+              }
+            }
+          }
+        } @else { <p class="usuario-detalle-vacio">El usuario ya no está disponible en el directorio.</p> }
+      </div>
+      @if (usuarioSeleccionado(); as usuario) {
+        @if ((pestanaDetalle() === 'INFORMACION' && usuario.rol === 'OPERADOR') || pestanaDetalle() === 'SEGURIDAD') {
+          <footer class="usuario-offcanvas-acciones">
+            @if (pestanaDetalle() === 'INFORMACION' && usuario.rol === 'OPERADOR') {
+              <button type="button" class="principal" (click)="accionDetalle('EDITAR')" [disabled]="guardando()">Editar</button>
+            }
+            @if (pestanaDetalle() === 'SEGURIDAD') {
+              @if (usuario.rol === 'OPERADOR') {
+                <button type="button" (click)="accionDetalle('PASSWORD')" [disabled]="guardando()">Restablecer contraseña</button>
+              }
+              <button type="button" [class.destructiva]="usuario.activo" [class.activar]="!usuario.activo" (click)="accionDetalle('ESTADO')"
+                [disabled]="estaCambiandoEstado(usuario) || (usuario.activo && esUsuarioActual(usuario))">
+                {{ estaCambiandoEstado(usuario) ? 'Procesando…' : usuario.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            }
+          </footer>
+        }
+      }
+    </section>
+  </dialog>
+
+  <!-- Formularios operativos existentes. -->
+  <dialog #formularioDialogo class="operador-form-dialogo" aria-labelledby="operador-form-titulo" aria-modal="true"
+    (cancel)="$event.preventDefault(); cerrarModal()" (click)="cerrarFormularioExterior($event)">
+    <div class="operador-form-overlay" aria-hidden="true"></div>
+    <section class="operador-form-panel" [inert]="cerrandoFormulario()">
+      <header class="operador-form-cabecera">
+        <div>
+          <p class="operador-form-etiqueta">Equipo SeaTour</p>
+          <h2 id="operador-form-titulo">{{ modoModal() === 'CREAR' ? 'Nuevo operador' : modoModal() === 'EDITAR' ? 'Editar operador' : 'Restablecer contraseña' }}</h2>
+          <p class="operador-form-contexto">
+            @if (modoModal() === 'CREAR') { Crea una cuenta de operador con acceso al sistema. }
+            @else { {{ operadorSeleccionado()?.nombre }} {{ operadorSeleccionado()?.apellido }} · {{ operadorSeleccionado()?.correo }} }
+          </p>
+        </div>
+        <button type="button" class="operador-form-cerrar" (click)="cerrarModal()" [disabled]="guardando()" aria-label="Cerrar formulario">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
+      <form (ngSubmit)="guardar()" [attr.aria-busy]="guardando()">
+        <div class="operador-form-cuerpo">
+          @if (modoModal() !== 'PASSWORD') {
+            <fieldset [disabled]="guardando()">
+              <legend>Datos del operador</legend>
+              <div class="operador-form-campos">
+                <div>
+                  <label for="operador-nombre">Nombre</label>
+                  <input id="operador-nombre" name="nombre" type="text" autocomplete="given-name" [(ngModel)]="formulario.nombre"
+                    (blur)="marcarCampo('nombre')" [attr.aria-invalid]="!!errorCampo('nombre')" aria-describedby="operador-nombre-error" placeholder="Nombre" />
+                  <p id="operador-nombre-error" class="operador-form-error-campo">{{ errorCampo('nombre') }}</p>
+                </div>
+                <div>
+                  <label for="operador-apellido">Apellido</label>
+                  <input id="operador-apellido" name="apellido" type="text" autocomplete="family-name" [(ngModel)]="formulario.apellido"
+                    (blur)="marcarCampo('apellido')" [attr.aria-invalid]="!!errorCampo('apellido')" aria-describedby="operador-apellido-error" placeholder="Apellido" />
+                  <p id="operador-apellido-error" class="operador-form-error-campo">{{ errorCampo('apellido') }}</p>
+                </div>
+                <div class="campo-completo">
+                  <label for="operador-correo">Correo electrónico</label>
+                  <input id="operador-correo" name="correo" type="email" autocomplete="email" [(ngModel)]="formulario.correo"
+                    (blur)="marcarCampo('correo')" [attr.aria-invalid]="!!errorCampo('correo')" aria-describedby="operador-correo-error" placeholder="operador@seatour.pe" />
+                  <p id="operador-correo-error" class="operador-form-error-campo">{{ errorCampo('correo') }}</p>
+                </div>
+              </div>
+            </fieldset>
+          }
+          @if (modoModal() !== 'EDITAR') {
+            <fieldset [disabled]="guardando()">
+              <legend>{{ modoModal() === 'CREAR' ? 'Acceso inicial' : 'Nueva contraseña' }}</legend>
+              <label for="operador-password">{{ modoModal() === 'CREAR' ? 'Contraseña inicial' : 'Contraseña nueva' }}</label>
+              <input id="operador-password" name="password" type="password" autocomplete="new-password" maxlength="1024" [(ngModel)]="formulario.password"
+                (blur)="marcarCampo('password')" [attr.aria-invalid]="!!errorCampo('password')" aria-describedby="operador-password-ayuda operador-password-error" />
+              <p id="operador-password-ayuda" class="operador-form-ayuda">Obligatoria, hasta 1024 caracteres.</p>
+              <p id="operador-password-error" class="operador-form-error-campo">{{ errorCampo('password') }}</p>
+            </fieldset>
+          }
+          <p class="operador-form-confirmacion">
+            @if (modoModal() === 'CREAR') {
+              La cuenta se creará con rol Operador y estado activo.
+            } @else if (modoModal() === 'PASSWORD') {
+              Al confirmar, la nueva contraseña reemplazará la actual de este operador.
+            } @else {
+              Se actualizarán el nombre, apellido y correo de este operador.
+            }
+          </p>
+          @if (errorFormulario()) {
+            <p id="operador-form-error" class="operador-form-error" role="alert" tabindex="-1">{{ errorFormulario() }}</p>
+          }
+        </div>
+        <footer class="operador-form-acciones">
+          <button type="button" (click)="cerrarModal()" [disabled]="guardando()">Cancelar</button>
+          <button type="submit" class="principal" [disabled]="guardando()">
+            @if (guardando()) { <span class="operador-form-cargando" aria-hidden="true"></span>Guardando… }
+            @else { {{ modoModal() === 'CREAR' ? 'Crear operador' : modoModal() === 'EDITAR' ? 'Guardar cambios' : 'Restablecer contraseña' }} }
+          </button>
+        </footer>
+      </form>
+    </section>
+  </dialog>
 </section>

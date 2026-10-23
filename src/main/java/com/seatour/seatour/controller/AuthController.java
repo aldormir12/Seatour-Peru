@@ -27,7 +27,9 @@ public class AuthController {
     @PostMapping("/login")
     public LoginTokenRespuesta login(@Valid @RequestBody LoginSolicitud datos) {
         var usuario = loginProtegido.autenticar(datos.correo(), datos.password());
-        return LoginTokenRespuesta.desde(usuario.datos(), jwtService.generarToken(usuario));
+        var token = jwtService.generarToken(usuario);
+        loginProtegido.registrarLoginExitoso(usuario);
+        return LoginTokenRespuesta.desde(usuario.datos(), token);
     }
 
     @PostMapping("/logout")

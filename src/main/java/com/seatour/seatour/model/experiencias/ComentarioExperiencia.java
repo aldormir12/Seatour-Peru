@@ -75,6 +75,10 @@ public class ComentarioExperiencia {
     public void eliminar() {
         if (eliminadaEn == null) eliminadaEn = actualizadaEn = Instant.now();
     }
+    /** Solo tras acreditar un retiro ADMIN en la auditoría del incidente. */
+    public void corregirRetiroAdministrativo() {
+        eliminadaEn = null; actualizadaEn = Instant.now();
+    }
     public void cambiarVisibilidad(boolean oculto) {
         this.oculto = oculto;
         actualizadaEn = Instant.now();

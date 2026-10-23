@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import com.seatour.seatour.model.experiencias.*;
 import com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA;
+import com.seatour.seatour.service.experiencias.ia.PoliticaModeracionConjuntaIA;
 
 @Service
 @Validated
@@ -25,15 +26,18 @@ public class ModeracionExperienciaService {
     private final AuditoriaModeracionExperienciaService auditoria;
     private final ConfiguracionModeracionIA configIA;
     private final AvisosPreventivosService avisosPreventivos;
+    private final PoliticaModeracionConjuntaIA politicaConjunta;
     public ModeracionExperienciaService(PublicacionExperienciaRepository publicaciones,
             ComentarioExperienciaRepository comentarios, PropiedadPublicacionService bloqueos,
             PublicacionRespuestaService respuestas, AuditoriaModeracionExperienciaService auditoria,
-            ConfiguracionModeracionIA configIA, AvisosPreventivosService avisosPreventivos) {
+            ConfiguracionModeracionIA configIA, AvisosPreventivosService avisosPreventivos,
+            PoliticaModeracionConjuntaIA politicaConjunta) {
         this.publicaciones = publicaciones; this.comentarios = comentarios;
         this.bloqueos = bloqueos; this.respuestas = respuestas;
         this.auditoria = auditoria;
         this.configIA = configIA;
         this.avisosPreventivos = avisosPreventivos;
+        this.politicaConjunta = politicaConjunta;
     }
     @Transactional(readOnly = true)
     public List<PublicacionModeracionRespuesta> listar(int pagina, int tamanio, LoginRespuesta actor) {
@@ -60,9 +64,10 @@ public class ModeracionExperienciaService {
         var publicacion = bloqueos.bloquear(id);
         PropiedadPublicacionService.exigirActiva(publicacion);
         exigirVersion(publicacion.getVersion(), datos.version());
+        exigirMotivoOcultacion(datos, publicacion.isOculta());
         if (!datos.oculto()) aprobarRetencion(publicacion, null, actor);
         boolean anterior = cambiarVisibilidad(publicacion, null, datos.oculto());
-        auditoria.cambio(publicacion, null, anterior, publicacion.isOculta(), actor);
+        auditoria.cambio(publicacion, null, anterior, publicacion.isOculta(), actor, datos.motivo());
         avisosPreventivos.publicarAvisos(publicacion);
         return new PublicacionModeracionRespuesta(respuestas.convertir(List.of(publicacion)).getFirst(), publicacion.isOculta());
     }
@@ -75,21 +80,68 @@ public class ModeracionExperienciaService {
                 .filter(c -> c.getEliminadaEn() == null)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comentario no encontrado"));
         exigirVersion(comentario.getVersion(), datos.version());
+        exigirMotivoOcultacion(datos, comentario.isOculto());
         if (!datos.oculto()) aprobarRetencion(comentario.getPublicacion(), comentario, actor);
         boolean anterior = cambiarVisibilidad(comentario.getPublicacion(), comentario, datos.oculto());
-        auditoria.cambio(comentario.getPublicacion(), comentario, anterior, comentario.isOculto(), actor);
+        auditoria.cambio(comentario.getPublicacion(), comentario, anterior, comentario.isOculto(), actor, datos.motivo());
         avisosPreventivos.publicarAvisos(comentario.getPublicacion());
         return new ComentarioModeracionRespuesta(ComentarioExperienciaService.respuesta(comentario), comentario.isOculto());
     }
+    /** Uso exclusivo de gestión de incidentes, con bloqueo reserva -> publicación y cierre en su transacción. */
+    boolean retirarPorAdmin(PublicacionExperiencia p, ComentarioExperiencia c, LoginRespuesta actor) {
+        exigirAdmin(actor);
+        boolean nuevo = c == null ? p.getEliminadaEn() == null : c.getEliminadaEn() == null;
+        if (c == null) {
+            if (!p.isOculta()) p.cambiarVisibilidad(true);
+            p.eliminar(); publicaciones.flush();
+        } else {
+            if (!c.isOculto()) c.cambiarVisibilidad(true);
+            c.eliminar(); comentarios.flush();
+        }
+        // La resolución CERRADO registra la sanción y un único aviso, incluso si ya estaba oculto.
+        return nuevo;
+    }
+
+    void descartarPorAdmin(PublicacionExperiencia p, ComentarioExperiencia c, LoginRespuesta actor,
+            boolean corregirRetiro) {
+        exigirAdmin(actor);
+        if (corregirRetiro) {
+            if (c == null) {
+                if (publicaciones.existsByReserva_IdAndEliminadaEnIsNull(p.getReserva().getId()))
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "No se puede restaurar: la reserva ya tiene otra publicación activa.");
+                p.corregirRetiroAdministrativo();
+            } else c.corregirRetiroAdministrativo();
+        }
+        // Descartar no deshace eliminaciones del autor ni las condiciones del padre/hilo.
+        if (c == null ? p.getEliminadaEn() == null : c.getEliminadaEn() == null) {
+            aprobarRetencion(p, c, actor);
+            boolean anterior = cambiarVisibilidad(p, c, false);
+            auditoria.cambio(p, c, anterior, false, actor, "Infracción descartada por ADMIN");
+            avisosPreventivos.publicarAvisos(p);
+        }
+    }
+
     /** Solo la capa interna de evaluaciones, bajo el mismo bloqueo, puede solicitar una ocultación IA. */
     void ocultarPorIA(EvaluacionModeracionIA evaluacion) {
         if (!configIA.isEvaluacionHabilitada() || !configIA.isAccionesAutomaticasHabilitadas()
                 || !configIA.isPoliticaCalibrada() || evaluacion.getEstado() != EvaluacionModeracionIA.Estado.COMPLETADA
                 || evaluacion.getDecision() != EvaluacionModeracionIA.Decision.BLOQUEADO)
             throw new IllegalStateException("Las acciones IA no están habilitadas o la evaluación no permite bloquear");
+        ocultarValidada(evaluacion, null);
+    }
+    /** Misma primitiva de ocultación; no exige falsear la decisión original de OpenAI. */
+    void ocultarPorIAConjunta(EvaluacionContextualGroq contextual) {
+        if (!politicaConjunta.permite(contextual))
+            throw new IllegalStateException("La evidencia conjunta no autoriza bloquear");
+        ocultarValidada(contextual.getEvaluacion(), contextual);
+    }
+    private void ocultarValidada(EvaluacionModeracionIA evaluacion, EvaluacionContextualGroq contextual) {
         var publicacion = evaluacion.getPublicacion();
         var comentario = evaluacion.getComentario();
-        PropiedadPublicacionService.exigirVisible(publicacion);
+        // La retención preventiva permite evaluar y confirmar una infracción grave.
+        PropiedadPublicacionService.exigirActiva(publicacion);
+        if (publicacion.isOculta()) throw PropiedadPublicacionService.noEncontrada();
         exigirVersion(publicacion.getVersion(), evaluacion.getVersionPublicacion());
         if (comentario != null) {
             exigirVersion(comentario.getVersion(), evaluacion.getVersionContenido());
@@ -97,7 +149,8 @@ public class ModeracionExperienciaService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "El comentario ya no está visible");
         }
         boolean anterior = cambiarVisibilidad(publicacion, comentario, true);
-        auditoria.cambioIA(publicacion, comentario, anterior, true, evaluacion);
+        if (contextual == null) auditoria.cambioIA(publicacion, comentario, anterior, true, evaluacion);
+        else auditoria.cambioIAConjunta(publicacion, comentario, anterior, true, contextual);
     }
     private boolean cambiarVisibilidad(PublicacionExperiencia publicacion, ComentarioExperiencia comentario, boolean oculto) {
         boolean anterior = comentario == null ? publicacion.isOculta() : comentario.isOculto();
@@ -115,7 +168,8 @@ public class ModeracionExperienciaService {
         if (c == null ? p.isRetenidaIA() : c.isRetenidaIA()) {
             if (c == null) p.estadoPreventivo(EstadoPublicacionIA.PUBLICADO);
             else c.estadoPreventivo(EstadoPublicacionIA.PUBLICADO);
-            auditoria.liberacionPreventiva(p, c, actor);
+            // Si está oculto, la transición efectiva inferior registra RESTAURADO una sola vez.
+            if (!(c == null ? p.isOculta() : c.isOculto())) auditoria.liberacionPreventiva(p, c, actor);
             avisosPreventivos.publicarAvisos(p);
         }
     }
@@ -123,6 +177,12 @@ public class ModeracionExperienciaService {
         PropiedadPublicacionService.exigirAutenticado(actor);
         if (!"ADMIN".equals(actor.rol()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo ADMIN puede moderar experiencias");
+    }
+    private static void exigirMotivoOcultacion(ModeracionSolicitud datos, boolean yaOculto) {
+        if (Boolean.TRUE.equals(datos.oculto()) && !yaOculto
+                && (datos.motivo() == null || datos.motivo().isBlank()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Indica el motivo concreto de la ocultación; se comunicará al autor.");
     }
     private static void exigirVersion(long actual, long enviada) {
         if (actual != enviada)

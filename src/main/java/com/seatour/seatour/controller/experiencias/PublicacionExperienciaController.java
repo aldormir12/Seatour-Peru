@@ -14,8 +14,15 @@ import java.net.URI;
 public class PublicacionExperienciaController {
     private final ConsultaPublicacionService consultas;
     private final EscrituraPublicacionService escritura;
-    public PublicacionExperienciaController(ConsultaPublicacionService consultas, EscrituraPublicacionService escritura) {
-        this.consultas = consultas; this.escritura = escritura;
+    private final ElegibilidadExperienciaService elegibilidad;
+    public PublicacionExperienciaController(ConsultaPublicacionService consultas, EscrituraPublicacionService escritura,
+            ElegibilidadExperienciaService elegibilidad) {
+        this.consultas = consultas; this.escritura = escritura; this.elegibilidad = elegibilidad;
+    }
+    @GetMapping("/reservas-disponibles")
+    public ResponseEntity<java.util.List<Long>> reservasDisponibles(@AuthenticationPrincipal UsuarioPrincipal actor) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(elegibilidad.reservasDisponibles(actor == null ? null : actor.datos()));
     }
     @GetMapping
     public ResponseEntity<PublicacionesPagina> feed(@RequestParam(defaultValue = "0") int pagina,
@@ -28,6 +35,15 @@ public class PublicacionExperienciaController {
     @GetMapping("/tours-mas-compartidos")
     public ResponseEntity<java.util.List<TourMasCompartidoRespuesta>> toursMasCompartidos() {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(consultas.toursMasCompartidos());
+    }
+    @GetMapping("/mi-actividad")
+    public ResponseEntity<ActividadExperienciaRespuesta.Pagina> miActividad(
+            @RequestParam(defaultValue = "TODAS") String filtro,
+            @RequestParam(defaultValue = "false") boolean antiguas,
+            @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio,
+            @AuthenticationPrincipal UsuarioPrincipal actor) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                consultas.miActividad(filtro, antiguas, pagina, tamanio, actor == null ? null : actor.datos()));
     }
     @GetMapping("/{id}")
     public ResponseEntity<PublicacionRespuesta> detalle(@PathVariable Long id) {

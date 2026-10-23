@@ -32,23 +32,53 @@ public class UsuarioService {
     private final RolRepository roles;
     private final PasswordEncoder encoder;
     private final SalidaProgramadaRepository salidas;
+    private final com.seatour.seatour.repository.experiencias.EventoModeracionExperienciaRepository eventos;
 
     public UsuarioService(
             UsuarioRepository usuarios,
             RolRepository roles,
             PasswordEncoder encoder,
-            SalidaProgramadaRepository salidas) {
+            SalidaProgramadaRepository salidas,
+            com.seatour.seatour.repository.experiencias.EventoModeracionExperienciaRepository eventos) {
         this.usuarios = usuarios;
         this.roles = roles;
         this.encoder = encoder;
         this.salidas = salidas;
+        this.eventos = eventos;
     }
 
     public List<UsuarioRespuesta> listarTodos() {
-        return usuarios.findByRol_NombreIn(List.of("ADMIN", "OPERADOR"))
-                .stream()
-                .map(UsuarioRespuesta::desde)
-                .toList();
+        return respuestasConActividad(usuarios.findByRol_NombreIn(List.of("ADMIN", "OPERADOR")));
+    }
+
+    private List<UsuarioRespuesta> respuestasConActividad(List<Usuario> lista) {
+        var operadores = lista.stream().filter(u -> "OPERADOR".equals(u.getRol().getNombre()))
+                .map(Usuario::getId).toList();
+        var administradores = lista.stream().filter(u -> "ADMIN".equals(u.getRol().getNombre()))
+                .map(Usuario::getId).toList();
+        var porOperador = new java.util.HashMap<Long, UsuarioRespuesta.ActividadSalidas>();
+        var porAdmin = new java.util.HashMap<Long, UsuarioRespuesta.ActividadModeracion>();
+        if (!operadores.isEmpty()) {
+            for (var resumen : salidas.resumirPorOperadores(operadores)) {
+                porOperador.put(resumen.getOperadorId(), new UsuarioRespuesta.ActividadSalidas(
+                        resumen.getAsignadas(), resumen.getCompletadas()));
+            }
+        }
+        if (!administradores.isEmpty()) {
+            for (var resumen : eventos.resumirPorAdministradores(administradores,
+                    com.seatour.seatour.model.experiencias.EventoModeracionExperiencia.Origen.ADMIN)) {
+                porAdmin.put(resumen.getActorId(), new UsuarioRespuesta.ActividadModeracion(
+                        resumen.getEventos(), resumen.getUltimaActividad()));
+            }
+        }
+        return lista.stream().map(usuario -> UsuarioRespuesta.desde(usuario,
+                "OPERADOR".equals(usuario.getRol().getNombre())
+                        ? porOperador.getOrDefault(usuario.getId(), new UsuarioRespuesta.ActividadSalidas(0, 0)) : null,
+                porAdmin.get(usuario.getId()))).toList();
+    }
+
+    private UsuarioRespuesta respuestaConActividad(Usuario usuario) {
+        return respuestasConActividad(List.of(usuario)).getFirst();
     }
 
     public UsuarioRespuesta buscarPorId(Long id) {
@@ -57,13 +87,13 @@ public class UsuarioService {
                         HttpStatus.NOT_FOUND,
                         "Usuario no encontrado"));
 
-        return UsuarioRespuesta.desde(usuario);
+        return respuestaConActividad(usuario);
     }
 
     public Optional<UsuarioRespuesta> buscarPorCorreo(String correo) {
         return usuarios
                 .findByCorreo(normalizarCorreo(correo))
-                .map(UsuarioRespuesta::desde);
+                .map(this::respuestaConActividad);
     }
 
     @Transactional
@@ -99,7 +129,7 @@ public class UsuarioService {
         usuario.setApellido(datos.apellido().trim());
         usuario.setCorreo(correo);
         try {
-            return UsuarioRespuesta.desde(usuarios.saveAndFlush(usuario));
+            return respuestaConActividad(usuarios.saveAndFlush(usuario));
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "No se pudo editar el operador: conflicto con los datos existentes", ex);
@@ -138,7 +168,7 @@ public class UsuarioService {
                         "No se puede desactivar un operador con salidas futuras no canceladas asignadas");
         }
         usuario.setActivo(datos.activo());
-        return UsuarioRespuesta.desde(usuarios.saveAndFlush(usuario));
+        return respuestaConActividad(usuarios.saveAndFlush(usuario));
     }
 
     private UsuarioRespuesta crearConRol(UsuarioCreacion datos, String nombreRol) {
@@ -173,7 +203,7 @@ public class UsuarioService {
         usuario.setActivo(true);
         usuario.setRol(rol);
 
-        return UsuarioRespuesta.desde(
+        return respuestaConActividad(
                 usuarios.saveAndFlush(usuario));
     }
 

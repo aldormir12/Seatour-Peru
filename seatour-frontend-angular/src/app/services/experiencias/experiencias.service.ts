@@ -2,14 +2,26 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_URL } from '../auth.service';
 import { ReservasService } from '../reservas.service';
-import { map, Observable, of, switchMap, throwError } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { PublicacionExperiencia, PublicacionesPagina, TourMasCompartido, EstadoPreventivoRespuesta } from './experiencias.models';
+
+export type FiltroActividad = 'TODAS' | 'PUBLICACION' | 'LIKE_DADO' | 'COMENTARIO' | 'RECIBIDAS';
+export interface ActividadExperiencia {
+  id: number; tipo: 'PUBLICACION' | 'LIKE_DADO' | 'COMENTARIO' | 'LIKE_RECIBIDO' | 'COMENTARIO_RECIBIDO';
+  fecha: string; publicacionId: number | null; extracto: string | null;
+}
+export interface ActividadPagina {
+  elementos: ActividadExperiencia[]; pagina: number; tamanio: number; haySiguiente: boolean;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ExperienciasService {
   private readonly http = inject(HttpClient);
   private readonly reservas = inject(ReservasService);
   private readonly base = API_URL + '/experiencias';
+  miActividad(filtro: FiltroActividad, antiguas: boolean, pagina = 0) {
+    return this.http.get<ActividadPagina>(this.base + '/mi-actividad', { params: { filtro, antiguas, pagina, tamanio: 20 } });
+  }
   feed(pagina = 0, tamanio = 20, soloMias = false) {
     return this.http.get<PublicacionesPagina>(this.base, { params: { pagina, tamanio, soloMias } });
   }
@@ -42,8 +54,14 @@ export class ExperienciasService {
     return this.http.delete<PublicacionExperiencia>(this.base + '/' + id + '/fotos/' + fotoId);
   }
   reservasCompletadas() {
-    // El backend comprueba además unicidad activa al crear; no hay endpoint de reservas elegibles.
-    return this.reservas.listar().pipe(map(reservas => reservas.filter(
-      r => r.estado === 'CONFIRMADA' && r.estadoSalida === 'COMPLETADA')));
+    // Consultar disponibilidad real: una publicación oculta o retenida también ocupa la reserva.
+    return forkJoin({
+      reservas: this.reservas.listar(),
+      disponibles: this.http.get<number[]>(this.base + '/reservas-disponibles')
+    }).pipe(map(({ reservas, disponibles }) => {
+      const ids = new Set(disponibles);
+      return reservas.filter(r => ids.has(r.id)
+        && r.estado === 'CONFIRMADA' && r.estadoSalida === 'COMPLETADA');
+    }));
   }
 }

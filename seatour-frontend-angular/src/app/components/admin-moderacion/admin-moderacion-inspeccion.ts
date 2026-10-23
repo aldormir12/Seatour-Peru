@@ -59,6 +59,9 @@ export class AdminModeracionInspeccion {
   readonly cargandoFotos = signal(false);
   readonly errorFotos = signal('');
   readonly fotoSeleccionadaId = signal<number | null>(null);
+  readonly originalUrl = signal<string | null>(null);
+  readonly revelando = signal(false);
+  private revelacion?: Subscription;
   readonly indiceFoto = computed(() => this.fotos().findIndex(foto => foto.id === this.fotoSeleccionadaId()));
   readonly fotoActual = computed(() => this.fotos().find(foto => foto.id === this.fotoSeleccionadaId()) ?? null);
 
@@ -136,6 +139,32 @@ export class AdminModeracionInspeccion {
   contextuales(id: number): ContextualDetalle[] {
     return this.coordinadas()?.elementos.find(e => e.inicial.id === id)?.contextuales ?? [];
   }
+  evaluacionesConsultadas(): EvaluacionCoordinadaDetalle[] {
+    // Acumular solo páginas ya consultadas; no solicita ni reevalúa contenido.
+    const actual = this.coordinadas();
+    const registros = new Map<number, EvaluacionCoordinadaDetalle>();
+    for (const pagina of this.cacheIa.values()) for (const registro of pagina.elementos) registros.set(registro.inicial.id, registro);
+    for (const registro of actual?.elementos ?? []) registros.set(registro.inicial.id, registro);
+    return [...registros.values()];
+  }
+  hallazgoOpenai(e: EvaluacionIaDetalle): string {
+    const categorias = this.categoriasMarcadas(e).map(c => this.categoria(c.categoria)).join(', ');
+    if (e.decision === null) return e.ultimoError ? 'OpenAI no pudo completar el análisis.' : 'OpenAI aún no tiene una conclusión registrada.';
+    if (categorias) return `OpenAI señaló: ${categorias}. Decisión registrada: ${this.decision(e.decision).toLowerCase()}.`;
+    return `OpenAI: ${this.decision(e.decision)}. No hay categorías señaladas en el registro.`;
+  }
+  hallazgoGroq(c: ContextualDetalle): string {
+    if (c.decisionContextual === null) return c.estado === 'SUSPENDIDA' ? 'Groq no pudo completar el análisis de contexto.' : 'Groq no tiene una conclusión registrada.';
+    const categoria = c.categoria ? this.categoria(c.categoria).toLowerCase() : 'una infracción sin categoría registrada';
+    if (c.decisionContextual === 'BLOQUEADO') return c.bloqueoAutomaticoAplicado
+      ? `Groq confirmó ${categoria}; su corroboración sustentó el bloqueo automático.`
+      : `Groq señaló ${categoria} y recomendó bloquear el contenido.`;
+    if (c.decisionContextual === 'APROBADO') return `Groq no señaló una infracción${c.categoria ? ': ' + this.categoria(c.categoria).toLowerCase() : ''}.`;
+    return `Groq recomendó revisar el contenido${c.categoria ? ': ' + this.categoria(c.categoria).toLowerCase() : ''}.`;
+  }
+  bloqueoConjuntoRegistrado(id: number): boolean {
+    return this.contextuales(id).some(c => c.bloqueoAutomaticoAplicado === true);
+  }
   publicacionPreventiva(estado: EstadoPublicacionIA): string {
     return { PUBLICADO: 'Control preventivo liberado', PENDIENTE_OPENAI: 'Retenido · analizando con OpenAI',
       PENDIENTE_GROQ: 'Retenido · comprobación contextual adicional', REVISION_ADMIN: 'Retenido · pendiente de revisión ADMIN' }[estado];
@@ -155,6 +184,8 @@ export class AdminModeracionInspeccion {
       SIN_RESULTADO_CONTEXTUAL: 'Aún no hay resultado contextual.',
       FALLOS_AGOTADOS: 'Fallos agotados; requiere atención.',
       DECISION_CONTEXTUAL_V2: 'Decisión contextual registrada por SeaTour.',
+      BLOQUEO_CONJUNTO_AMENAZA_APLICADO: 'Amenaza directa corroborada por OpenAI y Groq; ocultación automática ejecutada y revisión ADMIN posterior disponible.',
+      BLOQUEO_CONJUNTO_TURISMO_APLICADO: 'Infracción personal grave corroborada por OpenAI y Groq; ocultación automática ejecutada y revisión ADMIN posterior disponible.',
       CONSERVADA_DECISION_INICIAL: 'Se conserva la decisión inicial; no implica respuesta de Groq.',
       RETRY_AFTER_REQUIERE_REVISION: 'La espera indicada por el proveedor requiere revisión.',
       RESOLUCION_ADMIN_VIGENTE: 'La resolución ADMIN tiene prioridad.',
@@ -177,7 +208,7 @@ export class AdminModeracionInspeccion {
 
   paginar(direccion: -1 | 1): void {
     const datos = this.evaluaciones();
-    if (!datos || this.cargandoIa() || (direccion === -1 ? datos.pagina === 0 : !datos.haySiguiente)) return;
+    if (!datos || this.cargandoIa() || this.paginas(datos) <= 1 || (direccion === -1 ? datos.pagina === 0 : !datos.haySiguiente || datos.pagina + 1 >= this.paginas(datos))) return;
     this.cargarEvaluaciones(datos.pagina + direccion);
   }
   paginas(datos: PaginaIncidentes<EvaluacionIaDetalle>): number { return Math.max(1, Math.ceil(datos.total / datos.tamanio)); }
@@ -199,7 +230,8 @@ export class AdminModeracionInspeccion {
       'self-harm/instructions': 'Instrucciones de autolesión',
       'sexual': 'Contenido sexual', 'sexual/minors': 'Contenido sexual relacionado con menores',
       'violence': 'Violencia', 'violence/graphic': 'Violencia gráfica',
-      AMENAZA_DIRECTA: 'Amenaza directa', CITA_DENUNCIA: 'Cita o denuncia', ACOSO: 'Acoso',
+      AMENAZA_DIRECTA: 'Amenaza directa', ACOSO_GRAVE: 'Acoso grave', INSULTO_PERSONAL_GRAVE: 'Insulto personal grave',
+      CITA_DENUNCIA: 'Cita o denuncia', ACOSO: 'Acoso',
       CRITICA_LEGITIMA: 'Crítica legítima', HUMOR_FIGURADO: 'Humor o lenguaje figurado',
       INTIMIDACION_AMBIGUA: 'Intimidación ambigua', LEGITIMO: 'Contenido legítimo', OTRO: 'Otra categoría'
     };
@@ -213,6 +245,28 @@ export class AdminModeracionInspeccion {
     }
     return this.decision(e.decision);
   }
+  resumenComprensible(e: EvaluacionIaDetalle): string {
+    if (!e.coincideVersionActual || e.estado === 'OBSOLETA') return 'Este análisis corresponde a un contenido anterior; no describe el contenido actual.';
+    if (e.estado !== 'COMPLETADA') {
+      if (e.ultimoError) return 'El análisis no pudo completarse. No hay una nueva conclusión automática.';
+      return e.estado === 'EN_PROCESO' ? 'El contenido se está analizando.' : 'El análisis está pendiente.';
+    }
+    if (e.decision === 'BLOQUEADO') return 'El análisis señaló una posible infracción.';
+    if (e.decision === 'REVISION') return 'El análisis recomienda una revisión humana.';
+    if (e.decision === 'APROBADO') return 'Este análisis no señaló una infracción.';
+    return 'El análisis finalizó sin una conclusión registrada.';
+  }
+  contextoComprensible(e: EvaluacionIaDetalle, c: ContextualDetalle): string {
+    if (!e.coincideVersionActual || e.estado === 'OBSOLETA' || c.evaluacionInicialId !== e.id || c.estado === 'OBSOLETA')
+      return 'La comprobación de contexto es histórica y no confirma el estado actual.';
+    if (c.estado === 'ADMIN_PRIORITARIO') return 'La decisión del moderador tiene prioridad sobre este análisis.';
+    if (c.estado === 'SUSPENDIDA') return 'La comprobación de contexto no pudo completarse.';
+    if (c.estado !== 'COMPLETADA' || e.estado !== 'COMPLETADA') return 'La comprobación de contexto todavía no tiene una conclusión aplicable.';
+    if (c.decisionContextual === 'BLOQUEADO') return 'La comprobación de contexto señaló una posible infracción.';
+    if (c.decisionContextual === 'APROBADO') return 'La comprobación de contexto no señaló una infracción.';
+    if (c.decisionContextual === 'REVISION') return 'La comprobación de contexto recomienda una revisión humana.';
+    return 'La comprobación de contexto finalizó sin una conclusión registrada.';
+  }
   puntuacion(valor: number): string {
     if (valor > 0 && valor * 100 < 0.01) return '< 0,01 %';
     return new Intl.NumberFormat('es-PE', { style: 'percent', maximumFractionDigits: 2 }).format(valor);
@@ -223,11 +277,9 @@ export class AdminModeracionInspeccion {
     const objetivo = `${this.incidenteId()}:${this.publicacionId()}`;
     if (this.seccion() !== 'fotos' || (this.cargandoFotos() && objetivo === this.objetivoFotos)) return;
     this.consultaFotos?.unsubscribe();
-    this.cerrarVisor(false);
-    if (objetivo !== this.objetivoFotos) {
-      this.limpiarFotos();
-      this.objetivoFotos = objetivo;
-    }
+    // Una actualización vuelve a la vista protegida y descarta blobs anteriores.
+    this.limpiarFotos();
+    this.objetivoFotos = objetivo;
     const contexto = this.contextoFotos;
     const listado = ++this.listadoFotos;
     this.cargandoFotos.set(true);
@@ -302,6 +354,7 @@ export class AdminModeracionInspeccion {
   }
 
   cerrarVisor(devolverFoco = true): void {
+    this.ocultarOriginal();
     const dialogo = this.visor()?.nativeElement;
     const estabaAbierto = !!dialogo?.open;
     dialogo?.close();
@@ -314,6 +367,7 @@ export class AdminModeracionInspeccion {
   navegarFoto(direccion: -1 | 1): void {
     const siguiente = this.fotos()[this.indiceFoto() + direccion];
     if (!siguiente) return;
+    this.ocultarOriginal();
     this.fotoSeleccionadaId.set(siguiente.id);
     if (!siguiente.error) this.cargarFoto(siguiente.id);
   }
@@ -326,7 +380,7 @@ export class AdminModeracionInspeccion {
     if (evento.key === 'Home' || evento.key === 'End') {
       evento.preventDefault(); evento.stopPropagation();
       const foto = evento.key === 'Home' ? this.fotos()[0] : this.fotos()[this.fotos().length - 1];
-      if (foto) { this.fotoSeleccionadaId.set(foto.id); if (!foto.error) this.cargarFoto(foto.id); }
+      if (foto) { this.ocultarOriginal(); this.fotoSeleccionadaId.set(foto.id); if (!foto.error) this.cargarFoto(foto.id); }
     }
   }
 
@@ -353,6 +407,31 @@ export class AdminModeracionInspeccion {
 
   private actualizarFoto(id: number, cambios: Partial<FotoInspeccion>): void {
     this.fotos.update(fotos => fotos.map(foto => foto.id === id ? { ...foto, ...cambios } : foto));
+  }
+  revelarOriginal(): void {
+    const foto = this.fotoActual();
+    if (!foto?.protegida || this.revelando() || this.originalUrl()) return;
+    const contexto = this.contextoFotos;
+    this.revelando.set(true);
+    this.revelacion = this.api.revelarFotografia(this.publicacionId(), foto.id).subscribe({
+      next: archivo => {
+        if (this.destruido || contexto !== this.contextoFotos || this.fotoSeleccionadaId() !== foto.id) return;
+        this.originalUrl.set(URL.createObjectURL(archivo));
+        this.revelando.set(false);
+      },
+      error: () => {
+        this.revelando.set(false);
+        this.toast.error('No se pudo revelar el original con su auditoría. Se conserva la vista protegida.');
+      }
+    });
+  }
+  ocultarOriginal(): void {
+    this.revelacion?.unsubscribe();
+    this.revelacion = undefined;
+    const url = this.originalUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.originalUrl.set(null);
+    this.revelando.set(false);
   }
   private limpiarFotos(): void {
     this.cerrarVisor(false);

@@ -51,4 +51,24 @@ uploads/
 .env
 .env.*
 !.env.example
+# Intercambio local de URL del tunel; nunca versionar dominios efimeros ni logs.
+.seatour-local/*
+!.seatour-local/config/
+.seatour-local/config/*
+!.seatour-local/config/.gitkeep
+.seatour-docker/
 seatour-frontend-angular/public/videos/hero-seatour.mp4
+
+# Archivos temporales de Codex
+.codex/
+.codex-tmp/
+**/.codex/
+**/.codex-tmp/
+codex/
+**/codex/
+
+# Archivos locales y copias de seguridad
+.seatour-local/
+.seatour-docker/
+backups/
+audit/

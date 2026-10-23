@@ -18,7 +18,7 @@ public final class ModeracionCoordinadaDtos {
             EvaluacionModeracionIA.Decision decisionFinalRegistrada, String motivo,
             boolean pendientePorCuota, String ultimoError,
             Instant creadaEn, Instant evaluadaEn, Instant reintentarEn, Instant ultimaFallaEn,
-            int intentos, int fallos) {}
+            int intentos, int fallos, boolean bloqueoAutomaticoAplicado, Instant aplicadaEn) {}
     /** Lista vacía significa ausencia de tarea registrada para esta evaluación, no aprobación. */
     public record EvaluacionCoordinadaDetalle(IncidentesDtos.EvaluacionIaDetalle inicial,
             List<ContextualDetalle> contextuales) {}

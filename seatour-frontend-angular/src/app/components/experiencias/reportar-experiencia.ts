@@ -72,8 +72,11 @@ export class ReportarExperiencia {
 
   constructor() {
     effect(() => {
-      this.publicacionId(); this.comentarioId(); this.autorId();
-      untracked(() => this.confirmacion.responder(false));
+      this.publicacionId(); this.comentarioId(); this.autorId(); this.permisos.usuario()?.id;
+      untracked(() => {
+        this.confirmacion.responder(false);
+        this.motivo = ''; this.detalle = '';
+      });
     });
   }
 
@@ -109,7 +112,9 @@ export class ReportarExperiencia {
             default: this.toast.info('El reporte fue procesado.');
           }
         },
-        error: error => this.toast.error(errorExperiencias(error))
+        error: error => {
+          if (usuarioId === this.permisos.usuario()?.id) this.toast.error(errorExperiencias(error));
+        }
       });
   }
 }

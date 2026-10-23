@@ -38,6 +38,19 @@ public class ConsultaPublicacionService {
     public List<TourMasCompartidoRespuesta> toursMasCompartidos() {
         return publicaciones.buscarToursMasCompartidos(PageRequest.of(0, 3));
     }
+    public ActividadExperienciaRespuesta.Pagina miActividad(String filtro, boolean antiguas,
+            int pagina, int tamanio, com.seatour.seatour.dto.LoginRespuesta actor) {
+        PropiedadPublicacionService.exigirAutenticado(actor);
+        if (!"CLIENTE".equals(actor.rol()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta vista está disponible para clientes.");
+        if (!java.util.Set.of("TODAS", "PUBLICACION", "LIKE_DADO", "COMENTARIO", "RECIBIDAS").contains(filtro)
+                || pagina < 0 || tamanio < 1 || tamanio > 50 || (long) pagina * tamanio > Integer.MAX_VALUE)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filtro o paginación no válidos");
+        var resultado = publicaciones.consultarActividad(actor.id(), filtro, antiguas, PageRequest.of(pagina, tamanio));
+        var elementos = resultado.getContent().stream().map(fila -> new ActividadExperienciaRespuesta(
+                fila.getId(), fila.getTipo(), fila.getFecha(), fila.getPublicacionId(), fila.getExtracto())).toList();
+        return new ActividadExperienciaRespuesta.Pagina(elementos, pagina, tamanio, resultado.hasNext());
+    }
     public PublicacionRespuesta detalle(Long id) {
         PropiedadPublicacionService.validarId(id);
         var publicacion = publicaciones.findByIdAndEliminadaEnIsNullAndOcultaFalse(id)

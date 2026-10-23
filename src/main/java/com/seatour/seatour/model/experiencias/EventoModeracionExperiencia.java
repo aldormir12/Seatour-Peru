@@ -8,7 +8,7 @@ import java.time.Instant;
 @Table(name = "experiencias_eventos_moderacion")
 public class EventoModeracionExperiencia {
     public enum Origen { USUARIO, ADMIN, SISTEMA, IA }
-    public enum Accion { ABIERTO, DENUNCIA_REGISTRADA, EN_REVISION, CERRADO, REABIERTO, OCULTADO, RESTAURADO }
+    public enum Accion { ABIERTO, DENUNCIA_REGISTRADA, EN_REVISION, CERRADO, REABIERTO, OCULTADO, RESTAURADO, EVIDENCIA_REVELADA }
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

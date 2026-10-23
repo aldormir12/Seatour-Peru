@@ -10,6 +10,21 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface SalidaProgramadaRepository extends JpaRepository<SalidaProgramada, Long> {
+    interface ResumenPorOperador {
+        Long getOperadorId();
+        Long getAsignadas();
+        Long getCompletadas();
+    }
+
+    @Query("""
+            select s.operador.id as operadorId, count(s) as asignadas,
+                   sum(case when s.estado = com.seatour.seatour.model.EstadoSalida.COMPLETADA then 1 else 0 end) as completadas
+            from SalidaProgramada s
+            where s.esDemo = false and s.operador.id in :operadores
+            group by s.operador.id
+            """)
+    List<ResumenPorOperador> resumirPorOperadores(@Param("operadores") java.util.Collection<Long> operadores);
+
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"tour", "embarcacion", "operador"})
     @Query("""
             select s from SalidaProgramada s

@@ -100,6 +100,8 @@ La configuración exacta del lanzamiento local es:
     "cwd": "${workspaceFolder}",
     "envFile": "${workspaceFolder}/.env",
     "env": {
+      "SPRING_CONFIG_IMPORT": "optional:file:./.seatour-local/config/tunnel.properties",
+      "SPRING_DEVTOOLS_RESTART_ADDITIONAL_PATHS": ".seatour-local/config",
       "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5433/seatour_db",
       "SERVER_PORT": "8080"
     },
@@ -109,6 +111,38 @@ La configuración exacta del lanzamiento local es:
   }]
 }
 ```
+
+## URL automática del QR con Quick Tunnel
+
+Inicia Angular con `npm.cmd run start:tunnel`, ejecuta `iniciar-seatour-dev.bat`
+y espera a que muestre la URL y confirme que publicó la configuración. Después
+arranca **SeaTour local - DevTools**. El BAT no inicia Java, Angular ni Docker.
+
+El helper `tools/iniciar-quick-tunnel.ps1` escribe
+`.seatour-local/config/tunnel.properties` de forma atómica. Contiene la URL real
+como `SEATOUR_PUBLIC_URL` y `seatour.reservas.url-publica`. La importación de Spring
+lee ese archivo; no se transmite una variable de entorno de PowerShell al VS Code
+que ya estaba abierto. La propiedad directa de reservas da prioridad al túnel
+actual frente a un `SEATOUR_PUBLIC_URL` antiguo de `.env`.
+
+El lanzamiento local añade `SPRING_CONFIG_IMPORT` y
+`SPRING_DEVTOOLS_RESTART_ADDITIONAL_PATHS`, como muestra el JSON anterior. DevTools
+observa solo la carpeta `config`; los logs y temporales quedan fuera de ella. Al
+reabrir el BAT con otro dominio, el contexto de Spring se reinicia para importarlo.
+Una JVM iniciada con el `launch.json` anterior necesita un arranque nuevo con F5
+para incorporar inicialmente estas opciones. Espera siempre el arranque completo
+y comprueba el origen HTTPS del log de `ComprobanteReservaService` antes de generar
+comprobantes. Cambiar un archivo no cambia el entorno del proceso Java existente.
+
+Los archivos temporales están ignorados por Git; la carpeta se conserva con
+`.gitkeep`. El helper también publica `.seatour-local/public-url.env`, solo con
+`SEATOUR_PUBLIC_URL`. La integración Docker utiliza la carpeta independiente
+`.seatour-docker`, mediante `iniciar-seatour.bat`; ver el
+[flujo Docker](despliegue-docker-url-publica.md). El BAT local no inicia Docker.
+No se reescriben comprobantes ni correos históricos.
+
+Consulta [el flujo del QR](qr-reserva-consulta-publica.md) para comprobar el enlace
+desde el iPhone y conocer las limitaciones al cerrar o recrear un Quick Tunnel.
 
 Referencias oficiales:
 - [Spring Boot DevTools](https://docs.spring.io/spring-boot/reference/using/devtools.html).

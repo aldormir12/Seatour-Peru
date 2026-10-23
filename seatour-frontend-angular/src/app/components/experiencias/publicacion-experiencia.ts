@@ -5,14 +5,13 @@ import { Component, computed, inject, input, output, viewChild } from '@angular/
 import { CarruselExperiencia } from './carrusel-experiencia';
 import { MeGustaExperiencia } from './me-gusta-experiencia';
 import { ComentariosExperiencia } from './comentarios-experiencia';
-import { PublicacionExperiencia as Publicacion, MeGustaRespuesta, EstadoPreventivoRespuesta } from '../../services/experiencias/experiencias.models';
-import { EstadoPublicacionExperiencia } from './estado-publicacion-experiencia';
+import { PublicacionExperiencia as Publicacion, MeGustaRespuesta } from '../../services/experiencias/experiencias.models';
 import { ExperienciasPermisosService } from '../../services/experiencias/experiencias-permisos.service';
 import { ReportarExperiencia } from './reportar-experiencia';
 
 @Component({
   selector: 'app-publicacion-experiencia', standalone: true,
-  imports: [AvatarUsuario, CarruselExperiencia, MeGustaExperiencia, ComentariosExperiencia, ReportarExperiencia, EstadoPublicacionExperiencia],
+  imports: [AvatarUsuario, CarruselExperiencia, MeGustaExperiencia, ComentariosExperiencia, ReportarExperiencia],
   templateUrl: './publicacion-experiencia.html', styleUrl: './publicacion-experiencia.css'
 })
 export class PublicacionExperiencia {
@@ -20,8 +19,6 @@ export class PublicacionExperiencia {
   readonly publicacion = input.required<Publicacion>();
   readonly contextoPrivado = input(false);
   readonly ocupado = input(false);
-  readonly consultaAutomatica = input(true);
-  readonly estadoCambiado = output<EstadoPreventivoRespuesta>();
   readonly mostrarComentarios = input(false);
   readonly abrirComentarios = output<number>();
   readonly editar = output<Publicacion>();

@@ -11,7 +11,7 @@ import { Reserva } from '../../services/reservas.service';
 import { errorExperiencias, esLenguajeOfensivo } from '../../services/experiencias/experiencias-error';
 import { ToastService } from '../../services/toast.service';
 import { ExperienciasPrivadasService } from '../../services/experiencias/experiencias-privadas.service';
-import { confirmacionEnvioExperiencia } from './estado-publicacion-experiencia';
+import { ExperienciasEnviosService } from '../../services/experiencias/experiencias-envios.service';
 
 @Component({
   selector: 'app-editor-experiencia', standalone: true, imports: [FormsModule, DatePipe, SelectorEmojis],
@@ -26,7 +26,8 @@ export class EditorExperiencia {
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly pendientes = signal<FotoPendiente[]>([]);
-  readonly fotografias = computed(() => this.publicacion()?.fotografias ?? []);
+  private readonly fotosEliminadas = signal<Set<number>>(new Set());
+  readonly fotografias = computed(() => (this.publicacion()?.fotografias ?? []).filter(f => !this.fotosEliminadas().has(f.id)));
   readonly esEdicion = computed(() => this.publicacion() !== null);
   readonly cuposFotos = computed(() => 5 - this.fotografias().length - this.pendientes().length);
   readonly actualizada = output<PublicacionExperiencia>();
@@ -38,6 +39,7 @@ export class EditorExperiencia {
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
   private readonly privadas = inject(ExperienciasPrivadasService);
+  private readonly envios = inject(ExperienciasEnviosService);
   private readonly avisoContenidoId = signal<number | null>(null);
   // El editor es un dialog modal: el toast debe verse dentro de su capa superior.
   readonly avisoContenido = computed(() => this.toast.toasts().find(t => t.id === this.avisoContenidoId() && !t.leaving));
@@ -81,18 +83,21 @@ export class EditorExperiencia {
     if (this.destroyRef.destroyed || apertura !== this.apertura) return;
     if (this.error()) { this.toast.error(this.error()); return; }
     if (!this.reservas().length) {
-      this.toast.warning('Necesitas completar una excursión para compartir tu experiencia');
+      this.toast.warning('No tienes reservas disponibles para publicar. Necesitas una excursión completada que aún no tenga una publicación.');
       return;
     }
     this.abierto.set(true);
   }
   abrirEditar(publicacion: PublicacionExperiencia): void {
-    if (this.guardando() || !this.permisos.puedeEditarPublicacion(publicacion.autorId)) return;
-    this.reiniciar(); this.publicacion.set(publicacion); this.descripcion = publicacion.descripcion; this.abierto.set(true);
+    if (this.guardando() || this.envios.ocupado(publicacion.id) || !this.permisos.puedeEditarPublicacion(publicacion.autorId)) return;
+    this.reiniciar();
+    this.publicacion.set(publicacion); this.descripcion = publicacion.descripcion; this.abierto.set(true);
   }
   cerrar(): void {
     if (this.guardando() || !this.abierto()) return;
-    this.apertura++; this.limpiarPreviews(); this.abierto.set(false); this.cerrado.emit();
+    this.apertura++; this.limpiarPreviews(); this.abierto.set(false);
+    if (this.dialogo().nativeElement.open) this.dialogo().nativeElement.close();
+    this.cerrado.emit();
   }
   cancelarDialogo(evento: Event): void {
     evento.preventDefault();
@@ -132,13 +137,9 @@ export class EditorExperiencia {
     if (!foto) return;
     URL.revokeObjectURL(foto.preview); this.pendientes.update(lista => lista.filter((_, i) => i !== indice));
   }
-  async eliminarFoto(fotoId: number): Promise<void> {
-    const publicacion = this.publicacion();
-    if (!publicacion || this.guardando()) return;
-    this.guardando.set(true); this.error.set('');
-    try { this.actualizar(await this.esperar(this.api.eliminarFoto(publicacion.id, fotoId))); }
-    catch (e) { this.error.set(errorExperiencias(e)); }
-    finally { this.guardando.set(false); }
+  eliminarFoto(fotoId: number): void {
+    if (this.guardando() || !this.fotografias().some(f => f.id === fotoId)) return;
+    this.fotosEliminadas.update(ids => new Set([...ids, fotoId]));
   }
   async guardar(): Promise<void> {
     if (this.guardando()) return;
@@ -150,28 +151,25 @@ export class EditorExperiencia {
     const apertura = this.apertura;
     const usuario = this.permisos.usuario()?.id;
     try {
-      const anterior = this.publicacion();
-      const publicacion = anterior && anterior.descripcion === this.descripcion.trim() ? anterior : await this.esperar(anterior
-        ? this.api.editar(anterior, this.descripcion) : this.api.crear(this.reservaId!, this.descripcion));
+      const recibida = await this.envios.guardar({
+        publicacion: this.publicacion(), reservaId: this.reservaId, descripcion: this.descripcion,
+        archivos: this.pendientes().map(f => f.archivo), eliminarFotos: [...this.fotosEliminadas()]
+      });
       if (this.destroyRef.destroyed || apertura !== this.apertura || usuario !== this.permisos.usuario()?.id) return;
-      this.actualizar(publicacion); // Conservar ID y versión si falla una foto; no volver a crear.
-      while (this.pendientes().length) {
-        const foto = this.pendientes()[0];
-        const guardada = await this.esperar(this.api.subirFoto(this.publicacion()!.id, foto.archivo));
-        if (this.destroyRef.destroyed || apertura !== this.apertura || usuario !== this.permisos.usuario()?.id) return;
-        this.actualizar(guardada);
-        URL.revokeObjectURL(foto.preview); this.pendientes.update(lista => lista.slice(1));
-      }
-      this.guardada.emit(this.publicacion()!);
-      this.toast.info(confirmacionEnvioExperiencia(this.publicacion()!.estadoPublicacionIA));
-      this.guardando.set(false); this.cerrar();
+      this.publicacion.set(recibida);
+      this.guardando.set(false);
+      this.cerrar();
+      this.actualizada.emit(recibida);
+      // La subida y la consulta continuan en el coordinador, fuera del modal.
+      this.guardada.emit(recibida);
     } catch (e) {
       if (this.destroyRef.destroyed || apertura !== this.apertura) return;
       const mensaje = errorExperiencias(e);
       if (esLenguajeOfensivo(e)) this.avisoContenidoId.set(this.toast.contenidoNoPermitido(mensaje));
       else this.error.set(mensaje);
+    } finally {
+      if (!this.destroyRef.destroyed && apertura === this.apertura) this.guardando.set(false);
     }
-    finally { this.guardando.set(false); }
   }
   async recargarPublicacion(): Promise<void> {
     const publicacion = this.publicacion();
@@ -191,6 +189,7 @@ export class EditorExperiencia {
   }
   private limpiarPreviews(): void { this.pendientes().forEach(f => URL.revokeObjectURL(f.preview)); this.pendientes.set([]); }
   private reiniciar(): void {
+    this.fotosEliminadas.set(new Set());
     this.cerrarAvisoContenido();
     this.apertura++; this.limpiarPreviews(); this.publicacion.set(null); this.reservas.set([]);
     this.descripcion = ''; this.reservaId = null; this.error.set(''); this.cargandoReservas.set(false);

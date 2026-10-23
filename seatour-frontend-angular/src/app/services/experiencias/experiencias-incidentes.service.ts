@@ -33,6 +33,9 @@ export class ExperienciasIncidentesService {
   gestionar(id: number, datos: GestionIncidenteSolicitud) {
     return this.http.patch<IncidenteDetalle>(`${this.ruta}/${id}`, datos);
   }
+  ocultarTemporalmente(id: number, datos: Pick<GestionIncidenteSolicitud, 'version' | 'versionContenido'>) {
+    return this.http.patch<IncidenteDetalle>(`${this.ruta}/${id}/ocultacion-temporal`, datos);
+  }
 
   denuncias(id: number, pagina = 0, tamanio = 20) {
     const params = new HttpParams().set('pagina', pagina).set('tamanio', tamanio);
@@ -61,5 +64,8 @@ export class ExperienciasIncidentesService {
   fotografia(publicacionId: number, fotoId: number) {
     // HttpClient aplica el interceptor; nunca poner el token en la URL de un <img>.
     return this.http.get(`${API_URL}/admin/experiencias/${publicacionId}/fotos/${fotoId}`, { responseType: 'blob' });
+  }
+  revelarFotografia(publicacionId: number, fotoId: number) {
+    return this.http.post(`${API_URL}/admin/experiencias/${publicacionId}/fotos/${fotoId}/revelar`, {}, { responseType: 'blob' });
   }
 }

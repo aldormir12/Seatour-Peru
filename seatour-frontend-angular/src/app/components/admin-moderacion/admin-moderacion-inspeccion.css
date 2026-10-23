@@ -1,4 +1,11 @@
 :host { display: block; min-width: 0; max-width: 100%; container-type: inline-size; container-name: moderacion-inspeccion; }
+.historial-consulta { border-top: 1px solid #e2e8f0; padding: 0.75rem 0; color: #64748b; font-size: 0.75rem; }
+.historial-consulta strong { color: #334155; }
+.historial-consulta nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.historial-consulta button { min-height: 2.25rem; padding: 0.375rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white; color: #0369a1; font-weight: 600; }
+.historial-consulta button:hover:not(:disabled) { background: #f0f9ff; }
+.historial-consulta button:disabled { opacity: 0.45; cursor: not-allowed; }
+.historial-consulta button:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
 .categorias-tabla { display: none; }
 .categorias-tabla th, .categorias-tabla td { padding: 0.5rem; overflow-wrap: anywhere; }
 .categorias-tabla th { font-size: 0.6875rem; }

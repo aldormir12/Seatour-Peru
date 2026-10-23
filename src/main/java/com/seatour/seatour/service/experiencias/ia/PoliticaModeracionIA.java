@@ -21,6 +21,7 @@ public class PoliticaModeracionIA {
         var canonica = new StringBuilder(base).append('|').append(new TreeSet<>(config.getModelosRespuestaCalibrados()));
         agregarReglas(canonica.append("|texto|"), config.getTexto());
         agregarReglas(canonica.append("|imagen|"), config.getImagen());
+        canonica.append("|imagen-violencia-no-grafica-v1");
         try {
             String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(canonica.toString().getBytes(StandardCharsets.UTF_8)));
@@ -38,17 +39,12 @@ public class PoliticaModeracionIA {
 
     public Decision decidir(ProveedorModeracionIA.Resultado resultado, Tipo tipo) {
         validar(resultado);
-        if (!config.getModelosRespuestaCalibrados().contains(resultado.modeloRespuesta()))
-            return Decision.REVISION;
         var reglas = tipo == Tipo.IMAGEN ? config.getImagen() : config.getTexto();
-        var esperadas = tipo == Tipo.IMAGEN ? CATEGORIAS_IMAGEN : CATEGORIAS_TEXTO;
         var aplicables = resultado.categorias().entrySet().stream()
                 .filter(e -> tipo == Tipo.IMAGEN ? e.getValue().aplicaImagen() : e.getValue().aplicaTexto())
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         // No aprobar ni bloquear con cobertura incompleta/nueva o configuración de modalidad inválida.
-        if (!reglas.getCategoriasRequeridas().equals(esperadas) || !aplicables.keySet().equals(esperadas)
-                || !CATEGORIAS_TEXTO.containsAll(resultado.categorias().keySet())
-                || !esperadas.containsAll(reglas.getUmbralesGraves().keySet())) return Decision.REVISION;
+        if (!coberturaAdmitida(resultado, tipo, aplicables)) return Decision.REVISION;
 
         // La clasificación es independiente de las compuertas de ocultación: no crear incidentes
         // por un resultado válido y sin marcas solo porque las acciones aún no estén revisadas.
@@ -58,12 +54,64 @@ public class PoliticaModeracionIA {
 
         // flagged por sí solo nunca bloquea; se exige marca específica, modalidad, score y corroboración.
         for (var e : aplicables.entrySet()) {
-            Double umbral = reglas.getUmbralesGraves().get(e.getKey());
-            if (umbralValido(umbral) && e.getValue().marcada() && e.getValue().puntuacion() >= umbral
-                    && confirmada(reglas, e.getKey(), aplicables, tipo)) return Decision.BLOQUEADO;
+            if (grave(reglas, e.getKey(), aplicables, tipo)) return Decision.BLOQUEADO;
         }
+        // La marca amplia de violencia incluye escenas turísticas como pesca recreativa.
+        // No es por sí sola una señal grave: exigir ausencia de CUALQUIER otra marca,
+        // incluida violence/graphic. Mantener cobertura y coherencia comprobadas arriba.
+        if (tipo == Tipo.IMAGEN && marcada(aplicables, "violence")
+                && resultado.categorias().entrySet().stream()
+                    .noneMatch(e -> !"violence".equals(e.getKey()) && e.getValue().marcada()))
+            return Decision.APROBADO;
         // Incluye marcas débiles, categorías contextuales y señal global sin evidencia grave suficiente.
         return Decision.REVISION;
+    }
+    /** Una marca específica de amenaza basta como señal; la gravedad se confirma por contexto. */
+    public boolean amenazaTextualDetectada(ProveedorModeracionIA.Resultado resultado, Tipo tipo) {
+        return senalTextual(resultado, tipo, "harassment/threatening", "hate/threatening");
+    }
+    public boolean ataquePersonalDetectado(ProveedorModeracionIA.Resultado resultado, Tipo tipo) {
+        return senalTextual(resultado, tipo, "harassment", "hate");
+    }
+    public boolean requiereContextoInterpersonal(ProveedorModeracionIA.Resultado resultado, Tipo tipo) {
+        return amenazaTextualDetectada(resultado, tipo) || ataquePersonalDetectado(resultado, tipo);
+    }
+    private boolean senalTextual(ProveedorModeracionIA.Resultado resultado, Tipo tipo, String... categorias) {
+        validar(resultado);
+        if (tipo == Tipo.IMAGEN || !resultado.marcado()) return false;
+        var aplicables = resultado.categorias().entrySet().stream().filter(e -> e.getValue().aplicaTexto())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return coberturaAdmitida(resultado, tipo, aplicables)
+                && Arrays.stream(categorias).anyMatch(categoria -> marcada(aplicables, categoria));
+    }
+    private boolean coberturaAdmitida(ProveedorModeracionIA.Resultado resultado, Tipo tipo,
+            Map<String, ProveedorModeracionIA.Categoria> aplicables) {
+        var reglas = tipo == Tipo.IMAGEN ? config.getImagen() : config.getTexto();
+        var esperadas = tipo == Tipo.IMAGEN ? CATEGORIAS_IMAGEN : CATEGORIAS_TEXTO;
+        return config.getModelosRespuestaCalibrados().contains(resultado.modeloRespuesta())
+                && reglas.getCategoriasRequeridas().equals(esperadas) && aplicables.keySet().equals(esperadas)
+                && CATEGORIAS_TEXTO.containsAll(resultado.categorias().keySet())
+                && esperadas.containsAll(reglas.getUmbralesGraves().keySet());
+    }
+    private static boolean marcada(Map<String, ProveedorModeracionIA.Categoria> categorias, String nombre) {
+        var c = categorias.get(nombre);
+        return c != null && c.marcada();
+    }
+    /** Motivos que realmente satisfacen la política, sin incluir marcas débiles o no aplicables. */
+    public List<String> categoriasGraves(ProveedorModeracionIA.Resultado resultado, Tipo tipo) {
+        if (decidir(resultado, tipo) != Decision.BLOQUEADO) return List.of();
+        var reglas = tipo == Tipo.IMAGEN ? config.getImagen() : config.getTexto();
+        var aplicables = resultado.categorias().entrySet().stream()
+                .filter(e -> tipo == Tipo.IMAGEN ? e.getValue().aplicaImagen() : e.getValue().aplicaTexto())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return aplicables.keySet().stream().filter(c -> grave(reglas, c, aplicables, tipo)).sorted().toList();
+    }
+    private static boolean grave(Reglas reglas, String categoria,
+            Map<String, ProveedorModeracionIA.Categoria> aplicables, Tipo tipo) {
+        Double umbral = reglas.getUmbralesGraves().get(categoria);
+        var evidencia = aplicables.get(categoria);
+        return umbralValido(umbral) && evidencia.marcada() && evidencia.puntuacion() >= umbral
+                && confirmada(reglas, categoria, aplicables, tipo);
     }
     private static boolean confirmada(Reglas reglas, String categoria,
             Map<String, ProveedorModeracionIA.Categoria> aplicables, Tipo tipo) {

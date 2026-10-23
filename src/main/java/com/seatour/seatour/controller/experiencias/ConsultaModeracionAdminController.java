@@ -1,7 +1,7 @@
 package com.seatour.seatour.controller.experiencias;
 
 import com.seatour.seatour.dto.experiencias.IncidentesDtos.*;
-import com.seatour.seatour.dto.experiencias.FotografiaRespuesta;
+import com.seatour.seatour.dto.experiencias.FotografiaAdminRespuesta;
 import com.seatour.seatour.security.UsuarioPrincipal;
 import com.seatour.seatour.service.experiencias.ConsultaModeracionIaService;
 import com.seatour.seatour.service.experiencias.ConsultaModeracionCoordinadaService;
@@ -42,12 +42,16 @@ public class ConsultaModeracionAdminController {
         return lectura(evaluaciones.porContenido(id, comentarioId, pagina, tamanio, actor == null ? null : actor.datos()));
     }
     @GetMapping("/{id}/fotos")
-    public ResponseEntity<List<FotografiaRespuesta>> fotografias(@PathVariable Long id, @AuthenticationPrincipal UsuarioPrincipal actor) {
+    public ResponseEntity<List<FotografiaAdminRespuesta>> fotografias(@PathVariable Long id, @AuthenticationPrincipal UsuarioPrincipal actor) {
         return lectura(fotografias.listarAdmin(id, actor == null ? null : actor.datos()));
     }
     @GetMapping("/{id}/fotos/{fotoId}")
     public ResponseEntity<byte[]> fotografia(@PathVariable Long id, @PathVariable Long fotoId, @AuthenticationPrincipal UsuarioPrincipal actor) {
         return fotografias.leerAdmin(id, fotoId, actor == null ? null : actor.datos());
+    }
+    @PostMapping("/{id}/fotos/{fotoId}/revelar")
+    public ResponseEntity<byte[]> revelar(@PathVariable Long id, @PathVariable Long fotoId, @AuthenticationPrincipal UsuarioPrincipal actor) {
+        return fotografias.revelarAdmin(id, fotoId, actor == null ? null : actor.datos());
     }
     private static <T> ResponseEntity<T> lectura(T datos) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(datos);

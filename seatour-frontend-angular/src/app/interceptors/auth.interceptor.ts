@@ -8,8 +8,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const esApi = req.url.startsWith(`${API_URL}/`);
-  const publica = req.method === 'POST' &&
-    [ `${API_URL}/auth/login`, `${API_URL}/usuarios` ].includes(req.url);
+  const publica = (req.method === 'POST' &&
+    [ `${API_URL}/auth/login`, `${API_URL}/usuarios` ].includes(req.url)) ||
+    ((req.method === 'GET' || req.method === 'HEAD') && req.url === `${API_URL}/publico/reservas/consulta`);
   const token = esApi && !publica ? auth.obtenerToken() : null;
   const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   return next(request).pipe(catchError(error => {

@@ -251,14 +251,22 @@
           }
         </section>
 
-        <nav class="flex items-center gap-1 border-b border-slate-200" aria-label="Vista de publicaciones">
-          <button type="button" (click)="cambiarVista(false)" [attr.aria-pressed]="!soloMias()"
-            class="experiencias-vista" [class.experiencias-vista-activa]="!soloMias()">Feed</button>
+        <nav class="flex flex-wrap items-center gap-1 border-b border-slate-200" aria-label="Vista de experiencias">
+          <button type="button" (click)="cambiarVista(false)" [attr.aria-pressed]="!soloMias() && !actividadAbierta()"
+            class="experiencias-vista" [class.experiencias-vista-activa]="!soloMias() && !actividadAbierta()">Feed</button>
           @if (!permisos.usuario() || permisos.esCliente()) {
-            <button type="button" (click)="cambiarVista(true)" [attr.aria-pressed]="soloMias()"
-              class="experiencias-vista" [class.experiencias-vista-activa]="soloMias()">Mis publicaciones</button>
+            <button type="button" (click)="cambiarVista(true)" [attr.aria-pressed]="soloMias() && !actividadAbierta()"
+              class="experiencias-vista" [class.experiencias-vista-activa]="soloMias() && !actividadAbierta()">Mis publicaciones</button>
+          }
+          @if (permisos.esCliente()) {
+            <button type="button" (click)="abrirActividad()" [attr.aria-pressed]="actividadAbierta()"
+              class="experiencias-vista" [class.experiencias-vista-activa]="actividadAbierta()">Mi actividad</button>
           }
         </nav>
+
+        @if (actividadAbierta() && permisos.esCliente()) {
+          <app-mi-actividad-experiencias (abrir)="detalleId.set($event)" />
+        } @else {
 
         <!-- ENCABEZADO DEL FEED -->
         <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-1 pb-3">
@@ -294,6 +302,10 @@
           </button>
         </div>
 
+        @for (envio of enviosPropios(); track envio.clave) {
+          <app-progreso-publicacion class="mx-auto w-full max-w-[520px]" [envio]="envio" (editar)="abrirEditar($event)" />
+        }
+
         <!-- ERROR -->
         @if (error()) {
           <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4">
@@ -308,27 +320,15 @@
           </div>
         }
 
-        @if (!soloMias() && privadas.publicaciones().length) {
-          <section class="space-y-3" aria-label="Tus envíos privados">
-            <p class="px-1 text-xs font-semibold text-sky-800">Tus envíos · Solo tú</p>
-            @for (propia of privadas.publicaciones(); track propia.id; let i = $index) {
-              <article class="mx-auto max-w-[520px] overflow-hidden rounded-2xl border border-sky-100 bg-white">
-                <app-publicacion-experiencia [publicacion]="propia" [contextoPrivado]="true" [consultaAutomatica]="i < 3" [ocupado]="(editor()?.abierto() ?? false) || detalleId() !== null"
-                  (editar)="abrirEditar($event)" (eliminar)="eliminar($event)" (estadoCambiado)="estadoPrivado($event)" />
-              </article>
-            }
-          </section>
-        }
         <!-- LISTADO -->
-        @for (publicacion of publicaciones(); track publicacion.id; let i = $index) {
+        @for (publicacion of publicacionesVisibles(); track publicacion.id; let i = $index) {
           <article
             class="experiencia-feed-publicacion mx-auto w-full max-w-[520px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.035)]"
           >
             <app-publicacion-experiencia
               [publicacion]="publicacion"
               [contextoPrivado]="soloMias() && publicacion.estadoPublicacionIA !== 'PUBLICADO'"
-              [consultaAutomatica]="i < 3"
-              [ocupado]="(editor()?.abierto() ?? false) || detalleId() !== null" (estadoCambiado)="estadoPrivado($event)"
+              [ocupado]="(editor()?.abierto() ?? false) || detalleId() !== null"
               (abrirComentarios)="detalleId.set($event)"
               (editar)="abrirEditar($event)"
               (eliminar)="eliminar($event)"
@@ -361,7 +361,7 @@
         }
 
         <!-- ESTADO VACÍO -->
-        @if (!cargando() && !error() && publicaciones().length === 0) {
+        @if (!cargando() && !error() && publicaciones().length === 0 && !enviosPropios().length) {
           <div
             class="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center"
           >
@@ -420,6 +420,7 @@
           <p class="pb-6 pt-2 text-center text-xs text-slate-400">
             Estás al día con las experiencias de la comunidad.
           </p>
+        }
         }
       </main>
 

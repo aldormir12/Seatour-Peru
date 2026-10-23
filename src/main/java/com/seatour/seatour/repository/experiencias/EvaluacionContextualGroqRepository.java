@@ -9,6 +9,10 @@ import java.time.Instant;
 import java.util.*;
 
 public interface EvaluacionContextualGroqRepository extends JpaRepository<EvaluacionContextualGroq, Long> {
+    @Query("select c.estado, c.decisionContextual, count(c) from EvaluacionContextualGroq c group by c.estado, c.decisionContextual order by c.estado, c.decisionContextual")
+    List<Object[]> resumirDecisionesAdmin();
+    @Query("select c.categoria, count(c) from EvaluacionContextualGroq c where c.estado = :estado and c.categoria is not null group by c.categoria order by count(c) desc, c.categoria")
+    List<Object[]> resumirCategoriasAdmin(@Param("estado") EvaluacionContextualGroq.Estado estado);
     @Query("select c from EvaluacionContextualGroq c join fetch c.evaluacion e "
             + "where e.id in :ids order by c.creadaEn desc, c.id desc")
     List<EvaluacionContextualGroq> consultarHistorialAdmin(@Param("ids") Collection<Long> ids);

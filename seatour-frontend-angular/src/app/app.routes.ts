@@ -190,6 +190,11 @@ export const routes: Routes = [
     path: '',
     component: PublicLayout,
     children: [
+      {
+        path: 'reserva/consulta',
+        title: 'Consulta de reserva · SeaTour',
+        loadComponent: () => import('./components/reservas/consulta-reserva-publica').then(m => m.ConsultaReservaPublica)
+      },
 
       {
         path: '',

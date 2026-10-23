@@ -20,10 +20,21 @@ import java.util.Locale;
 public class LoginProtegidoService {
     private final IntentoLoginRepository intentos;
     private final AuthenticationManager authenticationManager;
+    private final com.seatour.seatour.repository.UsuarioRepository usuarios;
 
-    public LoginProtegidoService(IntentoLoginRepository intentos, AuthenticationManager authenticationManager) {
+    public LoginProtegidoService(IntentoLoginRepository intentos, AuthenticationManager authenticationManager,
+            com.seatour.seatour.repository.UsuarioRepository usuarios) {
         this.intentos = intentos;
         this.authenticationManager = authenticationManager;
+        this.usuarios = usuarios;
+    }
+
+    // Solo se invoca después de autenticar y emitir el JWT; nunca desde el filtro JWT o /me.
+    @Transactional
+    public void registrarLoginExitoso(UsuarioPrincipal usuario) {
+        if ("ADMIN".equals(usuario.datos().rol()) || "OPERADOR".equals(usuario.datos().rol())) {
+            usuarios.registrarLoginExitoso(usuario.datos().id(), Instant.now());
+        }
     }
 
     // Un fallo de credenciales debe COMMITIR los contadores, no deshacerlos.

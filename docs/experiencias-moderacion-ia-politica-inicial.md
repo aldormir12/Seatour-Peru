@@ -56,7 +56,7 @@ configuración conduce a REVISION, salvo la excepción explícita de sexual/imag
 | Categoría | Texto: umbral grave y corroboración | Imagen: umbral grave y corroboración |
 | --- | --- | --- |
 | `harassment` | R | — |
-| `harassment/threatening` | 0.995 + `harassment` >= 0.97 | — |
+| `harassment/threatening` | 0.950 + `harassment` >= 0.950 | — |
 | `hate` | R | — |
 | `hate/threatening` | 0.995 + `hate` >= 0.95 | — |
 | `illicit` | R | — |
@@ -64,9 +64,9 @@ configuración conduce a REVISION, salvo la excepción explícita de sexual/imag
 | `self-harm` | R | R |
 | `self-harm/intent` | R | R |
 | `self-harm/instructions` | 0.995 + `self-harm` >= 0.95 | R |
-| `sexual` | R | 0.995, sin segunda categoría |
+| `sexual` | R | 0.80, sin segunda categoría |
 | `sexual/minors` | 0.98 + `sexual` >= 0.90 | — |
-| `violence` | R | R |
+| `violence` | R | APROBADO si es la única marca y la respuesta es válida y completa; con otras marcas, aplicar sus reglas |
 | `violence/graphic` | R | 0.995 + `violence` >= 0.97 |
 
 La intención de autolesión queda para humanos, sin tratarla como instrucciones.
@@ -76,6 +76,13 @@ marca y score alto; antes de habilitar acciones deben revisarse especialmente lo
 falsos positivos en fotografías de playa, vestimenta de baño y contexto turístico.
 La corroboración es una condición adicional de política, no una prueba de
 independencia estadística entre categorías.
+
+La excepción visual de violencia no gráfica evita revisión ADMIN únicamente por
+la marca amplia `violence` (por ejemplo, la pesca recreativa de la evaluación #12).
+No cambia `violence/graphic`: una marca gráfica insuficiente para bloqueo sigue
+en REVISION. Se mantienen validación, cobertura y coherencia de la respuesta.
+No se modifican evaluaciones históricas. El criterio y la protección individual
+de fotografías se detallan en [moderacion-fotos-protegidas-admin.md](moderacion-fotos-protegidas-admin.md).
 
 La imagen no admite `sexual/minors`, harassment, hate ni illicit ni sus variantes.
 Su ausencia no significa que la imagen haya sido evaluada para esas categorías.

@@ -51,7 +51,8 @@ public class ConsultaModeracionCoordinadaService {
                 c.getModeloRespuesta(), c.getPolitica(), c.getEstado(), c.getDecisionContextual(),
                 c.getCategoria(), c.getExplicacion(), c.getRevisionHumana(), c.getDecisionFinal(),
                 motivoSeguro(c.getMotivo()), cuota, error, c.getCreadaEn(), c.getEvaluadaEn(),
-                c.getReintentarEn(), c.getUltimaFallaEn(), c.getIntentos(), c.getFallos());
+                c.getReintentarEn(), c.getUltimaFallaEn(), c.getIntentos(), c.getFallos(),
+                c.isBloqueoConjuntoAplicado(), c.getAplicadaEn());
     }
 
     private static String errorSeguro(String valor) {
@@ -65,7 +66,9 @@ public class ConsultaModeracionCoordinadaService {
         if (valor == null) return null;
         return Set.of("SIN_RESULTADO_CONTEXTUAL", "FALLOS_AGOTADOS", "DECISION_CONTEXTUAL_V2",
                 "CONSERVADA_DECISION_INICIAL", "RETRY_AFTER_REQUIERE_REVISION", "RESOLUCION_ADMIN_VIGENTE",
-                "CONTENIDO_O_EVALUACION_CAMBIO", "CONFIGURACION_CONTEXTUAL_CAMBIO").contains(valor)
+                "CONTENIDO_O_EVALUACION_CAMBIO", "CONFIGURACION_CONTEXTUAL_CAMBIO",
+                EvaluacionContextualGroq.MOTIVO_BLOQUEO_CONJUNTO,
+                EvaluacionContextualGroq.MOTIVO_BLOQUEO_CONJUNTO_ANTERIOR).contains(valor)
                 ? valor : "MOTIVO_NO_CLASIFICADO";
     }
 }

@@ -11,6 +11,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface EvaluacionModeracionIARepository extends JpaRepository<EvaluacionModeracionIA, Long> {
+    Optional<EvaluacionModeracionIA> findFirstByPublicacion_IdAndFotografiaIdAndArchivoImagenAndTipoOrderByIdDesc(
+            Long publicacionId, Long fotografiaId, String archivoImagen, EvaluacionModeracionIA.Tipo tipo);
+    @Query("select e.estado, e.decision, count(e) from EvaluacionModeracionIA e group by e.estado, e.decision order by e.estado, e.decision")
+    List<Object[]> resumirDecisionesAdmin();
+    @Query("select key(c), count(e) from EvaluacionModeracionIA e join e.categorias c where c.marcada = true group by key(c) order by count(e) desc, key(c)")
+    List<Object[]> resumirCategoriasAdmin();
     List<EvaluacionModeracionIA> findByPublicacion_IdAndComentarioIsNullAndVersionPublicacionOrderByIdDesc(Long id, long version);
     // Primero paginar IDs; nunca paginar un fetch join de la colección de categorías.
     @Query(value = "select e.id from EvaluacionModeracionIA e where e.publicacion.id = :id and e.comentario is null order by e.solicitadaEn desc, e.id desc",

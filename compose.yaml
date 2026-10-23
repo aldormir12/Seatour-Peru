@@ -34,6 +34,8 @@ services:
       SEATOUR_JWT_SECRET: ${SEATOUR_JWT_SECRET:?Define SEATOUR_JWT_SECRET en .env}
       SERVER_PORT: "8080"
       SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # El launcher carga public-url.env y recrea solo backend antes de habilitar el uso.
+      SEATOUR_PUBLIC_URL: ${SEATOUR_PUBLIC_URL:-http://localhost:${SEATOUR_PORT:-8088}}
       SEATOUR_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:${SEATOUR_PORT:-8088},http://127.0.0.1:${SEATOUR_PORT:-8088},https://*.trycloudflare.com
       SEATOUR_IMAGENES_DIRECTORIO: /app/uploads/tours
       SEATOUR_EMBARCACIONES_IMAGENES_DIRECTORIO: /app/uploads/embarcaciones

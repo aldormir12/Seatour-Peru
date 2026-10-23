@@ -1,7 +1,6 @@
 import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
 import { FotoPerfilService } from '../../services/foto-perfil.service';
 import { Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { catchError, finalize, of, throwError, timeout, EMPTY, filter, forkJoin, interval, merge, Subscription, switchMap } from 'rxjs';
 import { NotificacionesService, Notificacion } from '../../services/notificaciones.service';
 import { ReservasService } from '../../services/reservas.service';
@@ -33,8 +32,7 @@ interface NavLink {
     AvatarUsuario,
     RouterLink,
     RouterLinkActive,
-    PerfilCliente,
-    DatePipe
+    PerfilCliente
   ],
 
   template: `
@@ -158,7 +156,19 @@ interface NavLink {
                           (click)="pulsarTarjeta($event, aviso)"
                           (keydown.enter)="pulsarTarjeta($event, aviso)"
                           (keydown.space)="pulsarTarjeta($event, aviso)">
-                          <span class="notification-status-dot" [class.is-unread]="!aviso.leida" aria-hidden="true"></span>
+                          @let estilo = estiloNotificacion(aviso.tipo);
+                          <span class="notification-icon" [class.notification-icon-like]="estilo === 'like'"
+                            [class.notification-icon-reserva]="estilo === 'reserva'" [class.notification-icon-moderacion]="estilo === 'moderacion'" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                              @switch (estilo) {
+                                @case ('like') { <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /> }
+                                @case ('reserva') { <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M16 3v4M8 3v4M3 11h18M8 15h2M14 15h2M8 18h2" /> }
+                                @case ('moderacion') { <path d="M12 3 4 6v6c0 4.5 8 9 8 9s8-4.5 8-9V6Z" /><path d="M12 8v5m0 3h.01" /> }
+                                @default { <path d="M12 4a4 4 0 0 0-4 4v2.1c0 .7-.2 1.3-.6 1.9L6 14.2V16h12v-1.8L16.6 12c-.4-.6-.6-1.2-.6-1.9V8a4 4 0 0 0-4-4ZM10 19a2 2 0 0 0 4 0" /> }
+                              }
+                            </svg>
+                            <span class="notification-status-dot" [class.is-unread]="!aviso.leida"></span>
+                          </span>
                           <div class="notification-copy">
                             <button type="button" class="notification-open" (click)="abrirNotificacion(aviso)"
                               [disabled]="guardandoLectura() || cargandoNotificaciones()">
@@ -169,15 +179,17 @@ interface NavLink {
                               <a class="notification-read" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer"
                                 (click)="marcarNotificacion(aviso)">Abrir Gmail</a>
                             }
-                            <div class="notification-meta">
-                              <time [attr.datetime]="aviso.creadaEn">{{ aviso.creadaEn | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time>
-                              <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
-                            </div>
-                            <div class="notification-actions">
-                            @if (!aviso.leida) {
-                              <button type="button" class="notification-read" (click)="marcarNotificacion(aviso)"
-                                [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
-                            }
+                            <div class="notification-footer">
+                              <div class="notification-meta">
+                                <time [attr.datetime]="aviso.creadaEn" [attr.title]="fechaExactaNotificacion(aviso.creadaEn)"
+                                  [attr.aria-label]="fechaExactaNotificacion(aviso.creadaEn)">{{ tiempoNotificacion(aviso.creadaEn) }}</time>
+                                <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
+                              </div>
+                              @if (!aviso.leida) {
+                                <button type="button" class="notification-read notification-read-inline" (click)="marcarNotificacion(aviso)"
+                                  [attr.aria-label]="'Marcar como leída: ' + aviso.titulo"
+                                  [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
+                              }
                             </div>
                           </div>
                         </article>
@@ -957,22 +969,27 @@ styles: [`
     .notifications-close { border: 0; background: #eef5f9; color: #526577; border-radius: 50%; width: 32px; height: 32px; font-size: 24px; cursor: pointer; }
     .notifications-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 20px 14px; border-bottom: 1px solid #edf2f6; font-size: 11px; color: #526577; }
     .notifications-toolbar button, .notification-read, .notifications-pagination button, .notifications-error button { border: 0; background: transparent; color: #087fb7; font-size: 11px; font-weight: 700; cursor: pointer; padding: 5px 0; }
-    .notification-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
-    .notification-actions .notification-read { display: inline-flex; align-items: center; margin-top: 0; line-height: 1.5; text-decoration: none; }
-    .notification-actions .notification-read:hover { color: #075c80; text-decoration: underline; }
-    .notification-actions .notification-read:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; border-radius: 3px; }
+    .notification-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; }
+    .notification-footer .notification-read-inline { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 32px; margin: 0 0 0 auto; padding: 4px 0 4px 6px; line-height: 1.4; text-align: right; }
+    .notification-read-inline:hover { color: #075c80; text-decoration: underline; }
+    .notification-read-inline:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; border-radius: 3px; }
     .notifications-panel button:disabled { opacity: .45; cursor: default; }
     .notifications-panel button:focus-visible, .notification-btn:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; }
     .notifications-list { max-height: min(440px, 55vh); overflow-y: auto; overscroll-behavior: contain; }
-    .notification-item { display: flex; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #edf2f6; }
+    .notification-item { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #edf2f6; }
     .notification-unread { background: #f0f8fd; }
-    .notification-status-dot { flex: 0 0 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #d4e0e8; }
-    .notification-status-dot.is-unread { background: #159fe1; }
+    .notification-icon { position: relative; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: 1px; border-radius: 10px; color: #087fab; background: #e7f6fd; }
+    .notification-icon svg { display: block; width: 19px; height: 19px; }
+    .notification-icon-like { color: #be4776; background: #fcecf3; }
+    .notification-icon-reserva { color: #2866b2; background: #eaf1fc; }
+    .notification-icon-moderacion { color: #99600e; background: #fff3d9; }
+    .notification-status-dot { display: none; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px white; }
+    .notification-status-dot.is-unread { display: block; background: #159fe1; }
     .notification-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .notification-copy h3 { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 750; }
-    .notification-copy p { margin: 5px 0 9px; color: #526577; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
-    .notification-meta { display: flex; flex-wrap: wrap; gap: 10px; color: #738695; font-size: 10px; }
-    .notification-read { margin-top: 8px; }
+    .notification-copy p { margin: 3px 0 4px; color: #526577; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+    .notification-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; color: #647889; font-size: 10px; }
+    .notification-read { margin-top: 2px; }
     .notifications-state { padding: 32px 20px; text-align: center; color: #738695; font-size: 13px; }
     .notifications-state strong { display: block; color: #1f2b3b; font-size: 16px; }
     .notifications-state p { margin: 8px 0 0; }
@@ -1437,6 +1454,15 @@ export class ReservasNav implements OnDestroy {
   }
   readonly variante = input<'transparente' | 'solido'>('transparente');
   private readonly notificacionesApi = inject(NotificacionesService);
+  private readonly ahoraNotificaciones = signal(Date.now());
+  private readonly formatoFechaExacta = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  private readonly formatoDiaNotificacion = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima', day: 'numeric', month: 'numeric', year: 'numeric'
+  });
+  private readonly mesesNotificacion = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'];
   readonly notificacionesAbiertas = signal(false);
   readonly noLeidas = signal(0);
   readonly notificacionesLista = signal<Notificacion[]>([]);
@@ -1451,6 +1477,13 @@ export class ReservasNav implements OnDestroy {
   private refresco?: Subscription;
 
   constructor() {
+    // Reloj solo de presentacion: no consulta ni modifica las notificaciones.
+    effect(onCleanup => {
+      if (!this.notificacionesAbiertas()) return;
+      this.ahoraNotificaciones.set(Date.now());
+      const reloj = interval(1_000).subscribe(() => this.ahoraNotificaciones.set(Date.now()));
+      onCleanup(() => reloj.unsubscribe());
+    });
     effect(onCleanup => {
       const usuario = this.auth.usuario();
       this.peticiones.unsubscribe();
@@ -1496,6 +1529,36 @@ export class ReservasNav implements OnDestroy {
   }
 
   cerrarNotificaciones(): void { this.notificacionesAbiertas.set(false); }
+
+  tiempoNotificacion(creadaEn: string): string {
+    // El backend entrega Instant con zona/offset. La duracion se calcula en UTC,
+    // sin convertir fechas a medianoches locales ni depender de la zona del celular.
+    const instante = Date.parse(creadaEn);
+    if (!Number.isFinite(instante)) return 'Fecha no disponible';
+    const transcurrido = this.ahoraNotificaciones() - instante;
+    if (transcurrido >= 0 && transcurrido < 60_000) return 'Ahora mismo';
+    if (transcurrido >= 60_000 && transcurrido < 3_600_000) {
+      const minutos = Math.floor(transcurrido / 60_000);
+      return `Hace ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`;
+    }
+    if (transcurrido >= 3_600_000 && transcurrido < 86_400_000) {
+      const horas = Math.floor(transcurrido / 3_600_000);
+      return `Hace ${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+    }
+    if (transcurrido >= 86_400_000 && transcurrido < 172_800_000) return 'Ayer';
+    if (transcurrido >= 172_800_000 && transcurrido < 604_800_000) return `Hace ${Math.floor(transcurrido / 86_400_000)} días`;
+    // Una fecha futura conserva su fecha real en lugar de inventar tiempo pasado.
+    const partes = this.formatoDiaNotificacion.formatToParts(instante);
+    const dia = partes.find(p => p.type === 'day')?.value;
+    const mes = Number(partes.find(p => p.type === 'month')?.value);
+    const anio = partes.find(p => p.type === 'year')?.value;
+    return `${dia} ${this.mesesNotificacion[mes - 1]} ${anio}`;
+  }
+
+  fechaExactaNotificacion(creadaEn: string): string {
+    const instante = Date.parse(creadaEn);
+    return Number.isFinite(instante) ? `${this.formatoFechaExacta.format(instante)} (hora de Perú)` : 'Fecha no disponible';
+  }
 
   @HostListener('document:click', ['$event'])
   cerrarFuera(event: MouseEvent): void {
@@ -1556,6 +1619,22 @@ export class ReservasNav implements OnDestroy {
   private readonly reservasApi = inject(ReservasService);
   private readonly experienciasApi = inject(ExperienciasService);
 
+  estiloNotificacion(tipo: string): 'like' | 'reserva' | 'moderacion' | 'general' {
+    switch (tipo.split(':')[0]) {
+      case 'EXPERIENCIA_ME_GUSTA': return 'like';
+      case 'MODERACION_OCULTADO': return 'moderacion';
+      case 'RESERVA_CREADA':
+      case 'RESERVA_CONFIRMADA':
+      case 'RESERVA_CANCELADA':
+      case 'RESERVA_MODIFICADA':
+      case 'SALIDA_REPROGRAMADA':
+      case 'EMBARCACION_CAMBIADA':
+      case 'SALIDA_CANCELADA':
+      case 'SALIDA_COMPLETADA': return 'reserva';
+      default: return 'general';
+    }
+  }
+
   pulsarTarjeta(event: Event, aviso: Notificacion): void {
     const origen = event.target;
     if (origen instanceof Element && origen.closest('button, a')) return;
@@ -1573,7 +1652,8 @@ export class ReservasNav implements OnDestroy {
       switchMap(actualizada => {
         this.notificacionesLista.update(lista => lista.map(item => item.id === aviso.id ? actualizada : item));
         this.notificacionesApi.solicitarRefrescoContador(this.auth.usuario()!.id);
-        if (aviso.tipo === 'RESERVA_CONFIRMADA') return of(null);
+        // El aviso de sanción se lee aquí; el contenido oculto no es un destino público.
+        if (aviso.tipo === 'RESERVA_CONFIRMADA' || aviso.tipo === 'MODERACION_OCULTADO') return of(null);
         if (aviso.publicacionId) return this.experienciasApi.detalle(aviso.publicacionId).pipe(
           switchMap(() => of({ ruta: ['/experiencias', aviso.publicacionId], calificar: false })));
         if (aviso.reservaId) return this.reservasApi.consultar(aviso.reservaId).pipe(

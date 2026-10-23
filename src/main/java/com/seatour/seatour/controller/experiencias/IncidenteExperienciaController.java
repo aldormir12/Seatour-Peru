@@ -54,6 +54,11 @@ public class IncidenteExperienciaController {
             @AuthenticationPrincipal UsuarioPrincipal actor) {
         return lectura(incidentes.gestionar(id, datos, actor == null ? null : actor.datos()));
     }
+    @PatchMapping(value = "/{id}/ocultacion-temporal", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<IncidenteDetalle> ocultarTemporalmente(@PathVariable Long id,
+            @Valid @RequestBody OcultacionTemporalSolicitud datos, @AuthenticationPrincipal UsuarioPrincipal actor) {
+        return lectura(incidentes.ocultarTemporalmente(id, datos, actor == null ? null : actor.datos()));
+    }
     private static <T> ResponseEntity<T> lectura(T datos) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(datos);
     }

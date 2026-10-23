@@ -12,6 +12,26 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Sin DEFAULT ni backfill: las cuentas históricas conservan fechas desconocidas.
+    @Column(name = "fecha_creacion", updatable = false, columnDefinition = "timestamp with time zone")
+    private java.time.Instant fechaCreacion;
+
+    // Escritura exclusiva mediante UPDATE explícito del login: editar una cuenta no
+    // debe sobrescribir con una copia antigua un acceso registrado concurrentemente.
+    @Column(name = "ultimo_login_exitoso", updatable = false, columnDefinition = "timestamp with time zone")
+    private java.time.Instant ultimoLoginExitoso;
+
+    @PrePersist
+    private void registrarCreacion() {
+        if (fechaCreacion == null && rol != null
+                && ("ADMIN".equals(rol.getNombre()) || "OPERADOR".equals(rol.getNombre()))) {
+            fechaCreacion = java.time.Instant.now();
+        }
+    }
+
+    public java.time.Instant getFechaCreacion() { return fechaCreacion; }
+    public java.time.Instant getUltimoLoginExitoso() { return ultimoLoginExitoso; }
+
     @NotBlank
     @Column(nullable = false)
     private String nombre;

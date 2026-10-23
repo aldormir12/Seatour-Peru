@@ -3,6 +3,7 @@ package com.seatour.seatour.service.experiencias;
 import com.seatour.seatour.dto.LoginRespuesta;
 import com.seatour.seatour.dto.experiencias.IncidentesDtos.*;
 import com.seatour.seatour.dto.experiencias.ModeracionSolicitud;
+import com.seatour.seatour.service.NotificacionService;
 import com.seatour.seatour.model.experiencias.*;
 import com.seatour.seatour.model.experiencias.IncidenteExperiencia.*;
 import com.seatour.seatour.model.experiencias.EventoModeracionExperiencia.*;
@@ -37,14 +38,21 @@ public class IncidenteExperienciaService {
     private final PropiedadPublicacionService bloqueos;
     private final ModeracionExperienciaService moderacion;
     private final HuellaContenidoExperienciaService huellas;
+    private final EvaluacionModeracionIARepository evaluacionesIa;
+    private final EvaluacionContextualGroqRepository contextuales;
+    private final NotificacionService notificaciones;
+    private static final String RETIRO_ADMIN = "Retiro lógico ADMIN; ";
 
     public IncidenteExperienciaService(IncidenteExperienciaRepository incidentes, DenunciaExperienciaRepository denuncias,
             EventoModeracionExperienciaRepository eventos, ComentarioExperienciaRepository comentarios,
             UsuarioRepository usuarios, PropiedadPublicacionService bloqueos, ModeracionExperienciaService moderacion,
-            HuellaContenidoExperienciaService huellas) {
+            HuellaContenidoExperienciaService huellas, EvaluacionModeracionIARepository evaluacionesIa,
+            EvaluacionContextualGroqRepository contextuales, NotificacionService notificaciones) {
         this.incidentes = incidentes; this.denuncias = denuncias; this.eventos = eventos;
         this.comentarios = comentarios; this.usuarios = usuarios; this.bloqueos = bloqueos;
         this.moderacion = moderacion; this.huellas = huellas;
+        this.evaluacionesIa = evaluacionesIa; this.contextuales = contextuales;
+        this.notificaciones = notificaciones;
     }
 
     public DenunciaConfirmacion denunciar(Long publicacionId, Long comentarioId, @Valid DenunciaSolicitud datos, LoginRespuesta actor) {
@@ -67,6 +75,12 @@ public class IncidenteExperienciaService {
                     ? "Este contenido ya fue revisado y se tomaron medidas."
                     : "Este contenido ya fue revisado y no se tomaron medidas.", false, true, medidas);
         }
+        // Un reintento del mismo denunciante conserva su confirmación aunque ADMIN haya
+        // ocultado temporalmente el objetivo después del primer envío. No crea registros
+        // ni revela contenido a otro usuario. Un cierre modificado abrirá un ciclo nuevo.
+        if (incidente != null && incidente.getEstado() != Estado.CERRADO
+                && denuncias.existsByIncidente_IdAndCicloAndDenunciante_Id(incidente.getId(), incidente.getCiclo(), actor.id()))
+            return new DenunciaConfirmacion("YA_DENUNCIADO", "Ya registramos tu denuncia para esta revisión.", false, false, false);
         exigirVisible(publicacion, comentario);
         if (incidente == null) {
             incidente = incidentes.saveAndFlush(new IncidenteExperiencia(publicacion, comentario));
@@ -77,8 +91,6 @@ public class IncidenteExperienciaService {
             evento(incidente, actor, Origen.USUARIO, Accion.REABIERTO, Estado.CERRADO,
                     "El contenido cambió respecto a la última resolución.");
         }
-        if (denuncias.existsByIncidente_IdAndCicloAndDenunciante_Id(incidente.getId(), incidente.getCiclo(), actor.id()))
-            return new DenunciaConfirmacion("YA_DENUNCIADO", "Ya registramos tu denuncia para esta revisión.", false, false, false);
         incidente.registrarDenuncia();
         denuncias.saveAndFlush(new DenunciaExperiencia(incidente, usuarios.getReferenceById(actor.id()),
                 datos.motivo(), datos.detalle(), texto(publicacion, comentario), huella, version(publicacion, comentario)));
@@ -96,7 +108,25 @@ public class IncidenteExperienciaService {
     public IndicadoresIncidentes indicadores(LoginRespuesta actor) {
         exigirAdmin(actor);
         var datos = incidentes.indicadoresGlobales();
-        return new IndicadoresIncidentes(datos.getAbiertos(), datos.getEnRevision(), datos.getCerrados(), datos.getPendientesAtencion());
+        var decisiones = new ArrayList<ConteoDecisionIa>();
+        evaluacionesIa.resumirDecisionesAdmin().forEach(fila -> decisiones.add(conteoDecision("OpenAI", fila)));
+        contextuales.resumirDecisionesAdmin().forEach(fila -> decisiones.add(conteoDecision("Groq", fila)));
+        var motivos = new ArrayList<ConteoMotivoIa>();
+        evaluacionesIa.resumirCategoriasAdmin().forEach(fila -> motivos.add(
+                new ConteoMotivoIa("OpenAI", fila[0].toString(), ((Number) fila[1]).longValue())));
+        contextuales.resumirCategoriasAdmin(EvaluacionContextualGroq.Estado.COMPLETADA).forEach(fila -> motivos.add(
+                new ConteoMotivoIa("Groq", fila[0].toString(), ((Number) fila[1]).longValue())));
+        var acciones = eventos.resumirAccionesAdmin().stream().map(fila -> new ConteoAccionModeracion(
+                fila[0].toString(), fila[1].toString(), ((Number) fila[2]).longValue())).toList();
+        var resoluciones = incidentes.resumirResolucionesAdmin(Estado.CERRADO).stream().map(fila ->
+                new ConteoResolucionModeracion((Resolucion) fila[0], ((Number) fila[1]).longValue())).toList();
+        return new IndicadoresIncidentes(datos.getAbiertos(), datos.getEnRevision(), datos.getCerrados(),
+                datos.getPendientesAtencion(), new ReporteModeracion(java.time.Instant.now(), decisiones, motivos, acciones, resoluciones));
+    }
+
+    private static ConteoDecisionIa conteoDecision(String proveedor, Object[] fila) {
+        return new ConteoDecisionIa(proveedor, fila[0].toString(), fila[1] == null ? null : fila[1].toString(),
+                ((Number) fila[2]).longValue());
     }
 
     @Transactional(readOnly = true)
@@ -182,6 +212,30 @@ public class IncidenteExperienciaService {
                 e.getVersionContenido(), e.getCreadaEn())));
     }
 
+    public IncidenteDetalle ocultarTemporalmente(Long id, @Valid OcultacionTemporalSolicitud datos, LoginRespuesta actor) {
+        exigirAdmin(actor); PropiedadPublicacionService.validarId(id);
+        Long publicacionId = incidentes.buscarPublicacionId(id).orElseThrow(IncidenteExperienciaService::noEncontrado);
+        bloqueos.bloquear(publicacionId);
+        var incidente = buscar(id);
+        var p = incidente.getPublicacion(); var c = incidente.getComentario();
+        if (incidente.getVersion() != datos.version() || version(p, c) != datos.versionContenido())
+            throw error(HttpStatus.CONFLICT, "El incidente o el contenido cambió. Actualiza antes de continuar.");
+        if (incidente.getEstado() == Estado.CERRADO
+                || denuncias.countByIncidente_IdAndCiclo(id, incidente.getCiclo()) == 0 || !visible(p, c))
+            throw error(HttpStatus.CONFLICT,
+                    "Solo puede ocultarse temporalmente contenido público con una denuncia de usuario en el ciclo abierto actual.");
+        var solicitud = new ModeracionSolicitud(true, datos.versionContenido(), "Ocultación temporal por denuncia de usuario");
+        if (c == null) moderacion.publicacion(publicacionId, solicitud, actor);
+        else moderacion.comentario(publicacionId, c.getId(), solicitud, actor);
+        Estado anterior = incidente.getEstado();
+        incidente.revisar();
+        evento(incidente, actor, Origen.ADMIN, Accion.EN_REVISION, anterior,
+                "Ocultación temporal por denuncia de usuario; pendiente de resolución definitiva. "
+                        + "No confirma infracción, no elimina contenido ni libera la reserva.");
+        incidentes.flush();
+        return detalle(incidente);
+    }
+
     public IncidenteDetalle gestionar(Long id, @Valid GestionSolicitud datos, LoginRespuesta actor) {
         exigirAdmin(actor); PropiedadPublicacionService.validarId(id);
         Long publicacionId = incidentes.buscarPublicacionId(id).orElseThrow(IncidenteExperienciaService::noEncontrado);
@@ -192,40 +246,72 @@ public class IncidenteExperienciaService {
         var comentario = incidente.getComentario();
         if (incidente.getVersion() != datos.version() || version(publicacion, comentario) != datos.versionContenido())
             throw error(HttpStatus.CONFLICT, "El incidente o el contenido cambió. Actualiza antes de continuar.");
-        if (incidente.getEstado() == Estado.CERRADO)
-            throw error(HttpStatus.CONFLICT, "El incidente ya está cerrado.");
-        if (datos.estado() == Estado.ABIERTO)
-            throw error(HttpStatus.BAD_REQUEST, "Selecciona EN_REVISION o CERRADO.");
-        boolean eliminado = eliminado(publicacion, comentario);
-        if (datos.estado() == Estado.CERRADO) {
-            if (datos.resolucion() == null || datos.nota() == null || datos.nota().isBlank())
-                throw error(HttpStatus.BAD_REQUEST, "Indica la resolución y su motivo.");
-            if ((datos.resolucion() == Resolucion.CONTENIDO_ELIMINADO) != eliminado)
-                throw error(HttpStatus.CONFLICT, "La resolución debe corresponder al estado de eliminación actual.");
-            if (datos.resolucion() == Resolucion.SIN_INFRACCION && Boolean.TRUE.equals(datos.oculto()))
-                throw error(HttpStatus.BAD_REQUEST, "No se puede ocultar contenido al resolver sin infracción.");
-        } else if (datos.resolucion() != null) {
-            throw error(HttpStatus.BAD_REQUEST, "La resolución solo se indica al cerrar el incidente.");
-        }
-        if (datos.oculto() != null) {
-            if (eliminado) throw error(HttpStatus.CONFLICT, "No se puede restaurar ni ocultar contenido eliminado.");
-            var solicitud = new ModeracionSolicitud(datos.oculto(), datos.versionContenido());
-            if (comentario == null) moderacion.publicacion(publicacionId, solicitud, actor);
-            else moderacion.comentario(publicacionId, comentario.getId(), solicitud, actor);
-        }
+        if (datos.resolucion() != Resolucion.INFRACCION_CONFIRMADA && datos.resolucion() != Resolucion.SIN_INFRACCION)
+            throw error(HttpStatus.BAD_REQUEST, "Selecciona confirmar o descartar la infracción.");
+        boolean confirmar = datos.resolucion() == Resolucion.INFRACCION_CONFIRMADA;
+        if (confirmar && (datos.motivo() == null || datos.motivo() == DenunciaExperiencia.Motivo.OTRO))
+            throw error(HttpStatus.BAD_REQUEST, "Selecciona un motivo predefinido de retiro.");
+        if (!confirmar && datos.motivo() != null)
+            throw error(HttpStatus.BAD_REQUEST, "Descartar no admite un motivo de sanción.");
+        boolean cerrado = incidente.getEstado() == Estado.CERRADO;
+        if (cerrado != datos.correccionExcepcional())
+            throw error(HttpStatus.CONFLICT, cerrado ? "La resolución cerrada requiere corrección excepcional explícita."
+                    : "El incidente no está cerrado; utiliza la resolución normal.");
+        boolean eliminadoObjetivo = comentario == null ? publicacion.getEliminadaEn() != null : comentario.getEliminadaEn() != null;
+        // La evidencia del último cierre acredita quién retiró exactamente esta versión.
+        // Nunca convertir un borrado del autor o un histórico sin esa evidencia en una restauración.
+        boolean retiroAdminAcreditado = cerrado && eliminadoObjetivo && eventos
+                .findFirstByIncidente_IdAndCicloAndAccionOrderByCreadaEnDescIdDesc(incidente.getId(), incidente.getCiclo(), Accion.CERRADO)
+                .filter(e -> e.getOrigen() == Origen.ADMIN && e.getActor() != null
+                        && e.getResolucion() == Resolucion.INFRACCION_CONFIRMADA
+                        && e.getDetalle() != null && e.getDetalle().startsWith(RETIRO_ADMIN)
+                        && e.getVersionContenido() == version(publicacion, comentario)
+                        && e.getHuellaContenido().equals(huellas.calcular(publicacion, comentario))).isPresent();
         Estado anterior = incidente.getEstado();
-        if (datos.estado() == Estado.CERRADO) {
-            if (!eliminado && datos.resolucion() == Resolucion.SIN_INFRACCION)
-                moderacion.aprobarRetencion(publicacion, comentario, actor);
-            incidente.cerrar(datos.resolucion(), huellas.calcular(publicacion, comentario),
-                    version(publicacion, comentario), oculto(publicacion, comentario));
-            evento(incidente, actor, Origen.ADMIN, Accion.CERRADO, anterior, datos.nota().strip());
-        } else {
-            incidente.revisar();
-            evento(incidente, actor, Origen.ADMIN, Accion.EN_REVISION, anterior, datos.nota());
+        if (cerrado) {
+            incidente.reabrir();
+            evento(incidente, actor, Origen.ADMIN, Accion.REABIERTO, anterior,
+                    "Corrección excepcional ADMIN de resolución anterior; no altera por sí sola el contenido.");
+            anterior = incidente.getEstado();
+        }
+        boolean ocultoAnterior = oculto(publicacion, comentario);
+        boolean retiroNuevo = false;
+        String motivo = confirmar ? motivoRetiro(datos.motivo()) : "Infracción descartada por ADMIN";
+        if (confirmar) retiroNuevo = moderacion.retirarPorAdmin(publicacion, comentario, actor);
+        else moderacion.descartarPorAdmin(publicacion, comentario, actor, retiroAdminAcreditado);
+        incidente.cerrar(datos.resolucion(), huellas.calcular(publicacion, comentario),
+                version(publicacion, comentario), confirmar);
+        String detalleResolucion = confirmar
+                ? (retiroNuevo || retiroAdminAcreditado ? RETIRO_ADMIN : "Confirmación sobre contenido previamente eliminado; ")
+                    + "motivo: " + motivo + "; evidencia e historial conservados."
+                    + (comentario == null ? " La eliminación lógica libera la reserva." : " Retiro del comentario, sin afectar la reserva.")
+                : "Infracción descartada; sin sanción. " + (retiroAdminAcreditado
+                    ? "Retiro ADMIN corregido; visibilidad sujeta a las demás condiciones."
+                    : "No revierte eliminaciones ajenas a esta decisión; visibilidad sujeta al contexto.");
+        var cierre = eventos.saveAndFlush(new EventoModeracionExperiencia(publicacion, comentario, incidente,
+                usuarios.getReferenceById(actor.id()), Origen.ADMIN, Accion.CERRADO, anterior, detalleResolucion,
+                texto(publicacion, comentario), huellas.calcular(publicacion, comentario), version(publicacion, comentario),
+                ocultoAnterior, oculto(publicacion, comentario)));
+        if (retiroNuevo) {
+            Long autorId = comentario == null ? publicacion.getReserva().getCliente().getId() : comentario.getAutor().getId();
+            notificaciones.generar(autorId, "MODERACION_RETIRADO:" + cierre.getId(), "MODERACION_OCULTADO",
+                    "El equipo de SeaTour ha retirado tu contenido",
+                    TextoNotificacionModeracion.mensajeRetiro(publicacion, comentario, motivo));
         }
         incidentes.flush();
         return detalle(incidente);
+    }
+
+    private static String motivoRetiro(DenunciaExperiencia.Motivo motivo) {
+        return switch (motivo) {
+            case SPAM -> "Spam";
+            case ACOSO -> "Acoso";
+            case ODIO -> "Lenguaje de odio";
+            case VIOLENCIA -> "Violencia";
+            case CONTENIDO_SEXUAL -> "Contenido sexual";
+            case FRAUDE -> "Fraude";
+            case OTRO -> throw error(HttpStatus.BAD_REQUEST, "Selecciona un motivo predefinido.");
+        };
     }
 
     /** Sin denunciante ficticio ni notificaciones; comparte agrupación y ciclos con las denuncias. */
@@ -233,7 +319,10 @@ public class IncidenteExperienciaService {
         registrarRevisionIA(evaluacion, "Evaluación automática: requiere revisión humana; no altera visibilidad.");
     }
     public void registrarResultadoContextualIA(EvaluacionModeracionIA evaluacion, Long contextualId,
-            EvaluacionModeracionIA.Decision decisionFinal) {
+            EvaluacionModeracionIA.Decision decisionFinal, boolean bloqueoAplicado) {
+        // La ocultación efectiva ya cierra y audita el incidente dentro de su transacción.
+        // No añadir EN_REVISION ni sustituir la resolución por IA después del cierre.
+        if (bloqueoAplicado) return;
         // Aprobación registrada en la evaluación hija; no forzar revisión ni cerrar denuncias/ADMIN.
         if (decisionFinal == EvaluacionModeracionIA.Decision.APROBADO) return;
         registrarRevisionIA(evaluacion, "Análisis contextual Groq #" + contextualId
@@ -253,7 +342,9 @@ public class IncidenteExperienciaService {
         var incidente = (c == null ? incidentes.findByPublicacion_IdAndComentarioIsNull(p.getId())
                 : incidentes.findByComentario_Id(c.getId())).orElse(null);
         if (incidente != null && incidente.getEstado() == Estado.CERRADO && huella.equals(incidente.getHuellaRevisada())) {
-            evaluacion.omitirAccion("RESOLUCION_ADMIN_VIGENTE");
+            boolean cierreIa = eventos.existsByIncidente_IdAndCicloAndAccionAndOrigen(
+                    incidente.getId(), incidente.getCiclo(), Accion.CERRADO, Origen.IA);
+            evaluacion.omitirAccion(cierreIa ? "RESOLUCION_IA_VIGENTE" : "RESOLUCION_ADMIN_VIGENTE");
             return;
         }
         Estado anterior = incidente == null ? null : incidente.getEstado();
@@ -311,7 +402,23 @@ public class IncidenteExperienciaService {
                 denunciasCiclo, denunciasTotal,
                 i.getCreadaEn(), i.getActualizadaEn(), i.getCerradaEn(),
                 c == null ? referencia(p) : referencia(c), referencia(p),
-                c == null || c.getPrincipal() == null ? null : referencia(c.getPrincipal()));
+                c == null || c.getPrincipal() == null ? null : referencia(c.getPrincipal()),
+                ocultadoAutomaticamenteIa(p, c), cierreAutomaticoIa(i));
+    }
+    private boolean cierreAutomaticoIa(IncidenteExperiencia i) {
+        return i.getEstado() == Estado.CERRADO && eventos
+                .findFirstByIncidente_IdAndCicloAndAccionOrderByCreadaEnDescIdDesc(i.getId(), i.getCiclo(), Accion.CERRADO)
+                .filter(e -> e.getOrigen() == Origen.IA).isPresent();
+    }
+    private boolean ocultadoAutomaticamenteIa(PublicacionExperiencia p, ComentarioExperiencia c) {
+        if (!oculto(p, c) || eliminado(p, c)) return false;
+        var acciones = java.util.List.of(Accion.OCULTADO, Accion.RESTAURADO);
+        var ultima = c == null
+                ? eventos.findFirstByPublicacion_IdAndComentarioIsNullAndAccionInOrderByCreadaEnDescIdDesc(p.getId(), acciones)
+                : eventos.findFirstByComentario_IdAndAccionInOrderByCreadaEnDescIdDesc(c.getId(), acciones);
+        // Los eventos posteriores de revisión no sustituyen a la última acción de visibilidad.
+        return ultima.filter(e -> e.getAccion() == Accion.OCULTADO && e.getOrigen() == Origen.IA
+                && Boolean.TRUE.equals(e.getOcultoNuevo())).isPresent();
     }
     private static ReferenciaContenido referencia(PublicacionExperiencia p) {
         return new ReferenciaContenido(p.getId(), p.getReserva().getCliente().getNombre(),

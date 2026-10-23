@@ -51,8 +51,13 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/usuarios").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/publico/reservas/consulta").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/publico/reservas/consulta").permitAll()
+                        .requestMatchers("/api/publico/reservas", "/api/publico/reservas/**").denyAll()
 
                         .requestMatchers("/api/admin/experiencias", "/api/admin/experiencias/**").hasRole("ADMIN")
+                        // Antes del patrón público /{id}: la actividad pertenece solo al CLIENTE autenticado.
+                        .requestMatchers("/api/experiencias/mi-actividad", "/api/experiencias/reservas-disponibles").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.GET, "/api/experiencias", "/api/experiencias/tours-mas-compartidos", "/api/experiencias/{id}",
                                 "/api/experiencias/autores/{autorId}/avatar",
                                 "/api/experiencias/{id}/comentarios",

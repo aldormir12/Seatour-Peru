@@ -6,9 +6,11 @@ import {
   effect,
   untracked,
   inject,
+  linkedSignal,
   signal
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CalendarioSalidas } from './calendario-salidas';
 import { forkJoin, of } from 'rxjs';
 import { ModoDemoService } from '../../services/modo-demo.service';
 
@@ -54,7 +56,8 @@ interface FormularioSalida {
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    CalendarioSalidas
   ],
   templateUrl: './admin-salidas.html',
   styleUrl: './admin-salidas.css'
@@ -370,23 +373,39 @@ export class AdminSalidas {
     signal('');
 
   readonly vista =
-    signal<'ACTIVAS' | 'HISTORIAL' | 'DEMO'>(
-      'ACTIVAS'
+    signal<'CALENDARIO' | 'ACTIVAS' | 'HISTORIAL' | 'DEMO'>(
+      'CALENDARIO'
     );
 
+  readonly pestanas = [
+    { id: 'CALENDARIO', titulo: 'Calendario' },
+    { id: 'ACTIVAS', titulo: 'Activas' },
+    { id: 'HISTORIAL', titulo: 'Historial' }
+  ] as const;
+  readonly pestanaActiva = computed(() => this.vista() === 'DEMO' ? 'ACTIVAS' : this.vista());
 
   cambiarVista(
-    vista: 'ACTIVAS' | 'HISTORIAL' | 'DEMO'
+    vista: 'CALENDARIO' | 'ACTIVAS' | 'HISTORIAL' | 'DEMO'
   ): void {
 
     if (this.vista() === vista) {
       return;
     }
 
+    // Selección local: conserva filtros y reutiliza los datos ya cargados.
     this.vista.set(vista);
+  }
 
-    this.filtroEstado.set('TODOS');
-    if (vista === 'ACTIVAS') this.filtroFecha.set(this.fechaMinima);
+  navegarPestanas(evento: KeyboardEvent): void {
+    const actual = this.pestanas.findIndex(pestana => pestana.id === this.pestanaActiva());
+    const indice = evento.key === 'Home' ? 0 : evento.key === 'End' ? this.pestanas.length - 1
+      : evento.key === 'ArrowRight' ? (actual + 1) % this.pestanas.length
+      : evento.key === 'ArrowLeft' ? (actual + this.pestanas.length - 1) % this.pestanas.length : -1;
+    if (indice < 0) return;
+    evento.preventDefault();
+    const pestana = this.pestanas[indice];
+    this.cambiarVista(pestana.id);
+    (evento.currentTarget as HTMLElement).ownerDocument.getElementById('salidas-tab-' + pestana.id)?.focus();
   }
 
   readonly filtroFecha = signal(this.fechaMinima);
@@ -414,6 +433,38 @@ export class AdminSalidas {
 
   readonly filtroEmbarcacion =
     signal<number | null>(null);
+
+  // Calendario admite todos los estados; Historial conserva su propio selector.
+  readonly filtroEstadoCalendario = signal<'TODOS' | EstadoSalida>('TODOS');
+  readonly estadosCalendario: EstadoSalida[] = [
+    'PROGRAMADA', 'EN_CURSO', 'COMPLETADA', 'CANCELADA', 'NO_REALIZADA'
+  ];
+  readonly hayFiltrosCalendario = computed(() => !!(
+    this.normalizar(this.busqueda()) || this.filtroTour() || this.filtroEmbarcacion()
+    || this.filtroEstadoCalendario() !== 'TODOS'
+  ));
+  readonly salidasCalendario = computed(() => {
+    const texto = this.normalizar(this.busqueda());
+    const tour = this.filtroTour();
+    const embarcacion = this.filtroEmbarcacion();
+    const estado = this.filtroEstadoCalendario();
+    return this.salidasNormales().filter(salida =>
+      (!texto || this.normalizar(salida.tourNombre).includes(texto)
+        || this.normalizar(salida.embarcacionNombre).includes(texto))
+      && (!tour || salida.tourId === tour)
+      && (!embarcacion || salida.embarcacionId === embarcacion)
+      && (estado === 'TODOS' || salida.estado === estado)
+    );
+  });
+  // También permitir seleccionar tours/embarcaciones históricos presentes en las salidas.
+  readonly toursCalendario = computed(() => Array.from(new Map([
+    ...this.tours().map(t => [t.id, { id: t.id, nombre: t.nombre }] as const),
+    ...this.salidasNormales().map(s => [s.tourId, { id: s.tourId, nombre: s.tourNombre }] as const)
+  ]).values()));
+  readonly embarcacionesCalendario = computed(() => Array.from(new Map([
+    ...this.embarcaciones().map(e => [e.id, { id: e.id, nombre: e.nombre }] as const),
+    ...this.salidasNormales().map(s => [s.embarcacionId, { id: s.embarcacionId, nombre: s.embarcacionNombre }] as const)
+  ]).values()));
 
 
   formulario: FormularioSalida =
@@ -509,6 +560,8 @@ export class AdminSalidas {
       const vista =
         this.vista();
 
+      if (vista === 'CALENDARIO') return [];
+
       const texto =
         this.normalizar(
           this.busqueda()
@@ -560,7 +613,8 @@ export class AdminSalidas {
 
 
           const coincideEstado =
-            vista === 'ACTIVAS' || estado === 'TODOS' ||
+            // Demo no tiene selector de estado; no heredar el filtro del Historial.
+            vista === 'ACTIVAS' || vista === 'DEMO' || estado === 'TODOS' ||
             salida.estado === estado;
 
           const coincideFecha = vista !== 'ACTIVAS' || !fecha || salida.fecha === fecha;
@@ -591,6 +645,56 @@ export class AdminSalidas {
 
 
 
+
+  readonly registrosPorPagina = 10;
+  private readonly paginaSolicitada = linkedSignal({
+    source: () => ({
+      vista: this.vista(),
+      busqueda: this.busqueda(),
+      tour: this.filtroTour(),
+      embarcacion: this.filtroEmbarcacion(),
+      estado: this.vista() === 'HISTORIAL' ? this.filtroEstado() : 'TODOS',
+      fecha: this.vista() === 'ACTIVAS' ? this.filtroFecha() : ''
+    }),
+    computation: () => 1
+  });
+  readonly paginasSalidas = computed(() => Math.max(1,
+    Math.ceil(this.salidasFiltradas().length / this.registrosPorPagina)));
+  // Ajustar también al reducirse la lista tras una operación en la última página.
+  readonly paginaSalidas = computed(() => Math.min(this.paginaSolicitada(), this.paginasSalidas()));
+  readonly desdeSalida = computed(() => this.salidasFiltradas().length
+    ? (this.paginaSalidas() - 1) * this.registrosPorPagina + 1 : 0);
+  readonly hastaSalida = computed(() => Math.min(
+    this.paginaSalidas() * this.registrosPorPagina, this.salidasFiltradas().length));
+  readonly salidasPaginadas = computed(() => this.salidasFiltradas().slice(
+    (this.paginaSalidas() - 1) * this.registrosPorPagina,
+    this.paginaSalidas() * this.registrosPorPagina));
+
+  cambiarPaginaSalidas(pagina: number): void {
+    this.paginaSolicitada.set(Math.max(1, Math.min(pagina, this.paginasSalidas())));
+  }
+
+  capacidadSalida(salida: SalidaProgramada): number {
+    return this.embarcaciones().find(e => e.id === salida.embarcacionId)?.capacidad
+      ?? salida.cuposDisponibles + salida.pasajerosReservados;
+  }
+
+  async ejecutarAccionSalida(
+    salida: SalidaProgramada,
+    accion: 'EDITAR' | 'EMBARCACION' | 'CANCELAR' | 'ELIMINAR' | 'INICIAR' | 'COMPLETAR',
+    antesDeAccion?: () => Promise<boolean>
+  ): Promise<void> {
+    // Secuenciar únicamente la presentación: las operaciones conservan sus validaciones.
+    if (antesDeAccion && !(await antesDeAccion())) return;
+    switch (accion) {
+      case 'EDITAR': this.abrirEditar(salida); break;
+      case 'EMBARCACION': this.abrirCambioEmbarcacion(salida); break;
+      case 'CANCELAR': void this.cancelar(salida); break;
+      case 'ELIMINAR': void this.eliminar(salida); break;
+      case 'INICIAR': void this.iniciar(salida); break;
+      case 'COMPLETAR': void this.completar(salida); break;
+    }
+  }
 
   private cargaActual = 0;
 

@@ -5,9 +5,12 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.*;
 import java.util.Optional;
+import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
 public interface IncidenteExperienciaRepository extends JpaRepository<IncidenteExperiencia, Long>, JpaSpecificationExecutor<IncidenteExperiencia> {
+    @Query("select i.resolucion, count(i) from IncidenteExperiencia i where i.estado = :estado and i.resolucion is not null group by i.resolucion order by i.resolucion")
+    List<Object[]> resumirResolucionesAdmin(@Param("estado") IncidenteExperiencia.Estado estado);
     @Override
     @EntityGraph(attributePaths = {"publicacion.reserva.cliente", "comentario.autor", "comentario.principal.autor"})
     Page<IncidenteExperiencia> findAll(Specification<IncidenteExperiencia> filtro, Pageable pagina);

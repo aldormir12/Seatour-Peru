@@ -21,6 +21,15 @@ public class ElegibilidadExperienciaService {
         this.publicaciones = publicaciones;
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<Long> reservasDisponibles(LoginRespuesta actor) {
+        if (actor == null || actor.id() == null)
+            throw error(HttpStatus.UNAUTHORIZED, "Inicia sesión para publicar");
+        if (!"CLIENTE".equals(actor.rol()))
+            throw error(HttpStatus.FORBIDDEN, "Solo los clientes pueden publicar experiencias");
+        return reservas.idsDisponiblesParaExperiencia(actor.id());
+    }
+
     /**
      * El futuro servicio de creación debe invocarlo dentro de su transacción de escritura
      * y persistir antes de confirmar: así conserva el bloqueo hasta crear la publicación.

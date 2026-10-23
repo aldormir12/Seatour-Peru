@@ -12,6 +12,7 @@ import type {
 } from '../../services/experiencias/experiencias-incidentes.models';
 import { errorExperiencias } from '../../services/experiencias/experiencias-error';
 import { ToastService } from '../../services/toast.service';
+import { estadoDelCaso, visibilidadDelContenido, origenComprensible } from './moderacion-presentacion';
 
 type EstadoFiltro = EstadoIncidente | 'PENDIENTES' | '';
 
@@ -24,6 +25,9 @@ type EstadoFiltro = EstadoIncidente | 'PENDIENTES' | '';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminModeracion implements OnInit {
+  readonly estadoDelCaso = estadoDelCaso;
+  readonly origenComprensible = origenComprensible;
+  readonly visibilidadDelContenido = visibilidadDelContenido;
   private readonly api = inject(ExperienciasIncidentesService);
   private readonly toast = inject(ToastService);
   private readonly ruta = inject(ActivatedRoute);
@@ -70,6 +74,47 @@ export class AdminModeracion implements OnInit {
     return this.origen() !== (aplicados['origen'] ?? '') || this.desdeFecha() !== (aplicados['desde'] ?? '') || this.hastaFecha() !== (aplicados['hasta'] ?? '');
   });
   readonly indicadores = signal<IndicadoresIncidentes | null>(null);
+  readonly resumenReporte = computed(() => {
+    const reporte = this.indicadores()?.reporte;
+    if (!reporte) return [];
+    const acciones = (origen: string, accion: string) => reporte.acciones
+      .filter(fila => fila.origen === origen && fila.accion === accion).reduce((total, fila) => total + fila.total, 0);
+    return [
+      { titulo: 'Evaluaciones OpenAI', valor: reporte.decisiones.filter(f => f.proveedor === 'OpenAI').reduce((t, f) => t + f.total, 0) },
+      { titulo: 'Análisis Groq', valor: reporte.decisiones.filter(f => f.proveedor === 'Groq').reduce((t, f) => t + f.total, 0) },
+      { titulo: 'Denuncias registradas en auditoría', valor: acciones('USUARIO', 'DENUNCIA_REGISTRADA') },
+      { titulo: 'Bloqueos automáticos ejecutados', valor: acciones('IA', 'OCULTADO') },
+      { titulo: 'Ocultaciones manuales (incluye temporales)', valor: acciones('ADMIN', 'OCULTADO') },
+      { titulo: 'Restauraciones o liberaciones manuales', valor: acciones('ADMIN', 'RESTAURADO') },
+      { titulo: 'Cierres manuales (confirmados y descartados)', valor: acciones('ADMIN', 'CERRADO') }
+    ];
+  });
+
+  etiquetaReporte(valor: string | null): string {
+    if (valor === null) return 'Sin decisión';
+    const etiquetas: Record<string, string> = {
+      APROBADO: 'Aprobado', REVISION: 'Revisión', BLOQUEADO: 'Infracción señalada',
+      PENDIENTE: 'Pendiente', EN_PROCESO: 'En proceso', COMPLETADA: 'Completada', OBSOLETA: 'Obsoleta',
+      ADMIN_PRIORITARIO: 'Prioridad del moderador', SUSPENDIDA: 'Suspendida',
+      AMENAZA_DIRECTA: 'Amenaza directa', ACOSO_GRAVE: 'Acoso grave', INSULTO_PERSONAL_GRAVE: 'Insulto personal grave',
+      CITA_DENUNCIA: 'Cita o denuncia', ACOSO: 'Acoso',
+      CRITICA_LEGITIMA: 'Crítica legítima', HUMOR_FIGURADO: 'Humor figurado',
+      INTIMIDACION_AMBIGUA: 'Intimidación ambigua', LEGITIMO: 'Legítimo', OTRO: 'Otro',
+      harassment: 'Acoso', 'harassment/threatening': 'Acoso con amenaza', hate: 'Odio',
+      'hate/threatening': 'Odio con amenaza', illicit: 'Actividad ilícita', 'illicit/violent': 'Actividad ilícita violenta',
+      'self-harm': 'Autolesión', 'self-harm/intent': 'Intención de autolesión',
+      'self-harm/instructions': 'Instrucciones de autolesión', sexual: 'Contenido sexual',
+      'sexual/minors': 'Contenido sexual con menores', violence: 'Violencia', 'violence/graphic': 'Violencia gráfica'
+    };
+    return etiquetas[valor] ?? valor;
+  }
+
+  accionReporte(origen: OrigenEventoModeracion, accion: string): string {
+    if (origen === 'IA' && accion === 'OCULTADO') return 'Bloqueo automático ejecutado';
+    const etiquetas: Record<string, string> = { OCULTADO: 'Ocultación', RESTAURADO: 'Restauración o liberación preventiva',
+      CERRADO: 'Cierre', EN_REVISION: 'Paso a revisión', ABIERTO: 'Apertura', REABIERTO: 'Reapertura', DENUNCIA_REGISTRADA: 'Denuncia registrada', EVIDENCIA_REVELADA: 'Consulta explícita de evidencia original' };
+    return etiquetas[accion] ?? accion;
+  }
   readonly cargandoIndicadores = signal(false);
   readonly errorIndicadores = signal('');
   readonly tarjetasIndicadores = computed(() => {
@@ -109,7 +154,7 @@ export class AdminModeracion implements OnInit {
     { valor: 'PUBLICACION', etiqueta: 'Publicaciones' }, { valor: 'COMENTARIO', etiqueta: 'Comentarios' }, { valor: 'RESPUESTA', etiqueta: 'Respuestas' }
   ];
   readonly origenes: ReadonlyArray<{ valor: OrigenEventoModeracion; etiqueta: string }> = [
-    { valor: 'USUARIO', etiqueta: 'Usuario' }, { valor: 'ADMIN', etiqueta: 'ADMIN' }, { valor: 'SISTEMA', etiqueta: 'Sistema' }, { valor: 'IA', etiqueta: 'IA' }
+    { valor: 'USUARIO', etiqueta: 'Denuncia de usuario' }, { valor: 'ADMIN', etiqueta: 'Intervención del moderador' }, { valor: 'SISTEMA', etiqueta: 'Sistema' }, { valor: 'IA', etiqueta: 'Revisión automática' }
   ];
   readonly etiquetasEstado: Record<EstadoIncidente, string> = {
     ABIERTO: 'Abierto', EN_REVISION: 'En revisión', CERRADO: 'Cerrado'
@@ -271,7 +316,7 @@ export class AdminModeracion implements OnInit {
 
   cambiarPagina(direccion: -1 | 1): void {
     const datos = this.resultado();
-    if (!datos || this.cargando() || (direccion === -1 ? datos.pagina === 0 : !datos.haySiguiente)) return;
+    if (!datos || this.cargando() || this.paginas() <= 1 || (direccion === -1 ? datos.pagina === 0 : !datos.haySiguiente || datos.pagina + 1 >= this.paginas())) return;
     this.irPagina(datos.pagina + direccion);
   }
 

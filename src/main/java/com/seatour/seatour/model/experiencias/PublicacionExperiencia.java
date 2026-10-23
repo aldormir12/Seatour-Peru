@@ -45,6 +45,10 @@ public class PublicacionExperiencia {
     public void eliminar() {
         if (eliminadaEn == null) eliminadaEn = actualizadaEn = Instant.now();
     }
+    /** Solo tras acreditar un retiro ADMIN y comprobar que la reserva continúa libre. */
+    public void corregirRetiroAdministrativo() {
+        eliminadaEn = null; actualizadaEn = Instant.now();
+    }
     public void cambiarVisibilidad(boolean oculta) {
         this.oculta = oculta;
         actualizadaEn = Instant.now();

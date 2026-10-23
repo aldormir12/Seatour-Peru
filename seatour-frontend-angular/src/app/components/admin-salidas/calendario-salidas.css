@@ -1,0 +1,134 @@
+:host { display: block; min-width: 0; max-width: 100%; font-family: inherit; container-type: inline-size; }
+.calendario { color: #334155; }
+.calendario-cabecera { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.25rem 1.25rem .75rem; }
+h2 { margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a; }
+.calendario-cabecera p { margin: .25rem 0 0; font-size: .75rem; color: #64748b; }
+.calendario-navegacion { display: flex; gap: .375rem; }
+.calendario-barra { display: flex; flex-wrap: wrap; align-items: start; gap: .75rem; padding: 0 1.25rem 1rem; }
+.calendario-filtros { flex: 1 1 100%; min-width: 0; }
+.calendario-navegacion button { min-height: 2.5rem; min-width: 2.5rem; padding: .5rem .75rem; border: 1px solid #e2e8f0; border-radius: .75rem; background: #fff; font-size: .8125rem; font-weight: 600; color: #0369a1; cursor: pointer; }
+.calendario-navegacion button:hover { background: #f0f9ff; }
+.calendario-navegacion svg { width: 1rem; height: 1rem; }
+button:focus-visible, article:focus-visible, .calendario-scroll:focus-visible { outline: 2px solid #0284c7; outline-offset: -2px; }
+.calendario-leyenda { display: flex; flex-wrap: wrap; gap: .375rem; padding: 0 1.25rem; }
+.calendario-badge { display: inline-block; width: fit-content; padding: .125rem .4375rem; border-radius: 999px; font-size: .625rem; line-height: 1.5; font-weight: 700; }
+[data-estado="PROGRAMADA"] { --tinta: #0369a1; --fondo: #f0f9ff; --borde: #7dd3fc; }
+[data-estado="EN_CURSO"] { --tinta: #b45309; --fondo: #fffbeb; --borde: #fcd34d; }
+[data-estado="COMPLETADA"] { --tinta: #047857; --fondo: #ecfdf5; --borde: #6ee7b7; }
+[data-estado="CANCELADA"] { --tinta: #b91c1c; --fondo: #fef2f2; --borde: #fca5a5; }
+[data-estado="NO_REALIZADA"] { --tinta: #475569; --fondo: #f1f5f9; --borde: #cbd5e1; }
+.calendario-badge { color: var(--tinta); background: var(--fondo); border: 1px solid var(--borde); }
+.calendario-resumen { margin: 0; padding: .75rem 1.25rem; font-size: .75rem; color: #64748b; }
+.calendario-scroll { max-height: 650px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid #e2e8f0; }
+.calendario-distribucion { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.calendario-distribucion > * { min-width: 0; }
+.calendario-grilla { display: grid; width: 100%; min-width: max-content; isolation: isolate; }
+.calendario-esquina, .calendario-dia { position: sticky; top: 0; z-index: 3; height: 90px; border: 0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.calendario-esquina { left: 0; z-index: 5; padding-top: 2rem; text-align: center; font-size: .625rem; color: #64748b; }
+.calendario-dia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; cursor: pointer; color: #475569; }
+.calendario-dia > span { font-size: .6875rem; text-transform: capitalize; }
+.calendario-dia strong { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; font-size: 1rem; }
+.calendario-dia small { font-size: .625rem; color: #64748b; }
+.calendario-dia.es-hoy strong { background: #0284c7; color: #fff; }
+.calendario-dia.seleccionado { background: #f0f9ff; box-shadow: inset 0 -3px #0284c7; }
+.calendario-dia:hover { background: #f0f9ff; }
+.calendario-horas { position: sticky; left: 0; z-index: 2; background: #fff; border-right: 1px solid #e2e8f0; }
+.calendario-horas span { position: absolute; right: .5rem; padding-top: .25rem; font-size: .625rem; color: #64748b; font-variant-numeric: tabular-nums; }
+.calendario-columna { position: relative; border-right: 1px solid #e2e8f0; background-color: #fff; background-image: repeating-linear-gradient(to bottom, #e2e8f0 0, #e2e8f0 1px, transparent 1px, transparent 80px); }
+.calendario-columna.es-hoy { background-color: #f8fcff; }
+.calendario-columna.seleccionada { background-color: #f0f9ff; }
+/* La altura de tarjeta es espacio de lectura, no una duración estimada del tour. */
+.calendario-salida { box-sizing: border-box; position: absolute; padding: .5rem; border: 1px solid var(--borde); border-left: 3px solid var(--tinta); border-radius: .625rem; background: var(--fondo); box-shadow: 0 1px 2px #0f172a0a; overflow-wrap: anywhere; cursor: pointer; }
+.calendario-salida[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tinta); }
+.calendario-salida-hora { font-size: .75rem; font-weight: 800; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.calendario-salida h3 { margin: .25rem 0 .125rem; font-size: .75rem; font-weight: 700; line-height: 1.35; color: #0f172a; }
+.calendario-salida p { margin: 0; font-size: .6875rem; line-height: 1.35; color: #475569; }
+.calendario-panel-dia { display: none; border-top: 1px solid #e2e8f0; background: #f8fafc; padding: 1rem; overflow-wrap: anywhere; }
+.panel-dia-cabecera p { margin: .375rem 0 0; color: #64748b; font-size: .75rem; text-transform: capitalize; }
+.panel-dia-conteo { margin: .75rem 0; color: #64748b; font-size: .6875rem; }
+.panel-dia-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.panel-dia-salida { background: #fff; border: 1px solid #e2e8f0; border-radius: .875rem; overflow: hidden; }
+.panel-dia-salida.activa { border-color: #38bdf8; box-shadow: 0 0 0 1px #bae6fd; }
+.panel-dia-seleccionar { display: flex; flex-direction: column; align-items: stretch; gap: .25rem; width: 100%; padding: .875rem; text-align: left; color: #334155; background: #fff; cursor: pointer; overflow-wrap: anywhere; }
+.panel-dia-seleccionar:hover { background: #f0f9ff; }
+.panel-dia-hora-estado { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .375rem; margin-bottom: .125rem; }
+.panel-dia-hora-estado > strong { color: #0369a1; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.panel-dia-tour { color: #0f172a; font-size: .8125rem; font-weight: 700; line-height: 1.4; }
+.panel-dia-embarcacion { font-size: .75rem; }
+.panel-dia-ocupacion { margin-top: .25rem; font-size: .75rem; }
+.panel-dia-secundario { color: #64748b; font-size: .6875rem; }
+.panel-dia-indicacion { margin-top: .375rem; color: #0369a1; font-size: .6875rem; font-weight: 600; }
+.panel-dia-acciones { padding: 0 .875rem .875rem; border-top: 1px solid #e0f2fe; }
+.panel-dia-vacio { padding: 2rem .5rem; text-align: center; color: #64748b; font-size: .75rem; }
+.panel-dia-vacio svg { width: 2.5rem; height: 2.5rem; margin: 0 auto .75rem; color: #94a3b8; }
+.panel-dia-vacio strong { display: block; color: #475569; font-size: .8125rem; }
+.panel-dia-vacio p { margin: .375rem 0 0; }
+.calendario-agenda-movil { display: none; }
+@container (min-width: 640px) and (max-width: 1023px) {
+  .calendario-scroll { max-height: 580px; }
+}
+@container (min-width: 1024px) {
+  .calendario-barra { flex-wrap: nowrap; }
+  .calendario-navegacion { flex-shrink: 0; }
+  .calendario-filtros { flex-basis: 0; }
+}
+@container (max-width: 639px) {
+  .calendario-barra { padding: 0 1rem 1rem; }
+  .calendario-cabecera { padding: 1rem; }
+  .calendario-leyenda { padding: 0 1rem; }
+  .calendario-resumen { padding: .75rem 1rem; }
+  .calendario-scroll { display: none; }
+  .calendario-agenda-movil { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .125rem; padding: .5rem; border-top: 1px solid #e2e8f0; background: #fff; }
+  .calendario-agenda-movil button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-width: 0; min-height: 76px; padding: .375rem 0; border: 1px solid transparent; border-radius: .75rem; background: #fff; color: #64748b; cursor: pointer; }
+  .calendario-agenda-movil button > span { font-size: .625rem; font-weight: 600; text-transform: capitalize; }
+  .calendario-agenda-movil strong { display: grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; border-radius: 50%; font-size: .875rem; color: #334155; }
+  .calendario-agenda-movil small { font-size: .625rem; font-variant-numeric: tabular-nums; }
+  .calendario-agenda-movil .es-hoy strong { background: #0284c7; color: #fff; }
+  .calendario-agenda-movil .seleccionado { border-color: #7dd3fc; background: #f0f9ff; color: #0369a1; }
+  .calendario-agenda-movil button:hover { background: #f0f9ff; }
+  .calendario-navegacion button { min-height: 44px; min-width: 44px; }
+  .panel-dia-cabecera h2 { font-size: .875rem; }
+  .calendario-panel-dia { display: block; padding: 1rem; }
+  .panel-dia-seleccionar { padding: .75rem; }
+}
+.salida-offcanvas { display: none; position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #334155; font-family: inherit; overflow: hidden; overscroll-behavior: contain; }
+.salida-offcanvas[open] { display: flex; justify-content: flex-end; }
+.salida-offcanvas::backdrop { background: transparent; }
+.salida-offcanvas-overlay { position: absolute; inset: 0; background: rgb(15 23 42 / .22); }
+/* Misma anchura, borde, sombra y entrada del offcanvas ADMIN de moderación. */
+.salida-offcanvas-panel { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); height: 100%; min-width: 0; border-left: 1px solid #e2e8f0; background: #f8fafc; box-shadow: -30px 0 80px rgb(0 0 0 / .2); }
+.salida-offcanvas-cabecera { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-shrink: 0; max-height: 38dvh; overflow-y: auto; padding: 1.25rem; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.salida-offcanvas-identidad { min-width: 0; overflow-wrap: anywhere; }
+.salida-offcanvas-etiqueta { margin: 0 0 .375rem; font-size: .625rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0284c7; }
+.salida-offcanvas-identidad h2 { font-size: 1.125rem; line-height: 1.4; }
+.salida-offcanvas-embarcacion { margin: .375rem 0 .625rem; color: #64748b; font-size: .8125rem; }
+.salida-offcanvas-cerrar { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: .75rem; color: #64748b; cursor: pointer; }
+.salida-offcanvas-cerrar:hover { color: #0369a1; background: #f0f9ff; }
+.salida-offcanvas-cerrar svg { width: 1.25rem; height: 1.25rem; }
+.salida-offcanvas-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.salida-offcanvas-datos { min-width: 0; overflow-wrap: anywhere; }
+.salida-offcanvas-fecha { display: flex; align-items: center; gap: .75rem; padding: .875rem; border: 1px solid #bae6fd; border-radius: .875rem; background: #f0f9ff; }
+.salida-offcanvas-fecha svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; color: #0284c7; }
+.salida-offcanvas-fecha span { color: #0369a1; font-size: .625rem; font-weight: 600; }
+.salida-offcanvas-fecha p { margin: .125rem 0 0; font-size: .8125rem; line-height: 1.5; font-weight: 600; color: #0f172a; text-transform: capitalize; }
+.salida-offcanvas-metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0 0; }
+.salida-offcanvas-metricas > div { min-width: 0; padding: .875rem; border: 1px solid #e2e8f0; border-radius: .875rem; background: #fff; }
+.salida-offcanvas-metricas dt { font-size: .6875rem; color: #64748b; }
+.salida-offcanvas-metricas dd { margin: .375rem 0 0; font-size: .875rem; font-weight: 600; color: #0f172a; font-variant-numeric: tabular-nums; }
+.salida-offcanvas-metricas dd > span { color: #64748b; font-weight: 500; }
+.salida-offcanvas-metricas small { display: block; margin-top: .25rem; color: #64748b; font-size: .625rem; font-weight: 400; }
+.salida-offcanvas-acciones { position: relative; flex-shrink: 0; padding: .875rem 1.25rem max(.875rem, env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: #fff; }
+.salida-offcanvas-acciones h3 { margin: 0 0 .625rem; color: #64748b; font-size: .6875rem; font-weight: 600; }
+.salida-offcanvas button:focus-visible { outline: 2px solid #0284c7; outline-offset: -2px; }
+@media (max-width: 639px) {
+  .salida-offcanvas-panel { width: calc(100% - 12px); }
+  .salida-offcanvas-cabecera, .salida-offcanvas-cuerpo { padding: 1rem; }
+  .salida-offcanvas-cuerpo { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 359px) {
+  .salida-offcanvas-metricas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .salida-offcanvas-panel { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto; transition: none; }
+}

@@ -18,6 +18,8 @@ export interface HoraMarina {
   visibilidad: number | null;
   temperaturaMar: number | null;
   condicion: string;
+  codigoClima?: number | null;
+  esDia?: boolean | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -50,7 +52,7 @@ export class OceanService {
       );
     return forkJoin({
       weather: consultar('https://api.open-meteo.com/v1/forecast', {
-        hourly: 'weather_code,wind_speed_10m,visibility', wind_speed_unit: 'kmh'
+        hourly: 'weather_code,is_day,wind_speed_10m,visibility', wind_speed_unit: 'kmh'
       }),
       marine: consultar('https://marine-api.open-meteo.com/v1/marine', {
         hourly: 'wave_height,sea_surface_temperature', cell_selection: 'sea'
@@ -71,7 +73,9 @@ export class OceanService {
           hora, oleaje: numero(m, 'wave_height', mi), viento: numero(w, 'wind_speed_10m', wi),
           visibilidad: numero(w, 'visibility', wi),
           temperaturaMar: numero(m, 'sea_surface_temperature', mi),
-          condicion: estadoClima(numero(w, 'weather_code', wi))
+          condicion: estadoClima(numero(w, 'weather_code', wi)),
+          codigoClima: numero(w, 'weather_code', wi),
+          esDia: numero(w, 'is_day', wi) === 1 ? true : numero(w, 'is_day', wi) === 0 ? false : null
         };
       });
       return { items, parcial: !w || !m };
@@ -106,7 +110,7 @@ export function estadoClima(codigo: unknown): string {
     71: 'Nieve ligera', 73: 'Nieve moderada', 75: 'Nieve intensa', 77: 'Granos de nieve',
     80: 'Chubascos ligeros', 81: 'Chubascos moderados', 82: 'Chubascos intensos',
     85: 'Chubascos de nieve ligeros', 86: 'Chubascos de nieve intensos',
-    95: 'Tormenta', 96: 'Tormenta con granizo ligero', 99: 'Tormenta con granizo intenso'
+    95: 'Tormenta', 96: 'Tormenta con granizo ligero', 97: 'Tormenta intensa', 99: 'Tormenta con granizo intenso'
   };
   return estados[codigo] ?? 'No disponible';
 }

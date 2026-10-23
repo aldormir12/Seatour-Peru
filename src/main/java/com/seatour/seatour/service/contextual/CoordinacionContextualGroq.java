@@ -69,7 +69,8 @@ public class CoordinacionContextualGroq {
         cola.flush();
         retencion.actualizar(c.getEvaluacion());
         // Misma raíz bloqueada: decisión ADMIN no puede adelantarse entre comprobación y auditoría.
-        incidentes.registrarResultadoContextualIA(c.getEvaluacion(), c.getId(), c.getDecisionFinal());
+        boolean aplicada = iniciales.aplicarBloqueoConjunto(c);
+        incidentes.registrarResultadoContextualIA(c.getEvaluacion(), c.getId(), c.getDecisionFinal(), aplicada);
     }
     public void fallar(Trabajo trabajo, FalloContextualGroq error) {
         var c = bloquear(trabajo.id());
@@ -98,6 +99,7 @@ public class CoordinacionContextualGroq {
             c.terminar(OBSOLETA, "CONTENIDO_O_EVALUACION_CAMBIO"); return false;
         }
         if (!Objects.equals(c.getModelo(), config.getModelo())
+                || !c.getPolitica().equals(groq.versionPolitica())
                 || !c.getHuellaPolitica().equals(groq.huellaPolitica())) {
             c.terminar(OBSOLETA, "CONFIGURACION_CONTEXTUAL_CAMBIO");
             cola.flush();

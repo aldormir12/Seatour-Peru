@@ -37,11 +37,11 @@ public class ConfiguracionModeracionIA {
         var reglas = new Reglas();
         reglas.categoriasRequeridas.addAll(CATEGORIAS_TEXTO);
         reglas.umbralesGraves.putAll(Map.of("sexual/minors", 0.98, "hate/threatening", 0.995,
-                "harassment/threatening", 0.995, "illicit/violent", 0.99, "self-harm/instructions", 0.995));
+                "harassment/threatening", 0.950, "illicit/violent", 0.99, "self-harm/instructions", 0.995));
         reglas.confirmacionesGraves.putAll(Map.of(
                 "sexual/minors", new Confirmacion("sexual", 0.90),
                 "hate/threatening", new Confirmacion("hate", 0.95),
-                "harassment/threatening", new Confirmacion("harassment", 0.97),
+                "harassment/threatening", new Confirmacion("harassment", 0.950),
                 "illicit/violent", new Confirmacion("illicit", 0.90),
                 "self-harm/instructions", new Confirmacion("self-harm", 0.95)));
         return reglas;
@@ -49,7 +49,7 @@ public class ConfiguracionModeracionIA {
     private static Reglas reglasImagen() {
         var reglas = new Reglas();
         reglas.categoriasRequeridas.addAll(CATEGORIAS_IMAGEN);
-        reglas.umbralesGraves.putAll(Map.of("sexual", 0.995, "violence/graphic", 0.995));
+        reglas.umbralesGraves.putAll(Map.of("sexual", 0.80, "violence/graphic", 0.995));
         reglas.confirmacionesGraves.put("violence/graphic", new Confirmacion("violence", 0.97));
         return reglas;
     }

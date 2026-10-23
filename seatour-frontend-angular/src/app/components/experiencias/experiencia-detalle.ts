@@ -10,7 +10,7 @@ import { ExperienciasService } from '../../services/experiencias/experiencias.se
 import { ExperienciasPermisosService } from '../../services/experiencias/experiencias-permisos.service';
 import { PublicacionExperiencia as Publicacion, MeGustaRespuesta, EstadoPreventivoRespuesta } from '../../services/experiencias/experiencias.models';
 import { ExperienciasPrivadasService } from '../../services/experiencias/experiencias-privadas.service';
-import { EstadoPublicacionExperiencia } from './estado-publicacion-experiencia';
+import { ExperienciasEnviosService } from '../../services/experiencias/experiencias-envios.service';
 import { errorExperiencias } from '../../services/experiencias/experiencias-error';
 import { EditorExperiencia } from './editor-experiencia';
 import { CarruselExperiencia } from './carrusel-experiencia';
@@ -19,7 +19,7 @@ import { MeGustaExperiencia } from './me-gusta-experiencia';
 import { ReportarExperiencia } from './reportar-experiencia';
 
 @Component({
-  selector: 'app-experiencia-detalle', standalone: true, imports: [AvatarUsuario, EditorExperiencia, CarruselExperiencia, ComentariosExperiencia, MeGustaExperiencia, ReportarExperiencia, EstadoPublicacionExperiencia],
+  selector: 'app-experiencia-detalle', standalone: true, imports: [AvatarUsuario, EditorExperiencia, CarruselExperiencia, ComentariosExperiencia, MeGustaExperiencia, ReportarExperiencia],
   templateUrl: './experiencia-detalle.html', styleUrl: './experiencia-detalle.css'
 })
 export class ExperienciaDetalle implements OnInit {
@@ -38,6 +38,7 @@ export class ExperienciaDetalle implements OnInit {
   readonly consultaTour = inject(ExperienciasTourService);
   readonly permisos = inject(ExperienciasPermisosService);
   readonly privadas = inject(ExperienciasPrivadasService);
+  private readonly envios = inject(ExperienciasEnviosService);
   readonly contextoPrivado = signal(false);
   readonly estadoSinContenido = signal<EstadoPreventivoRespuesta | null>(null);
   readonly estadoAutorId = signal<number | null>(null);
@@ -97,6 +98,9 @@ export class ExperienciaDetalle implements OnInit {
               if (usuarioId !== this.permisos.usuario()?.id) return;
               this.estadoAutorId.set(usuarioId ?? null);
               this.estadoSinContenido.set(estado); this.cargando.set(false);
+            }), switchMap(() => this.api.propia(id)), tap(p => {
+              if (usuarioId !== this.permisos.usuario()?.id) return;
+              this.envios.observar(p); this.cerrar();
             }), switchMap(() => EMPTY), catchError(() => {
               this.error.set(errorExperiencias(e)); this.cargando.set(false); return EMPTY;
             }));
@@ -126,8 +130,9 @@ export class ExperienciaDetalle implements OnInit {
     if (!p || this.contextoPrivado()) return;
     this.recuperarPublica(p.id);
   }
-  alGuardar(publicacion: Publicacion): void {
-    if (publicacion.estadoPublicacionIA === 'PUBLICADO') this.recuperarPublica(publicacion.id);
+  alGuardar(_publicacion: Publicacion): void {
+    // La recepción cierra también este visor: el seguimiento vive en la zona del autor.
+    this.cerrar();
   }
   estadoPrivado(estado: EstadoPreventivoRespuesta): void {
     const p = this.publicacion();
@@ -157,7 +162,7 @@ export class ExperienciaDetalle implements OnInit {
     if (this.eliminando() || !this.permisos.puedeEditarPublicacion(publicacion.autorId)) return;
     this.eliminando.set(true); this.error.set('');
     this.api.eliminar(publicacion.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.privadas.quitarPublicacion(publicacion.id); this.eliminando.set(false); this.cerrar(); },
+      next: () => { this.privadas.quitarPublicacion(publicacion.id); this.envios.olvidar(publicacion.id); this.eliminando.set(false); this.cerrar(); },
       error: e => { this.eliminando.set(false); this.error.set(errorExperiencias(e)); }
     });
   }

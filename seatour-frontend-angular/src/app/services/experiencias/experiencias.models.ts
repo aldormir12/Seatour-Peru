@@ -1,4 +1,4 @@
-export interface FotografiaExperiencia { id: number; posicion: number; url: string; }
+export interface FotografiaExperiencia { id: number; posicion: number; url: string; protegida?: boolean; }
 export type EstadoPublicacionIA = 'PUBLICADO' | 'PENDIENTE_OPENAI' | 'PENDIENTE_GROQ' | 'REVISION_ADMIN';
 export interface EstadoPreventivoRespuesta {
   publicacionId: number; comentarioId: number | null; version: number; estado: EstadoPublicacionIA;

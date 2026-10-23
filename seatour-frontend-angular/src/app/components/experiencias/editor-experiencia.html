@@ -51,6 +51,7 @@
 
     <!-- CUERPO DESPLAZABLE -->
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <fieldset class="min-w-0 border-0 p-0" [disabled]="guardando()">
       @if (error()) {
         <div
           role="alert"
@@ -398,11 +399,12 @@
             </svg>
 
             <p class="text-xs leading-5 text-slate-600">
-              El envío se confirma al guardarlo. Si requiere análisis, solo será público cuando se apruebe.
+              Al enviar tu experiencia podrás seguir su estado desde el listado de publicaciones.
             </p>
           </div>
         </section>
       </div>
+      </fieldset>
     </div>
 
     <!-- PIE FIJO FUERA DEL SCROLL -->
@@ -428,16 +430,7 @@
           class="inline-flex min-w-[130px] items-center justify-center gap-2 rounded-xl bg-[#0877C6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0669AE] disabled:cursor-not-allowed disabled:bg-slate-300"
         >
           @if (guardando()) {
-            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25" />
-              <path
-                d="M12 3a9 9 0 0 1 9 9"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-            </svg>
-            Guardando...
+            Guardando…
           } @else {
             {{ esEdicion() ? 'Guardar cambios' : 'Compartir' }}
             <svg

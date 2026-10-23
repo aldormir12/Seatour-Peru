@@ -35,20 +35,37 @@ public class TrabajadorContextualGroq {
                 if (!config.isHabilitado() || Thread.currentThread().isInterrupted()) break;
                 var trabajo = coordinacion.tomar(id);
                 if (trabajo == null) continue;
+                String fase = "evaluacion";
                 try {
                     // No hay transacción, entidad administrada ni bloqueo mientras se llama HTTP.
                     var resultado = groq.evaluar(new ContextualDtos.Solicitud(trabajo.texto(), null));
+                    fase = "finalizacion";
                     coordinacion.completar(trabajo, resultado);
-                } catch (FalloContextualGroq error) { coordinacion.fallar(trabajo, error); }
+                } catch (FalloContextualGroq error) {
+                    registrarFallo(id, fase, error);
+                    coordinacion.fallar(trabajo, error);
+                }
                 catch (RuntimeException error) {
-                    coordinacion.fallar(trabajo, new FalloContextualGroq(
-                            FalloContextualGroq.Codigo.RESPUESTA_INVALIDA, null));
+                    var fallo = new FalloContextualGroq(FalloContextualGroq.Codigo.RESPUESTA_INVALIDA,
+                            null, FalloContextualGroq.Diagnostico.EXCEPCION_INTERNA, fase, null, error);
+                    registrarFallo(id, fase, fallo);
+                    coordinacion.fallar(trabajo, fallo);
                 }
             }
         } catch (RuntimeException error) {
-            // La lease permite recuperación; no imprimir causas, cuerpos ni contenido.
-            LOG.warn("CONTEXTUAL_GROQ_COLA_NO_DISPONIBLE");
+            // La lease permite recuperación; solo tipos técnicos, nunca el Throwable completo.
+            LOG.warn("CONTEXTUAL_GROQ_COLA_NO_DISPONIBLE causa_tecnica={}", FalloContextualGroq.causaTecnica(error));
         }
+    }
+    private static void registrarFallo(Long id, String fase, FalloContextualGroq error) {
+        // ID interno contextual para correlacionar con el incidente, sin IDs de usuario ni texto.
+        if (error.getCodigo() == FalloContextualGroq.Codigo.CUOTA_LOCAL) {
+            LOG.debug("CONTEXTUAL_GROQ_FALLO contextual_id={} fase={} codigo={}", id, fase, error.getCodigo());
+            return;
+        }
+        LOG.warn("CONTEXTUAL_GROQ_FALLO contextual_id={} fase={} codigo={} diagnostico={} campo={} http_status={} causa_tecnica={} decision_sugerida={} revision_humana={}",
+                id, fase, error.getCodigo(), error.getDiagnostico(), error.getCampo(),
+                error.getStatusHttp(), error.getCausaTecnica(), error.getDecisionSugerida(), error.getRevisionHumana());
     }
     @PreDestroy public void detener() { hilo.shutdownNow(); }
 }

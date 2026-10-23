@@ -8,6 +8,15 @@ import java.util.*;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     @Query("""
+            select r.id from Reserva r where r.cliente.id = :clienteId
+              and r.estado = com.seatour.seatour.model.EstadoReserva.CONFIRMADA
+              and r.salida.estado = com.seatour.seatour.model.EstadoSalida.COMPLETADA
+              and not exists (select p.id from PublicacionExperiencia p
+                              where p.reserva = r and p.eliminadaEn is null)
+            """)
+    List<Long> idsDisponiblesParaExperiencia(@Param("clienteId") Long clienteId);
+
+    @Query("""
             select r.id from Reserva r where r.estado = com.seatour.seatour.model.EstadoReserva.PENDIENTE
               and r.planOperacionId is null
               and not exists (select p.id from Pago p where p.reserva = r and p.estado = com.seatour.seatour.model.EstadoPago.APROBADO)

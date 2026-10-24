@@ -41,18 +41,21 @@ public class IncidenteExperienciaService {
     private final EvaluacionModeracionIARepository evaluacionesIa;
     private final EvaluacionContextualGroqRepository contextuales;
     private final NotificacionService notificaciones;
+    private final NotificacionResolucionDenunciaService avisosDenuncias;
     private static final String RETIRO_ADMIN = "Retiro lógico ADMIN; ";
 
     public IncidenteExperienciaService(IncidenteExperienciaRepository incidentes, DenunciaExperienciaRepository denuncias,
             EventoModeracionExperienciaRepository eventos, ComentarioExperienciaRepository comentarios,
             UsuarioRepository usuarios, PropiedadPublicacionService bloqueos, ModeracionExperienciaService moderacion,
             HuellaContenidoExperienciaService huellas, EvaluacionModeracionIARepository evaluacionesIa,
-            EvaluacionContextualGroqRepository contextuales, NotificacionService notificaciones) {
+            EvaluacionContextualGroqRepository contextuales, NotificacionService notificaciones,
+            NotificacionResolucionDenunciaService avisosDenuncias) {
         this.incidentes = incidentes; this.denuncias = denuncias; this.eventos = eventos;
         this.comentarios = comentarios; this.usuarios = usuarios; this.bloqueos = bloqueos;
         this.moderacion = moderacion; this.huellas = huellas;
         this.evaluacionesIa = evaluacionesIa; this.contextuales = contextuales;
         this.notificaciones = notificaciones;
+        this.avisosDenuncias = avisosDenuncias;
     }
 
     public DenunciaConfirmacion denunciar(Long publicacionId, Long comentarioId, @Valid DenunciaSolicitud datos, LoginRespuesta actor) {
@@ -292,8 +295,9 @@ public class IncidenteExperienciaService {
                 usuarios.getReferenceById(actor.id()), Origen.ADMIN, Accion.CERRADO, anterior, detalleResolucion,
                 texto(publicacion, comentario), huellas.calcular(publicacion, comentario), version(publicacion, comentario),
                 ocultoAnterior, oculto(publicacion, comentario)));
+        Long autorId = comentario == null ? publicacion.getReserva().getCliente().getId() : comentario.getAutor().getId();
+        avisosDenuncias.notificarCierre(incidente, retiroNuevo ? autorId : null);
         if (retiroNuevo) {
-            Long autorId = comentario == null ? publicacion.getReserva().getCliente().getId() : comentario.getAutor().getId();
             notificaciones.generar(autorId, "MODERACION_RETIRADO:" + cierre.getId(), "MODERACION_OCULTADO",
                     "El equipo de SeaTour ha retirado tu contenido",
                     TextoNotificacionModeracion.mensajeRetiro(publicacion, comentario, motivo));

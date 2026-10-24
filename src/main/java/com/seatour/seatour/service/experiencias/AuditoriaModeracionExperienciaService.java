@@ -22,14 +22,17 @@ public class AuditoriaModeracionExperienciaService {
     private final UsuarioRepository usuarios;
     private final HuellaContenidoExperienciaService huellas;
     private final NotificacionService notificaciones;
+    private final NotificacionResolucionDenunciaService avisosDenuncias;
     private final PoliticaModeracionIA politica;
     private final PoliticaModeracionConjuntaIA politicaConjunta;
     public AuditoriaModeracionExperienciaService(IncidenteExperienciaRepository incidentes,
             EventoModeracionExperienciaRepository eventos, UsuarioRepository usuarios, HuellaContenidoExperienciaService huellas,
-            NotificacionService notificaciones, PoliticaModeracionIA politica, PoliticaModeracionConjuntaIA politicaConjunta) {
+            NotificacionService notificaciones, PoliticaModeracionIA politica, PoliticaModeracionConjuntaIA politicaConjunta,
+            NotificacionResolucionDenunciaService avisosDenuncias) {
         this.incidentes = incidentes; this.eventos = eventos; this.usuarios = usuarios; this.huellas = huellas;
         this.notificaciones = notificaciones; this.politica = politica;
         this.politicaConjunta = politicaConjunta;
+        this.avisosDenuncias = avisosDenuncias;
     }
     public void cambio(PublicacionExperiencia publicacion, ComentarioExperiencia comentario,
             boolean anterior, boolean nuevo, LoginRespuesta actor, String motivo) {
@@ -126,6 +129,8 @@ public class AuditoriaModeracionExperienciaService {
                     comentario == null ? publicacion.getDescripcion() : comentario.getTexto(), huella,
                     versionContenido, true, true, evaluacion));
             incidentes.flush();
+            Long autorId = comentario == null ? publicacion.getReserva().getCliente().getId() : comentario.getAutor().getId();
+            avisosDenuncias.notificarCierre(incidente, autorId);
         }
         // Solo la transición efectiva a oculto avisa. Restaurar y volver a ocultar es un evento nuevo.
         // Comparte transacción con la sanción y la auditoría; el rollback también revierte el aviso.

@@ -1623,6 +1623,7 @@ export class ReservasNav implements OnDestroy {
     switch (tipo.split(':')[0]) {
       case 'EXPERIENCIA_ME_GUSTA': return 'like';
       case 'MODERACION_OCULTADO': return 'moderacion';
+      case 'DENUNCIA_RESUELTA': return 'moderacion';
       case 'RESERVA_CREADA':
       case 'RESERVA_CONFIRMADA':
       case 'RESERVA_CANCELADA':
@@ -1653,7 +1654,8 @@ export class ReservasNav implements OnDestroy {
         this.notificacionesLista.update(lista => lista.map(item => item.id === aviso.id ? actualizada : item));
         this.notificacionesApi.solicitarRefrescoContador(this.auth.usuario()!.id);
         // El aviso de sanción se lee aquí; el contenido oculto no es un destino público.
-        if (aviso.tipo === 'RESERVA_CONFIRMADA' || aviso.tipo === 'MODERACION_OCULTADO') return of(null);
+        if (aviso.tipo === 'RESERVA_CONFIRMADA' || aviso.tipo === 'MODERACION_OCULTADO'
+          || aviso.tipo === 'DENUNCIA_RESUELTA') return of(null);
         if (aviso.publicacionId) return this.experienciasApi.detalle(aviso.publicacionId).pipe(
           switchMap(() => of({ ruta: ['/experiencias', aviso.publicacionId], calificar: false })));
         if (aviso.reservaId) return this.reservasApi.consultar(aviso.reservaId).pipe(

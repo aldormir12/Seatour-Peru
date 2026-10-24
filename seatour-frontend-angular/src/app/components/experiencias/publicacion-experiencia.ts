@@ -1,7 +1,7 @@
 import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { fechaRelativaExperiencia } from './fecha-relativa-experiencia';
-import { Component, computed, inject, input, output, viewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { CarruselExperiencia } from './carrusel-experiencia';
 import { MeGustaExperiencia } from './me-gusta-experiencia';
 import { ComentariosExperiencia } from './comentarios-experiencia';
@@ -28,6 +28,39 @@ export class PublicacionExperiencia {
   readonly permisos = inject(ExperienciasPermisosService);
   readonly puedeGestionar = computed(() => this.permisos.puedeEditarPublicacion(this.publicacion().autorId));
   readonly fechaPublicacion = fechaRelativaExperiencia(() => this.publicacion().creadaEn);
+  private readonly descripcion = viewChild<ElementRef<HTMLParagraphElement>>('descripcion');
+  private readonly expandidaId = signal<number | null>(null);
+  readonly descripcionExpandida = computed(() => this.expandidaId() === this.publicacion().id);
+  readonly descripcionLarga = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    let observada: HTMLParagraphElement | undefined;
+    let observador: ResizeObserver | undefined;
+    const medir = () => {
+      if (!observada || destroyRef.destroyed) return;
+      const altoLinea = Number.parseFloat(getComputedStyle(observada).lineHeight);
+      this.descripcionLarga.set(observada.scrollHeight > Math.ceil(altoLinea * 4) + 1);
+    };
+    afterEveryRender({ read: () => {
+      const elemento = this.descripcion()?.nativeElement;
+      if (elemento !== observada) {
+        observador?.disconnect();
+        observada = elemento;
+        if (observada && typeof ResizeObserver !== 'undefined') {
+          observador = new ResizeObserver(medir);
+          observador.observe(observada);
+        }
+      }
+      if (observada) medir();
+      else this.descripcionLarga.set(false);
+    } });
+    destroyRef.onDestroy(() => observador?.disconnect());
+  }
+
+  alternarDescripcion(): void {
+    this.expandidaId.set(this.descripcionExpandida() ? null : this.publicacion().id);
+  }
   verComentarios(evento: MouseEvent): void {
     if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
     evento.preventDefault();

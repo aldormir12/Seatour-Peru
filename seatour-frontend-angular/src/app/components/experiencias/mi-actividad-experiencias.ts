@@ -10,23 +10,24 @@ import { errorExperiencias } from '../../services/experiencias/experiencias-erro
 @Component({
   selector: 'app-mi-actividad-experiencias', standalone: true,
   imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './mi-actividad-experiencias.css',
   template: `
-    <section class="space-y-4" aria-labelledby="mi-actividad-titulo" [attr.aria-busy]="cargando()">
+    <section class="actividad space-y-3" aria-labelledby="mi-actividad-titulo" [attr.aria-busy]="cargando()">
       <header class="flex items-start justify-between gap-3">
         <div><h2 id="mi-actividad-titulo" class="text-base font-semibold">Mi actividad</h2>
-          <p class="mt-1 text-xs text-slate-500">Solo tú puedes consultar esta actividad. Los enlaces respetan la visibilidad actual.</p></div>
-        <button type="button" (click)="cargar(0)" [disabled]="cargando()" class="rounded-lg px-3 py-2 text-sm font-semibold text-sky-700 disabled:opacity-50">Actualizar</button>
+          <p class="mt-0.5 text-xs text-slate-500">Solo tú puedes consultar esta actividad. Los enlaces respetan la visibilidad actual.</p></div>
+        <button type="button" (click)="cargar(0)" [disabled]="cargando()" class="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-sky-700 disabled:opacity-50">Actualizar</button>
       </header>
-      <div class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label class="text-xs font-medium text-slate-600">Actividad
-          <select [ngModel]="filtro()" (ngModelChange)="filtrar($event)" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+          <select [ngModel]="filtro()" (ngModelChange)="filtrar($event)" class="mt-1 block h-9 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-xs">
             <option value="TODAS">Toda mi actividad</option><option value="PUBLICACION">Publicaciones propias</option>
             <option value="LIKE_DADO">Likes dados</option><option value="COMENTARIO">Comentarios realizados</option>
             <option value="RECIBIDAS">Interacciones recibidas</option>
           </select>
         </label>
         <label class="text-xs font-medium text-slate-600">Orden cronológico
-          <select [ngModel]="antiguas()" (ngModelChange)="ordenar($event)" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+          <select [ngModel]="antiguas()" (ngModelChange)="ordenar($event)" class="mt-1 block h-9 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-xs">
             <option [ngValue]="false">Más recientes primero</option><option [ngValue]="true">Más antiguas primero</option>
           </select>
         </label>
@@ -37,17 +38,46 @@ import { errorExperiencias } from '../../services/experiencias/experiencias-erro
           <button type="button" (click)="cargar(paginaSolicitada)" class="mt-2 font-semibold underline">Reintentar</button></div>
       }
       @if (datos(); as pagina) {
-        <ol class="space-y-3" aria-label="Cronología de actividad">
+        <ol class="actividad-lista" aria-label="Cronología de actividad">
           @for (actividad of pagina.elementos; track actividad.tipo + ':' + actividad.id) {
-            <li class="rounded-2xl border border-slate-200/80 bg-white p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold text-slate-800">{{ etiqueta(actividad.tipo) }}</h3>
-                <time class="text-xs text-slate-500" [attr.datetime]="actividad.fecha">{{ actividad.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</time></div>
-              @if (actividad.extracto) { <p class="mt-2 whitespace-pre-line break-words text-sm text-slate-600">{{ actividad.extracto }}</p> }
-              @if (actividad.publicacionId; as id) {
-                <button type="button" (click)="abrir.emit(id)" class="mt-3 min-h-11 rounded-lg px-2 text-sm font-semibold text-sky-700 hover:bg-sky-50">Ver publicación</button>
-              } @else { <p class="mt-2 text-xs text-slate-500">Contenido no disponible públicamente. Se respeta la moderación de la publicación y del hilo.</p> }
+            <li class="actividad-fila">
+              <span class="actividad-icono" [class.actividad-like]="actividad.tipo === 'LIKE_DADO' || actividad.tipo === 'LIKE_RECIBIDO'"
+                [class.actividad-comentario]="actividad.tipo === 'COMENTARIO' || actividad.tipo === 'COMENTARIO_RECIBIDO'" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  @switch (actividad.tipo) {
+                    @case ('PUBLICACION') {
+                      <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L6 21" />
+                    }
+                    @case ('LIKE_DADO') { <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /> }
+                    @case ('LIKE_RECIBIDO') {
+                      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+                      <path d="M12 9v7m-3-3 3 3 3-3" />
+                    }
+                    @case ('COMENTARIO') { <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9.5 9.5 0 0 1 19 0Z" /><path d="M7 10h10M7 14h6" /> }
+                    @case ('COMENTARIO_RECIBIDO') {
+                      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5a9.5 9.5 0 0 1 19 0Z" />
+                      <path d="M16 11H8m3-3-3 3 3 3" />
+                    }
+                  }
+                </svg>
+              </span>
+              <h3 class="actividad-titulo">{{ etiqueta(actividad.tipo) }}</h3>
+              <time class="actividad-fecha" [attr.datetime]="actividad.fecha">{{ actividad.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</time>
+              <div class="actividad-contenido">
+                @if (actividad.extracto) { <p class="actividad-extracto">{{ actividad.extracto }}</p> }
+                @if (actividad.publicacionId; as id) {
+                  <div class="actividad-destino">
+                    <span class="actividad-contexto">Publicación #{{ id }}</span>
+                    <button type="button" (click)="abrir.emit(id)" class="actividad-enlace">
+                      Ver publicación
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                    </button>
+                  </div>
+                } @else { <p class="actividad-no-disponible">Contenido no disponible públicamente. Se respeta la moderación de la publicación y del hilo.</p> }
+              </div>
             </li>
-          } @empty { <li class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">No hay actividad disponible con este filtro.</li> }
+          } @empty { <li class="p-6 text-center text-sm text-slate-500">No hay actividad disponible con este filtro.</li> }
         </ol>
         <nav aria-label="Paginación de mi actividad" class="flex items-center justify-between gap-2 text-sm">
           <button type="button" (click)="cargar(pagina.pagina - 1)" [disabled]="cargando() || pagina.pagina === 0" class="min-h-11 rounded-lg border border-slate-200 bg-white px-4 disabled:opacity-40">Anterior</button>
@@ -88,7 +118,7 @@ export class MiActividadExperiencias {
       });
   }
   etiqueta(tipo: ActividadExperiencia['tipo']): string {
-    return { PUBLICACION: 'Publicaste una experiencia', LIKE_DADO: 'Diste me gusta', COMENTARIO: 'Comentaste una experiencia',
+    return { PUBLICACION: 'Publicaste una experiencia', LIKE_DADO: 'Te gustó una experiencia', COMENTARIO: 'Comentaste una publicación',
       LIKE_RECIBIDO: 'Recibiste un me gusta', COMENTARIO_RECIBIDO: 'Recibiste un comentario o respuesta' }[tipo];
   }
 }

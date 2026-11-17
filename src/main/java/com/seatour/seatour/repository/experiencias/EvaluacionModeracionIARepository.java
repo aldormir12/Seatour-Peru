@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface EvaluacionModeracionIARepository extends JpaRepository<EvaluacionModeracionIA, Long> {
+    boolean existsByArchivoImagen(String archivoImagen);
     Optional<EvaluacionModeracionIA> findFirstByPublicacion_IdAndFotografiaIdAndArchivoImagenAndTipoOrderByIdDesc(
             Long publicacionId, Long fotografiaId, String archivoImagen, EvaluacionModeracionIA.Tipo tipo);
     @Query("select e.estado, e.decision, count(e) from EvaluacionModeracionIA e group by e.estado, e.decision order by e.estado, e.decision")

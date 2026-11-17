@@ -3,8 +3,10 @@
 El inicio habitual continúa siendo `iniciar-seatour.bat`. Invoca el mismo helper
 que el entorno local, con `-Docker`. No usa DevTools, no edita `.env` y no compila
 imágenes. Mantiene los servicios `postgres`, `backend` y `frontend`, el nombre de
-proyecto Compose existente, los puertos y los volúmenes `postgres_data` y
-`uploads_data`. No ejecuta `down`, borrados de volúmenes ni migraciones explícitas.
+proyecto Compose existente y los puertos. PostgreSQL usa el volumen externo
+`seatour_postgres_data`; las imágenes usan la carpeta `uploads` compartida con
+Windows mediante bind mount. El launcher no ejecuta `down`, borrados de volúmenes
+ni migraciones explícitas.
 
 ## Flujo del lanzador
 

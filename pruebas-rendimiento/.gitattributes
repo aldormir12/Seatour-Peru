@@ -1,0 +1,3 @@
+*.sql text eol=lf
+*.json text eol=lf
+nginx-aislado.conf text eol=lf

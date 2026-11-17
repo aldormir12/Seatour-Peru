@@ -90,10 +90,10 @@ las compuertas de seguridad (no contienen credenciales):
 
 Usar la raíz del repositorio como directorio de trabajo. Las imágenes de
 Experiencias se leen de `./uploads/experiencias` por defecto; ese directorio
-local existe, pero no se ha comprobado la disponibilidad de cada archivo.
+es compartido con Docker mediante el bind mount de `compose.yaml`.
 Si los archivos están en otro almacenamiento, configurar
 `seatour.experiencias.imagenes.directorio` con su ruta local real. No usar URLs
-ni confundir los archivos del volumen Docker con los de la carpeta Windows.
+ni apuntar el backend local y Docker a almacenes diferentes para la misma base.
 
 Iniciar `SeatourApplication` desde esa configuración del IDE. Estos pasos son
 instrucciones: no se ejecutó el arranque, Maven, compilaciones ni pruebas.

@@ -39,13 +39,20 @@ services:
       SEATOUR_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:${SEATOUR_PORT:-8088},http://127.0.0.1:${SEATOUR_PORT:-8088},https://*.trycloudflare.com
       SEATOUR_IMAGENES_DIRECTORIO: /app/uploads/tours
       SEATOUR_EMBARCACIONES_IMAGENES_DIRECTORIO: /app/uploads/embarcaciones
+      SEATOUR_EXPERIENCIAS_IMAGENES_DIRECTORIO: /app/uploads/experiencias
       # Solo variables del backend; no incluir estos valores en frontend ni argumentos de build.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       SEATOUR_IA_HABILITADA: ${SEATOUR_IA_HABILITADA:-false}
       SEATOUR_IA_ACCIONES_AUTOMATICAS: ${SEATOUR_IA_ACCIONES_AUTOMATICAS:-false}
       SEATOUR_IA_POLITICA_REVISADA: ${SEATOUR_IA_POLITICA_REVISADA:-false}
     volumes:
-      - uploads_data:/app/uploads
+      # El backend local usa ./uploads: Docker debe leer y escribir el mismo almacén.
+      # No crear silenciosamente una carpeta vacía si falta el almacén original.
+      - type: bind
+        source: ./uploads
+        target: /app/uploads
+        bind:
+          create_host_path: false
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,4 +90,5 @@ services:
 
 volumes:
   postgres_data:
-  uploads_data:
+    name: seatour_postgres_data
+    external: true

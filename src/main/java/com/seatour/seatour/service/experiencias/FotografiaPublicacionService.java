@@ -22,15 +22,18 @@ public class FotografiaPublicacionService {
     private final PublicacionRespuestaService respuestas;
     private final AlmacenFotografiaExperiencia almacen;
     private final ColaModeracionIA colaIA;
+    private final EvaluacionModeracionIARepository evaluaciones;
     private final com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA;
     public FotografiaPublicacionService(FotografiaExperienciaRepository fotos,
             PublicacionExperienciaRepository publicaciones, PropiedadPublicacionService propiedad,
             PublicacionRespuestaService respuestas, AlmacenFotografiaExperiencia almacen,
-            ColaModeracionIA colaIA, com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA) {
+            ColaModeracionIA colaIA, com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA,
+            EvaluacionModeracionIARepository evaluaciones) {
         this.fotos = fotos; this.publicaciones = publicaciones; this.propiedad = propiedad;
         this.respuestas = respuestas; this.almacen = almacen;
         this.colaIA = colaIA;
         this.configIA = configIA;
+        this.evaluaciones = evaluaciones;
     }
     public PublicacionRespuesta agregar(Long id, MultipartFile archivo, LoginRespuesta actor) {
         var publicacion = propiedad.bloquearPropia(id, actor);
@@ -67,9 +70,13 @@ public class FotografiaPublicacionService {
         publicacion.reevaluarPreventivamente(configIA.isEvaluacionHabilitada());
         publicaciones.flush();
         colaIA.registrar(publicacion.getId(), null);
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override public void afterCommit() { almacen.eliminarSinFallar(nombre); }
-        });
+        // La evaluación conserva archivoImagen incluso si se retira la foto de la publicación.
+        // La evidencia histórica debe sobrevivir a esa retirada y a los despliegues.
+        if (!evaluaciones.existsByArchivoImagen(nombre)) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { almacen.eliminarSinFallar(nombre); }
+            });
+        }
         return respuestas.convertir(List.of(publicacion)).getFirst();
     }
 }

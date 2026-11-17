@@ -140,7 +140,7 @@ try {
     if ($Docker) {
         Write-Host "SeaTour Docker listo en http://localhost:$Port y en la URL HTTPS anterior."
         Write-Host "Backend recreado con la URL de $envFile. No utiliza DevTools."
-        Write-Host 'PostgreSQL y los archivos subidos conservan sus volumenes existentes.'
+        Write-Host 'PostgreSQL conserva su volumen existente y los archivos subidos usan la carpeta uploads compartida.'
         try { Start-Process -FilePath "http://localhost:$Port" }
         catch { Write-Host "Abre manualmente http://localhost:$Port en el navegador." }
     } else {

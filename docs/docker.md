@@ -3,7 +3,7 @@
 La entrada única es `http://localhost:8088` (configurable con `SEATOUR_PORT`).
 Nginx sirve Angular y envía `/api` a Spring Boot conservando la ruta y los
 parámetros. Spring Boot se conecta a `postgres:5432` por la red de Compose.
-PostgreSQL y Spring Boot no publican puertos en el host.
+PostgreSQL publica el puerto 5433 del host solo en loopback (127.0.0.1:5433 hacia postgres:5432); Spring Boot no publica puertos en el host.
 
 El puerto de Nginx se vincula a `127.0.0.1`: funciona desde localhost y desde
 `cloudflared` ejecutado en el mismo equipo. No se necesita CORS entre el frontend
@@ -19,9 +19,9 @@ Requiere Docker Desktop con contenedores Linux y Docker Compose v2.
 1. Copia `.env.example` a `.env` sin sobrescribir un archivo existente.
 2. Define `SPRING_DATASOURCE_PASSWORD` y `SEATOUR_JWT_SECRET`. El secreto JWT
    debe estar en Base64 y contener al menos 32 bytes aleatorios.
-3. Para crear el primer administrador en la base vacía, define ambas variables
-   `SEATOUR_ADMIN_EMAIL` y `SEATOUR_ADMIN_PASSWORD` o deja ambas sin definir.
-   Se conserva la política ADMIN existente, con mínimo 12 caracteres.
+3. Comprueba que existe `seatour_postgres_data` y que `uploads` contiene los
+   archivos originales. En otro equipo, restaura explícitamente ambos respaldos
+   antes de iniciar. El despliegue habitual conserva usuarios y datos existentes.
 
 `.env` está excluido de Git y de los contextos de build. Los secretos se
 inyectan al arrancar; no se incluyen en las imágenes. El archivo `.env` lo
@@ -58,9 +58,14 @@ docker compose down
 
 ## Persistencia y ejecución local
 
-- `postgres_data` conserva la base y `uploads_data` las imágenes subidas.
-- PostgreSQL Docker crea una base vacía independiente de la PostgreSQL local y
-  de H2. No copia ni modifica sus datos. Hibernate mantiene `ddl-auto=update`.
+- PostgreSQL exige el volumen externo existente `seatour_postgres_data`; no crea
+  una base vacía si falta. En otro equipo, restaurar la base antes de arrancar.
+- Las imágenes usan el bind mount `./uploads:/app/uploads`, compartido con Java
+  local al ejecutar desde la raíz del repositorio. La carpeta debe existir y
+  contener los originales antes de arrancar. El volumen anterior
+  `seatour_uploads_data` se conserva, pero ya no es el almacén activo.
+- Docker no copia datos de PostgreSQL local ni de H2. Hibernate mantiene
+  `ddl-auto=update`. Ver [la auditoría y recuperación](persistencia-imagenes-20261026.md).
 - La contraseña de PostgreSQL se aplica al inicializar el volumen por primera
   vez. Cambiar `.env` posteriormente no modifica la contraseña de una base existente.
 - El puerto 8088 evita conflictos con el backend local 8080 y los frontends

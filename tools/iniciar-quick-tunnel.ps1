@@ -49,6 +49,62 @@ function Read-TunnelLog([string]$Path) {
     return ''
 }
 
+function Start-ReadyQuickTunnel([string]$Executable, [int]$OriginPort) {
+    $lastFailure = ''
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        $process = $null
+        $ready = $false
+        try {
+            Write-Host "Solicitando tunel (intento $attempt/3)..." -ForegroundColor Cyan
+            # HTTP/2 permite un ultimo intento cuando la red bloquea QUIC/UDP.
+            $arguments = @('tunnel', '--url', "http://127.0.0.1:$OriginPort")
+            if ($attempt -eq 3) { $arguments += @('--protocol', 'http2') }
+            $process = Start-Process -FilePath $Executable -ArgumentList $arguments `
+                -WindowStyle Hidden -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile -PassThru
+            $deadline = [DateTime]::UtcNow.AddSeconds(90)
+            while ($true) {
+                $process.Refresh()
+                $logs = (Read-TunnelLog $stdoutFile) + "`n" + (Read-TunnelLog $stderrFile)
+                if ($process.HasExited) { throw "Cloudflare termino con codigo $($process.ExitCode)." }
+                if ($logs -match 'Unauthorized: Tunnel not found') { throw 'Cloudflare rechazo el tunel temporal.' }
+                $urlMatch = [regex]::Match($logs, 'https://[a-zA-Z0-9-]+\.trycloudflare\.com(?![a-zA-Z0-9.-])')
+                # Recibir un dominio no implica que Cloudflare ya pueda servirlo.
+                if ($urlMatch.Success -and $logs -match 'Registered tunnel connection') {
+                    $ready = $true
+                    return [pscustomobject]@{ Process = $process; Url = $urlMatch.Value }
+                }
+                if ([DateTime]::UtcNow -ge $deadline) { throw 'Cloudflare no establecio el tunel en 90 segundos.' }
+                Start-Sleep -Milliseconds 500
+            }
+        } catch {
+            $lastFailure = $_.Exception.Message
+            Write-Host $lastFailure -ForegroundColor Yellow
+        } finally {
+            if (-not $ready) {
+                if ($process) {
+                    $process.Refresh()
+                    if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+                    $process.WaitForExit()
+                }
+                # Conservar cada intento antes de que Start-Process reemplace los logs.
+                foreach ($stream in @('out', 'err')) {
+                    $source = Join-Path $runtimePath "cloudflared-$stream.log"
+                    if (Test-Path -LiteralPath $source) {
+                        Copy-Item -LiteralPath $source -Destination (Join-Path $runtimePath "cloudflared-attempt-$attempt-$stream.log") -Force
+                    }
+                }
+                $details = Read-TunnelLog $stderrFile
+                if ($details) { Write-Host (($details.Trim() -split '\r?\n' | Select-Object -Last 5) -join "`n") -ForegroundColor Yellow }
+            }
+        }
+        if ($attempt -lt 3) {
+            Write-Host 'Reintentando con una nueva solicitud en 3 segundos...'
+            Start-Sleep -Seconds 3
+        }
+    }
+    throw "No se pudo conectar con Cloudflare tras 3 intentos. $lastFailure Logs: $runtimePath"
+}
+
 try {
     New-Item -ItemType Directory -Path $configPath -Force | Out-Null
     # Impide que dos lanzadores publiquen dominios distintos en el mismo archivo.
@@ -86,21 +142,9 @@ try {
     }
     $originName = if ($Docker) { 'Nginx Docker' } else { 'Angular local' }
     Write-Host "Iniciando Quick Tunnel HTTPS hacia $originName en $Port..." -ForegroundColor Cyan
-    $tunnelProcess = Start-Process -FilePath $cloudflared -ArgumentList @('tunnel', '--url', "http://localhost:$Port") `
-        -WindowStyle Hidden -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile -PassThru
-    $deadline = [DateTime]::UtcNow.AddSeconds(90)
-    while (-not $publishedUrl) {
-        $tunnelProcess.Refresh()
-        if ($tunnelProcess.HasExited) { throw "Cloudflare termino antes de publicar la URL. Revisa los logs en $runtimePath." }
-        $logs = (Read-TunnelLog $stdoutFile) + "`n" + (Read-TunnelLog $stderrFile)
-        $match = [regex]::Match($logs, 'https://[a-zA-Z0-9-]+\.trycloudflare\.com(?![a-zA-Z0-9.-])')
-        if ($match.Success) {
-            $publishedUrl = $match.Value
-            break
-        }
-        if ([DateTime]::UtcNow -ge $deadline) { throw 'Cloudflare no publico una URL en 90 segundos. Revisa los logs locales y vuelve a iniciar el BAT.' }
-        Start-Sleep -Milliseconds 500
-    }
+    $connectedTunnel = Start-ReadyQuickTunnel -Executable $cloudflared -OriginPort $Port
+    $tunnelProcess = $connectedTunnel.Process
+    $publishedUrl = $connectedTunnel.Url
     # Archivo env independiente, utilizado por el modo Docker y disponible en local.
     # No contiene credenciales y no modifica .env ni el entorno de VS Code.
     Write-AtomicText $envFile "SEATOUR_PUBLIC_URL=$publishedUrl`n"

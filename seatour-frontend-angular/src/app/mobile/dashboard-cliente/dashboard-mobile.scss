@@ -1,0 +1,196 @@
+$ocean: #073555;
+$accent: #087dab;
+$ink: #102d41;
+$muted: #607887;
+$line: #e2eaee;
+$paper: #fff;
+
+@mixin icon($size: 22px) {
+  width: $size;
+  height: $size;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// El selector existente controla el montaje; no hay presentacion de escritorio.
+:host { display: none; }
+
+@media (width < 1024px) {
+  :host { display: block; color: $ink; font-family: 'DM Sans', sans-serif; }
+
+  .mobile-dashboard {
+    min-height: 100dvh;
+    background: $paper;
+    &, *, *::before, *::after { box-sizing: border-box; }
+    svg { @include icon; }
+    svg.mobile-arrow { @include icon(18px); display: inline-block; vertical-align: middle; }
+    button, input, summary { font: inherit; }
+    button { color: inherit; }
+    button[aria-disabled='true'] { cursor: default; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid $accent;
+      outline-offset: 4px;
+    }
+    main { max-width: 720px; margin-inline: auto; padding: 0 20px max(24px, env(safe-area-inset-bottom)); }
+  }
+
+  .mobile-eyebrow { margin: 0 0 9px; color: $accent; font-size: 10px; line-height: 1.5; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+  .mobile-discovery {
+    padding-top: 27px;
+    h1 { margin: 0; font-size: clamp(29px, 7.8vw, 42px); line-height: 1.13; letter-spacing: -1.3px; font-weight: 700; }
+    h1 em { font-style: normal; color: $accent; }
+    &__intro { margin: 12px 0 21px; color: $muted; font-size: 13px; line-height: 1.7; }
+  }
+
+  .mobile-search {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 10px 10px 14px; border: 1px solid #b5d0dc; border-radius: 16px;
+    box-shadow: 0 5px 18px #0735550a;
+    > svg { color: $accent; width: 20px; }
+    label { flex: 1; min-width: 0; span { display: block; font-size: 12px; font-weight: 700; } }
+    input {
+      display: block; width: 100%; min-width: 0; margin-top: 4px; padding: 0;
+      border: 0; background: transparent; color: $muted; font-size: 11px; line-height: 1.6;
+      &::placeholder { color: $muted; opacity: 1; }
+    }
+    button { display: grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border: 0; border-radius: 12px; background: $accent; color: $paper; }
+  }
+
+  .mobile-demo-note {
+    display: flex; align-items: center; gap: 6px; margin: 10px 0 0;
+    color: $muted; font-size: 10px; line-height: 1.6;
+    span { width: 5px; height: 5px; flex-shrink: 0; border-radius: 50%; background: #3a9ca4; }
+  }
+  .mobile-categories {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; padding: 0; list-style: none;
+    li { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border: 1px solid $line; border-radius: 30px; color: #426171; font-size: 10px; }
+    svg { width: 15px; height: 15px; color: $accent; }
+  }
+
+  .mobile-hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: flex-end; min-height: 232px; padding: 22px;
+    border-radius: 20px; background: $ocean; color: $paper;
+    > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    &::before { position: absolute; z-index: -1; inset: 0; content: ''; background: linear-gradient(180deg, #07355508, #032738d9); }
+    &__label { display: inline-block; padding: 5px 8px; border: 1px solid #ffffff70; border-radius: 5px; font-size: 8px; letter-spacing: 1px; }
+    h2 { margin: 12px 0 8px; font-size: clamp(23px, 6vw, 31px); line-height: 1.15; letter-spacing: -.6px; }
+    p { max-width: 250px; margin: 0; color: #e0f0f2; font-size: 11px; line-height: 1.6; }
+    &__arrow { position: absolute; right: 15px; bottom: 18px; display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #ffffff70; border-radius: 50%; font-size: 19px; }
+  }
+
+  .mobile-section-heading {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px;
+    .mobile-eyebrow { margin-bottom: 5px; font-size: 9px; }
+    h2 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.6px; }
+  }
+  .mobile-demo-badge { flex-shrink: 0; margin-top: 23px; padding: 4px 7px; border-radius: 5px; background: #edf5f8; color: #456778; font-size: 8px; line-height: 1.5; }
+
+  .mobile-tours {
+    margin-top: 30px;
+    &__explore {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 44px; margin-top: 20px; padding: 12px;
+      border: 1px solid $accent; border-radius: 12px; background: $paper; color: $accent;
+      font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; cursor: pointer;
+      &:focus-visible { outline: 3px solid $accent; outline-offset: 4px; }
+      &:disabled { cursor: default; }
+    }
+    &__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    &__note { margin: 14px 0 0; color: $muted; font-size: 10px; line-height: 1.7; }
+    &__note + &__grid { margin-top: 14px; }
+    &__state {
+      padding: 24px 16px; border: 1px solid $line; border-radius: 16px;
+      background: #f7fafb; color: $muted; font-size: 13px; line-height: 1.6;
+      p { margin: 0; overflow-wrap: anywhere; }
+      button { min-height: 44px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 10px; background: $accent; color: $paper; cursor: pointer; }
+      &--wide { grid-column: 1 / -1; }
+    }
+  }
+  .mobile-tour {
+    min-width: 0;
+    &__link {
+      display: block; color: inherit; text-decoration: none;
+      &:focus-visible { outline: 3px solid $accent; outline-offset: 4px; border-radius: 15px; }
+    }
+    &__no-photo { display: grid; height: 100%; padding: 14px; place-items: center; color: $muted; font-size: 11px; text-align: center; }
+    &__price { display: block; margin-top: 6px; font-size: 14px; color: $ink; }
+    &__availability {
+      display: flex; align-items: flex-start; gap: 5px; margin-top: 7px;
+      color: $muted; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere;
+      svg { @include icon(14px); color: $accent; }
+    }
+    &__photo {
+      position: relative; overflow: hidden; aspect-ratio: 4 / 4.4; border-radius: 15px; background: #edf5f8;
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      > span { position: absolute; top: 10px; left: 10px; padding: 4px 6px; border-radius: 4px; background: #ffffffed; color: $ocean; font-size: 8px; font-weight: 700; letter-spacing: .6px; }
+    }
+    &__body {
+      padding: 11px 1px 0;
+      > p { margin: 0 0 5px; color: $accent; font-size: 9px; font-weight: 600; }
+      h3 { margin: 0; font-size: 14px; line-height: 1.45; letter-spacing: -.2px; overflow-wrap: anywhere; }
+    }
+    &__caption { display: block; margin-top: 7px; color: $muted; font-size: 9px; line-height: 1.5; }
+    &__detail { display: flex; align-items: center; gap: 4px; }
+  }
+
+  .mobile-planning {
+    margin-top: 30px; padding-top: 24px; border-top: 1px solid $line;
+    &__links { overflow: hidden; border: 1px solid $line; border-radius: 16px; background: #f7fafb; }
+    &__note { margin: 12px 0 0; color: $muted; font-size: 10px; line-height: 1.7; }
+  }
+  .mobile-planning-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 89px;
+    padding: 16px; border: 0; background: transparent; text-align: left;
+    + .mobile-planning-link { border-top: 1px solid $line; }
+    &__icon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 12px; background: #e5f2f6; color: $accent; }
+    > span:nth-child(2) { flex: 1; min-width: 0; }
+    strong { display: block; font-size: 13px; line-height: 1.5; }
+    small { display: block; margin-top: 4px; color: $muted; font-size: 10px; line-height: 1.6; }
+    &__arrow { color: $accent; font-size: 18px; }
+    &:not(:disabled):not([aria-disabled='true']) { cursor: pointer; }
+    &:disabled { cursor: default; }
+  }
+
+  .mobile-best-option {
+    margin-top: 16px; padding: 18px; border: 1px solid $line; border-radius: 16px; background: $paper;
+    h3 { margin: 0 0 16px; font-size: 17px; line-height: 1.4; }
+    h4 { margin: 14px 0 8px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+    p { margin: 10px 0; color: $muted; font-size: 12px; line-height: 1.7; }
+    a, button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 10px;
+      background: $accent; color: $paper; font-size: 12px; text-decoration: none; cursor: pointer;
+    }
+    a:focus-visible { outline: 3px solid $accent; outline-offset: 4px; }
+    button.mobile-best-option__refresh { display: flex; background: transparent; color: $accent; }
+    &__photo {
+      display: grid; overflow: hidden; aspect-ratio: 3 / 2; place-items: center;
+      border-radius: 12px; background: #edf5f8; color: $muted; font-size: 12px;
+      img { width: 100%; height: 100%; object-fit: cover; }
+    }
+  }
+
+  .mobile-footer {
+    padding: 30px 0 4px; color: $ocean; font-size: 12px; font-weight: 700;
+    > span:first-child { padding-right: 4px; color: $accent; font-size: 22px; vertical-align: middle; }
+    > span:last-child { display: block; margin-top: 5px; color: $muted; font-size: 10px; font-weight: 400; }
+  }
+
+  @media (width < 360px) {
+    .mobile-dashboard main { padding-inline: 14px; }
+    .mobile-demo-badge { max-width: 70px; margin-top: 17px; }
+    .mobile-tours__grid { gap: 10px; }
+    .mobile-search { gap: 7px; padding-left: 10px; }
+  }
+  @media (min-width: 600px) {
+    .mobile-discovery { padding-top: 35px; }
+    .mobile-hero { min-height: 280px; padding: 28px; }
+    .mobile-tour__photo { aspect-ratio: 4 / 3; }
+    .mobile-tour__body h3 { font-size: 17px; }
+  }
+}

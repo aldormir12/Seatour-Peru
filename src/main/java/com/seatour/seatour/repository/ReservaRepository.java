@@ -7,6 +7,26 @@ import org.springframework.data.repository.query.Param;
 import java.util.*;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
+    @Query("""
+            select r.id from Reserva r where r.cliente.id = :clienteId
+              and r.estado = com.seatour.seatour.model.EstadoReserva.CONFIRMADA
+              and r.salida.estado = com.seatour.seatour.model.EstadoSalida.COMPLETADA
+              and not exists (select p.id from PublicacionExperiencia p
+                              where p.reserva = r and p.eliminadaEn is null)
+            """)
+    List<Long> idsDisponiblesParaExperiencia(@Param("clienteId") Long clienteId);
+
+    @Query("""
+            select r.id from Reserva r where r.estado = com.seatour.seatour.model.EstadoReserva.PENDIENTE
+              and r.planOperacionId is null
+              and not exists (select p.id from Pago p where p.reserva = r and p.estado = com.seatour.seatour.model.EstadoPago.APROBADO)
+              and (r.venceEn is null or r.venceEn <= :ahora or r.salida.fecha < :fecha
+                   or (r.salida.fecha = :fecha and r.salida.horaSalida <= :hora))
+            order by r.salida.id, r.id
+            """)
+    List<Long> pendientesParaVencimiento(@Param("ahora") java.time.Instant ahora,
+            @Param("fecha") java.time.LocalDate fecha, @Param("hora") java.time.LocalTime hora);
+
     boolean existsBySalidaIdAndEstadoIn(Long salidaId, java.util.Collection<com.seatour.seatour.model.EstadoReserva> estados);
     boolean existsByClienteIdAndSalidaIdAndEstadoIn(Long clienteId, Long salidaId, java.util.Collection<com.seatour.seatour.model.EstadoReserva> estados);
     List<Reserva> findByClienteIdAndPlanOperacionIdOrderByIdAsc(Long clienteId, String planOperacionId);

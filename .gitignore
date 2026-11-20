@@ -51,4 +51,118 @@ uploads/
 .env
 .env.*
 !.env.example
+# Intercambio local de URL del tunel; nunca versionar dominios efimeros ni logs.
+.seatour-local/*
+!.seatour-local/config/
+.seatour-local/config/*
+!.seatour-local/config/.gitkeep
+.seatour-docker/
 seatour-frontend-angular/public/videos/hero-seatour.mp4
+
+# Archivos temporales de Codex
+.codex/
+.codex-tmp/
+**/.codex/
+**/.codex-tmp/
+codex/
+**/codex/
+codex TMP/
+Codex TMP/
+codex-tmp/
+codex_tmp/
+codex-temp/
+# Diferenciales y reportes de trabajo; no excluir parches o documentacion del proyecto.
+codex-*.diff
+codex-*.patch
+codex-*-report.*
+codex-*-comparison.*
+*.codex.diff
+*.codex.patch
+
+# Archivos locales y copias de seguridad
+.seatour-local/
+.seatour-docker/
+backups/
+audit/
+
+# Respaldos binarios o comprimidos; los scripts SQL del proyecto siguen versionados.
+*.dump
+*.backup
+*.sql.gz
+*.sql.zip
+
+# Material privado y ajustes locales (conservar los ejemplos .env.example).
+*.key
+*.p12
+*.pfx
+.envrc
+*.local.env
+*.local.properties
+
+# Caches, compilacion y temporales de herramientas.
+.cache/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+coverage/
+lcov.info
+*.tsbuildinfo
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*.log.*
+.DS_Store
+Thumbs.db
+
+# Datos privados de la copia temporal de validacion; conservar sus fuentes y ejemplos.
+/validacion/.env
+/validacion/.local/
+
+# Instrucciones y material local de asistentes; no forman parte del producto.
+.codex*
+.agents/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.cursor/
+.continue/
+.copilot/
+.aider*
+.github/copilot-instructions.md
+.github/instructions/
+/docs/evidencias-codigo-tercer-avance.md
+/docs/verificacion-tecnica-bloque43.md
+
+# Credenciales privadas y bases de datos locales; conservar ejemplos seguros.
+*.pem
+*.jks
+*.keystore
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+!.env.*.example
+!*.env.example
+
+# Resultados generados de pruebas y caches; conservar las pruebas fuente.
+test-results/
+test-reports/
+playwright-report/
+blob-report/
+.vitest/
+.nyc_output/
+.sass-cache/
+.eslintcache
+.stylelintcache
+.npm/
+.pnpm-store/
+.yarn/cache/
+*.pid
+*.hprof

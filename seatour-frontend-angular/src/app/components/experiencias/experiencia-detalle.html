@@ -1,0 +1,276 @@
+<div class="fixed inset-0 z-[90] flex items-center justify-center p-0 sm:p-5 lg:p-8">
+  <!-- Fondo oscurecido y cierre -->
+  <a
+    href="/experiencias"
+    (click)="$event.preventDefault(); cerrar()"
+    aria-label="Cerrar publicación y volver a Experiencias"
+    class="absolute inset-0 bg-slate-950/75 backdrop-blur-[3px]"
+  ></a>
+
+  <main
+    role="dialog"
+    tabindex="-1"
+    aria-modal="true"
+    aria-label="Detalle de experiencia"
+    class="experiencia-dialogo relative z-10 flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:max-w-[1080px] sm:rounded-2xl"
+  >
+    <!-- Cerrar -->
+    <a
+      href="/experiencias"
+    (click)="$event.preventDefault(); cerrar()"
+      aria-label="Cerrar ventana"
+      title="Cerrar"
+      class="absolute right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-md transition hover:bg-white hover:text-slate-950"
+    >
+      <svg
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </a>
+
+    @if (cargando()) {
+      <div class="flex min-h-[400px] items-center justify-center gap-3 text-sm text-slate-500">
+        <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" class="opacity-20" />
+          <path
+            d="M21 12a9 9 0 0 0-9-9"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+        Cargando experiencia...
+      </div>
+    }
+
+    @if (error()) {
+      <div
+        role="alert"
+        class="flex min-h-[350px] flex-col items-center justify-center gap-4 px-8 text-center"
+      >
+        <p class="max-w-sm text-sm text-slate-600">{{ error() }}</p>
+        <button
+          type="button"
+          (click)="recargar()"
+          class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+        >
+          Volver a intentar
+        </button>
+      </div>
+    }
+
+    @if (estadoSinContenido(); as propio) {
+      @if (permisos.esAutor(estadoAutorId())) {
+      <section class="space-y-4 p-6" aria-label="Estado privado de tu envío">
+        <p class="text-sm font-semibold text-slate-800">Tu envío todavía no está disponible públicamente.</p>
+        <p class="text-xs text-slate-500">Puedes consultar el contenido desde Mis publicaciones.</p>
+      </section>
+      }
+    }
+    @if (publicacion(); as experiencia) {
+      @if (contextoPrivado()) {
+        @if (permisos.esAutor(experiencia.autorId)) {
+          <section class="space-y-4 overflow-y-auto p-6" aria-label="Tu publicación privada">
+            <p class="text-xs font-semibold text-sky-800">Envío recibido · Solo tú</p>
+            <p class="whitespace-pre-line break-words text-sm text-slate-700">{{ experiencia.descripcion }}</p>
+            <p class="text-sm text-slate-600">El seguimiento se muestra en tu zona de publicaciones.</p>
+            <button type="button" (click)="abrirEditar(experiencia)" class="rounded-lg px-3 py-2 text-sm font-semibold text-sky-700">Editar</button>
+          </section>
+        }
+      } @else {
+      <div class="experiencia-contenido flex min-h-0 flex-1 flex-col md:flex-row">
+        <!-- IZQUIERDA: FOTOGRAFÍAS -->
+        <section
+          aria-label="Fotografías de la experiencia"
+          class="experiencia-fotos flex min-w-0 shrink-0 items-center justify-center overflow-hidden bg-slate-950 md:w-[55%]"
+        >
+          @if (experiencia.fotografias.length > 0) {
+            <div class="w-full overflow-hidden">
+              <app-carrusel-experiencia [fotografias]="experiencia.fotografias"
+                (meGustaSolicitado)="reaccion()?.dar()" />
+            </div>
+          } @else {
+            <div
+              class="flex min-h-[300px] flex-col items-center justify-center gap-3 text-slate-300"
+            >
+              <svg
+                class="h-9 w-9"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span class="text-xs">Un recuerdo de SeaTour</span>
+            </div>
+          }
+        </section>
+
+        <!-- DERECHA: CONVERSACIÓN -->
+        <section
+          aria-label="Información y comentarios"
+          class="experiencia-conversacion flex min-h-0 min-w-0 flex-1 flex-col bg-white md:w-[45%]"
+        >
+          <!-- Autor, tour y ubicación -->
+          <header class="experiencia-autor shrink-0 border-b border-slate-100 px-5 pb-4 pt-5 pr-14">
+            <div class="flex items-start gap-3">
+              <app-avatar-usuario [usuarioId]="experiencia.autorId" [nombre]="experiencia.autorNombre" [tamano]="40" />
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[13px] font-semibold text-slate-900">
+                    {{ experiencia.autorNombre }}
+                  </span>
+                  @if (permisos.esAutor(experiencia.autorId)) {
+                    <span class="text-[10px] font-semibold text-emerald-700">Publicado</span>
+                  }
+
+                  <span
+                    title="Publicación vinculada a una excursión completada"
+                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8 12 3 3 5-6" />
+                    </svg>
+                    Verificado
+                  </span>
+                </div>
+
+                <button type="button" (click)="consultaTour.abrir(experiencia.tourId)" class="mt-1 cursor-pointer text-left text-xs font-medium text-sky-700 hover:text-sky-900">
+                  {{ experiencia.tourNombre }}
+                </button>
+
+                @if (experiencia.zonaMaritima) {
+                  <p class="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                    <svg
+                      class="h-3.5 w-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    {{ experiencia.zonaMaritima }}
+                  </p>
+                }
+              </div>
+
+              <app-reportar-experiencia [publicacionId]="experiencia.id" [autorId]="experiencia.autorId" />
+              @if (permisos.puedeEditarPublicacion(experiencia.autorId)) {
+                <button
+                  type="button"
+                  (click)="abrirEditar(experiencia)"
+                  class="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                >
+                  Editar
+                </button>
+              }
+            </div>
+          </header>
+
+          <!-- Un solo desplazamiento para la descripcion y la conversacion. -->
+          <div class="experiencia-comentarios flex min-h-0 flex-1 flex-col" #zonaComentarios tabindex="-1" aria-label="Comentarios de la experiencia">
+            <app-comentarios-experiencia
+              class="flex min-h-0 flex-1 flex-col"
+              [publicacionId]="experiencia.id"
+              [autorPublicacionId]="experiencia.autorId"
+              (cambioCantidad)="actualizarComentarios($event)"
+              (estadoCambiado)="refrescarEstadoComentarios()"
+            >
+              <div cabeceraComentarios>
+                <div class="experiencia-resumen shrink-0 border-b border-slate-100 py-3">
+                  <p class="experiencia-descripcion whitespace-pre-line break-words text-[13px] leading-[1.4] text-slate-700">
+                    <span class="font-semibold text-slate-900">{{ experiencia.autorNombre }}</span> {{ experiencia.descripcion }}
+                  </p>
+      
+                  <time
+                    [attr.datetime]="experiencia.creadaEn"
+                    [title]="fechaPublicacion().completa"
+                    class="mt-2 block text-[11px] text-slate-400"
+                  >
+                    {{ fechaPublicacion().texto }}
+                  </time>
+                </div>
+      
+                  <div class="flex shrink-0 items-center justify-between pb-1 pt-4">
+                    <h2 class="text-[13px] font-semibold text-slate-900">Comentarios</h2>
+                    <span class="text-xs tabular-nums text-slate-400">
+                      {{ experiencia.comentarios }}
+                    </span>
+                  </div>
+              </div>
+            </app-comentarios-experiencia>
+          </div>
+
+          <!-- Reacción -->
+          <div class="experiencia-acciones flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 px-4 py-2">
+            <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+            <app-me-gusta-experiencia
+              [publicacionId]="experiencia.id"
+              [total]="experiencia.meGusta"
+              [meGustaUsuario]="experiencia.meGustaUsuario"
+              (cambiado)="actualizarMeGusta($event)"
+            />
+              <button type="button" (click)="zonaComentarios.focus({ preventScroll: true })"
+                title="Ir a comentarios" [attr.aria-label]="'Ir a ' + experiencia.comentarios + ' comentarios'"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.4-4.6a8 8 0 1 1 15.6-3.9Z" />
+                </svg>
+                <span class="font-medium">{{ experiencia.comentarios }}</span>
+              </button>
+              <button type="button" (click)="consultaTour.compartir(experiencia, $event)"
+          title="Compartir experiencia" aria-label="Compartir experiencia" aria-haspopup="dialog"
+          [attr.aria-expanded]="consultaTour.compartirSeleccion()?.publicacion?.id === experiencia.id"
+          class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+          </svg>
+        </button>
+            </div>
+            <button type="button" (click)="consultaTour.abrir(experiencia.tourId)"
+        title="Ver detalles del tour" aria-label="Ver detalles del tour"
+        class="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
+        </svg>
+        Ver tour
+      </button>
+          </div>
+        </section>
+      </div>
+
+      }
+      <app-editor-experiencia (actualizada)="actualizar($event)" (guardada)="alGuardar($event)" />
+    }
+  </main>
+</div>

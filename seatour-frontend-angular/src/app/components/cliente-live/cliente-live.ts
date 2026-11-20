@@ -1,5 +1,8 @@
 import { isPlatformBrowser } from '@angular/common';
 import { mensajeConflictoLive } from '../../services/live-error';
+import { AudienciaLive } from '../../services/audiencia-live';
+import { ComentariosLive } from '../../services/comentarios-live';
+import { LiveChat } from '../live-chat/live-chat';
 
 import {
   Component,
@@ -58,10 +61,13 @@ interface LiveToken {
 @Component({
   selector: 'app-cliente-live',
   standalone: true,
-  imports: [RouterLink],
-  templateUrl: './cliente-live.html'
+  imports: [RouterLink, LiveChat],
+  templateUrl: './cliente-live.html',
+  styleUrl: './cliente-live.responsive.scss'
 })
 export class ClienteLive implements OnInit, OnDestroy {
+  readonly audiencia = new AudienciaLive();
+  readonly comentarios = new ComentariosLive();
 
   private readonly http =
     inject(HttpClient);
@@ -250,6 +256,9 @@ export class ClienteLive implements OnInit, OnDestroy {
     const intento =
       ++this.intento;
 
+    this.audiencia.desvincular();
+    this.comentarios.desvincular();
+
     const anterior =
       this.room;
 
@@ -336,6 +345,7 @@ export class ClienteLive implements OnInit, OnDestroy {
       const {
         Room,
         RoomEvent,
+        DataPacket_Kind,
         Track
       } =
         await import(
@@ -625,6 +635,9 @@ export class ClienteLive implements OnInit, OnDestroy {
           this.room =
             undefined;
 
+          this.audiencia.desvincular();
+          this.comentarios.desvincular();
+
 
           this.limpiarPistas();
 
@@ -680,6 +693,9 @@ export class ClienteLive implements OnInit, OnDestroy {
 
       }
 
+      this.audiencia.vincular(room, RoomEvent);
+      this.comentarios.vincular(room, RoomEvent, DataPacket_Kind, salida.operador?.id ?? null);
+
 
       this.audioBloqueado.set(
         !room.canPlaybackAudio
@@ -698,6 +714,9 @@ export class ClienteLive implements OnInit, OnDestroy {
 
         this.room =
           undefined;
+
+        this.audiencia.desvincular();
+        this.comentarios.desvincular();
 
 
         this.limpiarPistas();
@@ -878,6 +897,8 @@ export class ClienteLive implements OnInit, OnDestroy {
     Promise<void> {
 
     ++this.intento;
+    this.audiencia.desvincular();
+    this.comentarios.desvincular();
 
 
     const room =
@@ -1009,7 +1030,7 @@ export class ClienteLive implements OnInit, OnDestroy {
 
         case 0:
           return (
-            'No se pudo contactar con el backend.'
+            'No pudimos conectar con SeaTour. Revisa tu conexión.'
           );
 
 

@@ -1,0 +1,16 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+COPY pom.xml ./
+COPY src/main ./src/main
+COPY validacion/SeatourValidacionApplication.java ./src/main/java/com/seatour/validacion/SeatourValidacionApplication.java
+COPY validacion/SimulacionMeteorologicaValidacion.java ./src/main/java/com/seatour/validacion/SimulacionMeteorologicaValidacion.java
+RUN mvn -B -Dmaven.test.skip=true -Dstart-class=com.seatour.validacion.SeatourValidacionApplication package
+
+FROM eclipse-temurin:21-jre-jammy
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system validacion && useradd --system --gid validacion --home-dir /validacion validacion \
+    && mkdir -p /validacion/uploads && chown -R validacion:validacion /validacion
+WORKDIR /validacion
+COPY --from=build --chown=validacion:validacion /workspace/target/*.jar /validacion/seatour.jar
+USER validacion
+ENTRYPOINT ["java", "-Xms128m", "-Xmx448m", "-XX:MaxMetaspaceSize=160m", "-Dspring.devtools.restart.enabled=false", "-jar", "/validacion/seatour.jar"]

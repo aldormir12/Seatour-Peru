@@ -1,3 +1,6 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { estabilizarVista, finalizarPruebaHttp, prepararNavegadorPrueba } from '../../../testing/fixtures-http';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route, Router, RouterOutlet } from '@angular/router';
@@ -10,6 +13,8 @@ import { ClienteShell } from './cliente-shell';
 class DashboardStub {}
 @Component({ template: '<section>Mis reservas</section>' })
 class ReservasStub {}
+@Component({ template: '<section>SeaTour Live</section>' })
+class LiveStub {}
 @Component({ imports: [RouterOutlet], template: '<router-outlet />' })
 class TestApp {}
 
@@ -23,36 +28,47 @@ function findShell(items: Route[]): Route | undefined {
 }
 
 describe('ClienteShell', () => {
+  let http: HttpTestingController;
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    prepararNavegadorPrueba();
+  });
+  afterEach(() => finalizarPruebaHttp(http));
   it('conserva shell, imagen y navegación al cambiar el contenido en ambas direcciones', async () => {
     const shell = findShell(routes)!;
-    expect(shell.children?.map(route => route.path)).toEqual(['dashboard', 'mis-reservas']);
+    expect(shell.children?.map(route => route.path)).toEqual(['dashboard', 'live', 'mis-reservas']);
     TestBed.configureTestingModule({
       imports: [TestApp],
       providers: [
-        { provide: AuthService, useValue: { usuario: signal({ nombre: 'Ana', rol: 'CLIENTE' }) } },
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: AuthService, useValue: { usuario: signal({ id: 1, nombre: 'Ana', rol: 'CLIENTE' }) } },
         provideRouter([{
           path: 'app', component: PrivateLayout, children: [{
             ...shell,
             children: shell.children!.map(route => ({
               path: route.path,
-              component: route.path === 'dashboard' ? DashboardStub : ReservasStub
+              component: route.path === 'dashboard' ? DashboardStub : route.path === 'live' ? LiveStub : ReservasStub
             }))
           }]
         }])
       ]
     });
+    http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(TestApp);
+    fixture.detectChanges();
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/app/mis-reservas');
-    await fixture.whenStable();
+    await estabilizarVista(fixture, http);
     const element: HTMLElement = fixture.nativeElement;
     const layout = element.querySelector('app-cliente-shell');
     const background = element.querySelector('.cliente-hero');
     const nav = element.querySelector('app-reservas-nav');
     expect(layout).not.toBeNull();
-    for (const path of ['dashboard', 'mis-reservas']) {
+    expect(background).not.toBeNull();
+    expect(nav).not.toBeNull();
+    for (const path of ['dashboard', 'live', 'mis-reservas', 'live', 'dashboard', 'mis-reservas']) {
       await router.navigateByUrl(`/app/${path}`);
-      await fixture.whenStable();
+      await estabilizarVista(fixture, http);
       expect(element.querySelector('app-cliente-shell')).toBe(layout);
       expect(element.querySelector('.cliente-hero')).toBe(background);
       expect(element.querySelector('app-reservas-nav')).toBe(nav);

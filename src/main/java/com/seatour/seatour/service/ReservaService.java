@@ -276,8 +276,7 @@ public class ReservaService {
         var movimiento = modificaciones.saveAndFlush(new ModificacionReserva(reserva, actor.id(), actor.rol(),
                 totalAnterior, nuevoTotal, pagada, anterior, detalleEconomico(reserva)));
         notificarReserva(reserva, "RESERVA_MODIFICADA:" + movimiento.getId(), "Reserva modificada",
-                "Los pasajeros y adicionales de tu reserva fueron actualizados. "
-                        + (pagada ? "El ajuste económico es simulado; no se realizó una operación bancaria." : "Revisa el nuevo importe."));
+                "Los pasajeros y adicionales de tu reserva fueron actualizados. Consulta el nuevo importe en tu reserva.");
         return respuesta(reserva, actor);
     }
 
@@ -404,6 +403,12 @@ public class ReservaService {
                 bloqueadaPorPlazo(r, a), r.getRevision(),
                 pagos.existsByReservaIdAndEstado(r.getId(), EstadoPago.APROBADO),
                 modificaciones.findByReservaIdOrderByIdAsc(r.getId()).stream().map(ModificacionReservaRespuesta::desde).toList(),
-                r.getCancelacionExcepcionalHasta());
+                r.getCancelacionExcepcionalHasta(), r.getVenceEn(), r.isVencida(),
+                "CLIENTE".equals(a.rol()) && r.getCliente().getId().equals(a.id())
+                        && r.getEstado() == EstadoReserva.PENDIENTE && !r.isVencida() && abierta(s)
+                        && (r.getVenceEn() == null || Instant.now().isBefore(r.getVenceEn()))
+                        && Boolean.TRUE.equals(s.getTour().getActivo()) && Boolean.TRUE.equals(s.getEmbarcacion().getActivo())
+                        && !pagos.existsByReservaIdAndEstado(r.getId(), EstadoPago.APROBADO),
+                pagos.findFirstByReservaIdOrderByCreadoEnDescIdDesc(r.getId()).map(Pago::getEstado).orElse(null));
     }
 }

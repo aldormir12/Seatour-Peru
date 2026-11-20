@@ -1,16 +1,25 @@
+import { TarjetaBancaria } from '../../tarjeta-bancaria/tarjeta-bancaria';
+import { PagoYape } from '../../pago-yape/pago-yape';
+import { AuthService } from '../../../services/auth.service';
+import { PreferenciasService } from '../../../services/preferencias.service';
 import { cantidadPasajero, cambiarComposicionPasajeros } from '../../../services/composicion-pasajeros';
 import { validarLuhn } from './pago-validadores';
 import { ReservaPlanComponent } from './reserva-plan';
 import { ResenasTour } from '../../resenas/resenas-tour';
 import { UbicacionTour } from '../../ubicacion-tour/ubicacion-tour';
+import { OPCIONES_ZONAS } from '../zonas-maritimas';
 import {
   Component,
+  effect,
+  untracked,
   DestroyRef,
+  ElementRef,
   HostListener,
   Input,
   PLATFORM_ID,
   inject,
-  signal
+  signal,
+  output
 } from '@angular/core';
 
 import {
@@ -41,6 +50,7 @@ import {
 
 import {
   Subscription,
+  TimeoutError,
   catchError,
   concatMap,
   dematerialize,
@@ -50,6 +60,8 @@ import {
   materialize,
   of,
   switchMap,
+  throwError,
+  timeout,
   timer
 } from 'rxjs';
 
@@ -83,6 +95,8 @@ import {
 } from '../../../services/pagos.service';
 
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from '../../../services/toast.service';
+import { errorCheckoutHttp, mensajeCheckout } from './checkout-mensajes';
 
 
 interface TourDestacadoConSalida {
@@ -114,7 +128,7 @@ interface TourDestacadoConSalida {
   selector: 'app-recomendaciones',
   standalone: true,
 
-  imports: [ReservaPlanComponent, ResenasTour, UbicacionTour,
+  imports: [PagoYape, TarjetaBancaria, ReservaPlanComponent, ResenasTour, UbicacionTour,
     MejorOpcionHoyComponent,
     RouterLink,
     PronosticoMarino,
@@ -124,11 +138,20 @@ interface TourDestacadoConSalida {
   ],
 
   templateUrl: './recomendaciones.html',
-  styleUrl: './recomendaciones.css'
+  styleUrls: ['./recomendaciones.css', './recomendaciones.responsive.scss']
 })
 export class RecomendacionesComponent {
 
   @Input() soloDetalle = false;
+  @Input() modoConsulta = false;
+  readonly detalleCerrado = output<void>();
+  readonly pagoReservaActualizada = output<Reserva>();
+  readonly errorRecuperacionPago = output<string>();
+  readonly recuperandoPago = signal(false);
+  readonly verificandoPago = signal(false);
+  readonly pagoIncierto = signal(false);
+  private ultimaConsultaVencimiento: number | null = null;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly destroyRef =
     inject(DestroyRef);
@@ -191,18 +214,76 @@ readonly cargandoPlanDia =
 readonly errorPlanDia =
   signal(false);
 
-readonly fechaPlanDia = signal(
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date())
-);
+readonly fechaMinimaPlan = signal(this.hoyPeru());
+readonly fechaMaximaPlan = signal(this.sumarDiasPlan(this.fechaMinimaPlan(), 45));
+readonly fechaPlanDia = signal(this.fechaMinimaPlan());
+private readonly authPlan = inject(AuthService);
+private fechaManualPlan: string | null = null;
+private versionPlan = 0;
+private consultaPlanClave = '';
 
-readonly zonasPlanDia: { valor: import('../../../services/tours').ZonaMaritimaTour; nombre: string }[] = [
-  { valor: 'MANCORA', nombre: 'Máncora' },
-  { valor: 'LOS_ORGANOS', nombre: 'Los Órganos' },
-  { valor: 'CABO_BLANCO', nombre: 'Cabo Blanco' },
-  { valor: 'TALARA', nombre: 'Talara' }
-];
+private hoyPeru(): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const parte = (tipo: string) => partes.find(p => p.type === tipo)!.value;
+  return `${parte('year')}-${parte('month')}-${parte('day')}`;
+}
+
+private sumarDiasPlan(fecha: string, dias: number): string {
+  const dia = new Date(`${fecha}T12:00:00Z`);
+  dia.setUTCDate(dia.getUTCDate() + dias);
+  return dia.toISOString().slice(0, 10);
+}
+
+private actualizarLimitesPlan(): void {
+  const hoy = this.hoyPeru();
+  this.fechaMinimaPlan.set(hoy);
+  this.fechaMaximaPlan.set(this.sumarDiasPlan(hoy, 45));
+}
+
+private fechaPlanValida(fecha: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)
+      || fecha < this.fechaMinimaPlan() || fecha > this.fechaMaximaPlan()) return false;
+  const dia = new Date(`${fecha}T12:00:00Z`);
+  return Number.isFinite(dia.getTime()) && dia.toISOString().slice(0, 10) === fecha;
+}
+
+private claveFechaPlan(): string | null {
+  const id = this.authPlan.usuario()?.id;
+  return id == null ? null : `seatour:intelligence:plan-dia:fecha-manual:${id}`;
+}
+
+private persistirFechaPlan(fecha: string | null): void {
+  const clave = this.claveFechaPlan();
+  if (!this.navegador || !clave) return;
+  try {
+    if (fecha === null) localStorage.removeItem(clave);
+    else localStorage.setItem(clave, fecha);
+  } catch { /* La seleccion en memoria sigue funcionando si el almacenamiento no esta disponible. */ }
+}
+
+private restaurarFechaPlan(): void {
+  this.actualizarLimitesPlan();
+  const clave = this.claveFechaPlan();
+  let guardada: string | null = null;
+  try { if (clave) guardada = localStorage.getItem(clave); } catch { /* Usar fecha automatica. */ }
+  this.fechaManualPlan = guardada !== null && this.fechaPlanValida(guardada) ? guardada : null;
+  if (guardada !== null && this.fechaManualPlan === null) this.persistirFechaPlan(null);
+  this.fechaPlanDia.set(this.fechaManualPlan ?? this.fechaMinimaPlan());
+}
+
+@HostListener('window:focus')
+@HostListener('document:visibilitychange')
+revalidarFechaPlan(): void {
+  if (!this.navegador || this.soloDetalle || document.hidden) return;
+  if (this.fechaMinimaPlan() !== this.hoyPeru()) {
+    this.actualizarLimitesPlan();
+    this.cargarPlanDia();
+  }
+}
+
+readonly zonasPlanDia = OPCIONES_ZONAS;
 readonly zonaPlanDia = signal<import('../../../services/tours').ZonaMaritimaTour>('MANCORA');
 
 private consultaPlanDia?: Subscription;
@@ -699,6 +780,9 @@ private consultaPlanDia?: Subscription;
   // INIT
   // =========================================================
 
+  private readonly preferencias = inject(PreferenciasService);
+  private consultaIntelligence?: Subscription;
+
   ngOnInit(): void {
 
     if (!this.navegador) {
@@ -706,11 +790,16 @@ private consultaPlanDia?: Subscription;
     }
 
     if (!this.soloDetalle) {
+      this.restaurarFechaPlan();
+      this.preferencias.actualizadas.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.cargarIntelligence();
+        this.cargarPlanDia(true);
+      });
       this.cargarIntelligence();
       this.cargarPlanDia();
     }
 
-    this.cargarTarifas();
+    if (!this.modoConsulta) this.cargarTarifas();
   }
 
 
@@ -720,11 +809,7 @@ private consultaPlanDia?: Subscription;
 
   cargarIntelligence(): void {
 
-    if (
-      this.cargandoIntelligence()
-    ) {
-      return;
-    }
+    this.consultaIntelligence?.unsubscribe();
 
     this.cargandoIntelligence
       .set(true);
@@ -738,7 +823,7 @@ private consultaPlanDia?: Subscription;
     this.errorTours
       .set('');
 
-    this.intelligenceService
+    this.consultaIntelligence = this.intelligenceService
       .recomendaciones()
       .pipe(
 
@@ -951,9 +1036,22 @@ descansoEntreExperiencias(indice: number): { inicio: string; fin: string } | nul
 }
 
 cambiarFechaPlanDia(fecha: string): void {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha === this.fechaPlanDia()) return;
+  this.actualizarLimitesPlan();
+  if (!this.fechaPlanValida(fecha)) return;
+  const mismaFecha = fecha === this.fechaPlanDia();
+  const mismaSeleccion = fecha === this.fechaManualPlan;
+  this.fechaManualPlan = fecha;
+  this.persistirFechaPlan(fecha);
+  // Elegir manualmente la fecha automatica tambien debe quedar persistido.
+  if (mismaFecha && (mismaSeleccion || (!this.cargandoPlanDia() && this.planDia() !== null))) return;
   this.fechaPlanDia.set(fecha);
   this.cargarPlanDia();
+}
+
+actualizarFechaPronostico(_fecha: string): void {
+  // El plan es la fuente de la fecha. Una emision interna no cambia la seleccion,
+  // no se persiste y no duplica consultas; solo revalida si ha cambiado el dia en Peru.
+  this.revalidarFechaPlan();
 }
 
 cambiarZonaPlanDia(valor: string): void {
@@ -963,19 +1061,44 @@ cambiarZonaPlanDia(valor: string): void {
   this.cargarPlanDia();
 }
 
-cargarPlanDia(): void {
+cargarPlanDia(forzar = false): void {
+  this.actualizarLimitesPlan();
+  if (this.fechaManualPlan !== null && !this.fechaPlanValida(this.fechaManualPlan)) {
+    this.fechaManualPlan = null;
+    this.persistirFechaPlan(null);
+  }
+  const manual = this.fechaManualPlan;
+  const fecha = manual ?? this.fechaMinimaPlan();
+  const zona = this.zonaPlanDia();
+  const clave = `${manual ? 'manual' : 'auto'}:${fecha}:${zona}`;
+  if (!forzar && this.cargandoPlanDia() && this.consultaPlanClave === clave) return;
+  const version = ++this.versionPlan;
   this.consultaPlanDia?.unsubscribe();
+  this.consultaPlanClave = clave;
+  this.fechaPlanDia.set(fecha);
   this.planDia.set(null);
   this.cargandoPlanDia.set(true);
   this.errorPlanDia.set(false);
 
-  this.consultaPlanDia = this.intelligenceService.planDia(this.fechaPlanDia(), this.zonaPlanDia())
-    .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-    next: (plan) => {
-      this.planDia.set(plan);
+  this.consultaPlanDia = this.intelligenceService.planDia(fecha, zona).pipe(
+    switchMap(plan => {
+      if (manual !== null || plan.items.length > 0 || version !== this.versionPlan) {
+        return of({ plan, fecha });
+      }
+      const manana = this.sumarDiasPlan(fecha, 1);
+      this.fechaPlanDia.set(manana);
+      return this.intelligenceService.planDia(manana, zona).pipe(map(siguiente => ({ plan: siguiente, fecha: manana })));
+    }),
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe({
+    next: resultado => {
+      if (version !== this.versionPlan) return;
+      this.fechaPlanDia.set(resultado.fecha);
+      this.planDia.set(resultado.plan);
       this.cargandoPlanDia.set(false);
     },
     error: () => {
+      if (version !== this.versionPlan) return;
       this.errorPlanDia.set(true);
       this.cargandoPlanDia.set(false);
     }
@@ -1034,6 +1157,114 @@ ringOffset(score: number): number {
     this.cerrarFichaEmbarcacion();
   }
 
+  abrirPagoPendiente(reserva: Reserva): void {
+    if (this.recuperandoPago() || this.procesandoPago()) return;
+    this.recuperandoPago.set(true);
+    this.reservasService.consultar(reserva.id).pipe(
+      switchMap(actual => {
+        this.pagoReservaActualizada.emit(actual);
+        if (actual.puedePagar !== true) return throwError(() => new Error(actual.vencida
+          ? 'La reserva venci\u00f3. Sus cupos fueron liberados.' : 'Esta reserva ya no admite pagos.'));
+        return forkJoin({ salida: this.salidasService.obtenerPorId(actual.salidaId), tours: this.toursService.listarActivos() })
+          .pipe(map(datos => ({ ...datos, reserva: actual })));
+      }), timeout(15000), takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.recuperandoPago.set(false))
+    ).subscribe({
+      next: ({ salida, tours, reserva: actual }) => {
+        const tour = tours.find(t => t.id === actual.tourId);
+        if (!tour) { this.errorRecuperacionPago.emit('El tour de esta reserva no est\u00e1 disponible.'); return; }
+        this.reiniciarCheckout();
+        this.tourSeleccionado.set({ ...tour, proximaSalida: salida, salidas: [salida], errorSalida: false });
+        this.salidaSeleccionada.set(salida);
+        this.cantidades.set({ ninos: actual.ninos ?? 0, adultos: actual.adultos ?? 0, adultosMayores: actual.adultosMayores ?? 0 });
+        this.pasajeros.setValue(actual.pasajeros);
+        this.reservaPendiente.set(actual);
+        this.pasoCheckout.set('PAGO');
+        this.modoReserva.set(true);
+        this.modalAbierto.set(true);
+      },
+      error: error => this.errorRecuperacionPago.emit(error instanceof HttpErrorResponse ? errorReserva(error) : error.message)
+    });
+  }
+
+  tiempoRestantePago(): string {
+    const vence = this.reservaPendiente()?.venceEn;
+    if (!vence) return '';
+    const segundos = Math.max(0, Math.ceil((Date.parse(vence) - this.reservasService.ahora()) / 1000));
+    return `${Math.floor(segundos / 60).toString().padStart(2, '0')}:${(segundos % 60).toString().padStart(2, '0')}`;
+  }
+
+  reservaPagoVencida(): boolean {
+    const r = this.reservaPendiente();
+    return !!r?.vencida || !!(r?.estado === 'PENDIENTE' && r.venceEn && Date.parse(r.venceEn) <= this.reservasService.ahora());
+  }
+
+  private readonly vigilarPagoPendiente = effect(() => {
+    const reserva = this.reservaPendiente();
+    const ahora = this.reservasService.ahora();
+    if (this.modalAbierto() && reserva?.estado === 'PENDIENTE' && reserva.venceEn
+        && Date.parse(reserva.venceEn) <= ahora && !this.procesandoPago() && !this.verificandoPago()
+        && this.ultimaConsultaVencimiento !== reserva.id) {
+      untracked(() => { this.ultimaConsultaVencimiento = reserva.id; this.consultarEstadoPago(); });
+    }
+  });
+
+  private readonly checkoutToasts = inject(ToastService);
+  private ultimoAvisoCheckout = '';
+  private readonly avisosCheckout = effect(() => {
+    const abierta = this.modalAbierto();
+    const reserva = this.reservaPendiente();
+    const vencida = this.reservaPagoVencida();
+    const rechazo = this.pagoRechazado();
+    const error = this.errorCheckout();
+    const mensaje = !abierta || this.procesandoPago() ? '' : vencida
+      ? 'La reserva venció. El plazo para completar el pago terminó y sus cupos fueron liberados.'
+      : reserva?.estado === 'CANCELADA' ? 'Esta reserva fue cancelada y no admite pagos.'
+      : error || this.errorTarifas() || this.errorAdicionales() || (!this.rechazoYapePresentado() ? rechazo?.mensaje || (reserva?.ultimoPagoEstado === 'RECHAZADO'
+        ? 'El último pago fue rechazado. Corrige los datos o cambia el método e inténtalo nuevamente.' : '') : '');
+    const clave = mensaje ? `${reserva?.id ?? ''}:${!error && (rechazo || reserva?.ultimoPagoEstado === 'RECHAZADO') && !vencida
+      ? 'rechazado' : mensaje}` : '';
+    if (clave === this.ultimoAvisoCheckout) return;
+    this.ultimoAvisoCheckout = clave;
+    if (mensaje) untracked(() => this.checkoutToasts.show(
+      error === 'La reserva sigue pendiente. Puedes completar su pago.' ? 'info' : 'warning',
+      mensajeCheckout(mensaje, 'No pudimos completar la operación. Inténtalo nuevamente.'), 7000,
+      vencida ? 'Reserva vencida' : rechazo || reserva?.ultimoPagoEstado === 'RECHAZADO' ? 'Pago rechazado' : 'Tu reserva'
+    ));
+  });
+
+  consultarEstadoPago(): void {
+    const reserva = this.reservaPendiente();
+    if (!reserva || this.verificandoPago() || this.procesandoPago()) return;
+    this.verificandoPago.set(true);
+    this.reservasService.consultar(reserva.id).pipe(
+      timeout(15000), takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.verificandoPago.set(false))
+    ).subscribe({
+      next: actual => {
+        if (this.reservaPendiente()?.id !== actual.id) return;
+        this.reservaPendiente.set(actual);
+        this.pagoReservaActualizada.emit(actual);
+        this.pagoIncierto.set(false);
+        if (actual.estado === 'CONFIRMADA') {
+          this.errorCheckout.set(''); this.pagoRechazado.set(null); this.pasoCheckout.set('CONFIRMACION');
+        } else if (actual.vencida || actual.estado === 'CANCELADA') {
+          this.errorCheckout.set(actual.vencida ? 'La reserva venci\u00f3 y sus cupos fueron liberados.' : 'La reserva fue cancelada y no admite pagos.');
+        } else if (actual.puedePagar !== true) {
+          this.errorCheckout.set('Esta reserva ya no admite pagos. Actualiza su detalle.');
+        } else {
+          this.errorCheckout.set(actual.ultimoPagoEstado === 'RECHAZADO'
+            ? 'Puedes corregir los datos o cambiar el m\u00e9todo y volver a pagar esta misma reserva.'
+            : 'La reserva sigue pendiente. Puedes completar su pago.');
+        }
+      },
+      error: () => {
+        this.pagoIncierto.set(true);
+        this.errorCheckout.set('No pudimos comprobar el estado. Consulta nuevamente antes de reintentar el pago.');
+      }
+    });
+  }
+
   reservarMejorOpcion({ tour, salida }: ReservaMejorOpcion): void {
     if (this.procesandoPago() || this.creandoReserva()) return;
     // Reutilizar el checkout individual con la salida exacta recién consultada.
@@ -1063,12 +1294,15 @@ ringOffset(score: number): number {
     this.cerrarFichaEmbarcacion();
 
     this.reiniciarFormularioPago();
+    this.detalleCerrado.emit();
   }
 
 
   seleccionarSalida(
     salida: SalidaProgramada
   ): void {
+
+    if (this.modoConsulta) return;
 
     if (
       !this.reservasService.admiteNuevaReserva(salida) ||
@@ -1209,7 +1443,7 @@ ringOffset(score: number): number {
         ) => {
 
           this.errorCheckout.set(
-            errorReserva(error)
+            errorCheckoutHttp(error, 'No se pudo crear la reserva. Actualiza la disponibilidad e inténtalo nuevamente.')
           );
 
           this.creandoReserva.set(
@@ -1307,7 +1541,9 @@ ringOffset(score: number): number {
 
     if (
       !this.reservaPendiente() ||
-      this.procesandoPago()
+      this.reservaPendiente()!.estado !== 'PENDIENTE' || this.reservaPendiente()!.pagada ||
+      this.reservaPendiente()!.puedePagar === false || this.reservaPagoVencida() ||
+      this.pagoIncierto() || this.verificandoPago() || this.procesandoPago() || this.yapeRechazoVisible()
     ) {
       return false;
     }
@@ -1321,7 +1557,7 @@ ringOffset(score: number): number {
 
   pagar(): void {
 
-    if (this.procesandoPago()) {
+    if (this.procesandoPago() || this.yapeRechazoVisible()) {
       return;
     }
 
@@ -1342,6 +1578,8 @@ ringOffset(score: number): number {
       true
     );
 
+    this.yapeRechazoVisible.set(false);
+    this.rechazoYapePresentado.set(false);
     const inicioPago = Date.now();
 
     this.errorCheckout.set(
@@ -1400,6 +1638,7 @@ ringOffset(score: number): number {
 
     peticion
       .pipe(
+        timeout(30000),
         materialize(),
         // Mantener el orden respuesta -> finalización durante la espera mínima.
         concatMap(notificacion => timer(Math.max(0, 3000 - (Date.now() - inicioPago)))
@@ -1434,6 +1673,7 @@ ringOffset(score: number): number {
             this.pasoCheckout.set(
               'CONFIRMACION'
             );
+            this.consultarEstadoPago();
 
             return;
           }
@@ -1441,23 +1681,35 @@ ringOffset(score: number): number {
           this.pagoRechazado.set(
             resultado
           );
+          if (resultado.estadoPago === 'RECHAZADO' && this.metodoPago() === 'YAPE') {
+            this.rechazoYapePresentado.set(true);
+            this.yapeRechazoVisible.set(true);
+          }
+          const actual = this.reservaPendiente();
+          if (actual) {
+            const rechazada: Reserva = { ...actual, ultimoPagoEstado: 'RECHAZADO' };
+            this.reservaPendiente.set(rechazada); this.pagoReservaActualizada.emit(rechazada);
+          }
         },
 
         error: (
-          error: HttpErrorResponse
+          error: HttpErrorResponse | TimeoutError
         ) => {
+          const respuestaIncierta = error instanceof TimeoutError
+            || error.status === 0 || error.status === 408 || error.status >= 500;
 
           this.procesandoPago.set(
             false
           );
 
           this.errorCheckout.set(
-            error.status === 0 || error.status === 408 || error.status >= 500
+            respuestaIncierta
               ? 'No pudimos confirmar la respuesta del pago. Revisa tus reservas antes de intentarlo nuevamente.'
-              : error.error?.detail
-              || error.error?.message
+              : (error instanceof HttpErrorResponse && errorCheckoutHttp(error, 'No se pudo procesar el pago. Revisa los datos e inténtalo nuevamente.'))
               || 'No se pudo procesar el pago. Inténtalo nuevamente.'
           );
+          this.pagoIncierto.set(respuestaIncierta);
+          if (respuestaIncierta || (error instanceof HttpErrorResponse && error.status === 409)) this.consultarEstadoPago();
         }
 
       });
@@ -1705,7 +1957,22 @@ ringOffset(score: number): number {
   // RESET
   // =========================================================
 
+  readonly yapeConfirmacionVista = signal(false);
+  readonly yapeRechazoVisible = signal(false);
+  private readonly rechazoYapePresentado = signal(false);
+
+  enTransicionYape(): boolean {
+    return this.metodoPago() === 'YAPE' && this.pasoCheckout() === 'CONFIRMACION'
+      && (this.pagoConfirmado()?.estadoPago === 'APROBADO' || this.reservaPendiente()?.pagada === true)
+      && !this.yapeConfirmacionVista();
+  }
+
   private reiniciarCheckout(): void {
+    this.yapeConfirmacionVista.set(false);
+    this.yapeRechazoVisible.set(false);
+    this.rechazoYapePresentado.set(false);
+    this.pagoIncierto.set(false);
+    this.ultimaConsultaVencimiento = null;
 
     this.consultaAdicionales
       ?.unsubscribe();
@@ -1815,10 +2082,28 @@ ringOffset(score: number): number {
   }
 
 
+  @HostListener('document:keydown', ['$event'])
+  mantenerFocoConsulta(evento: KeyboardEvent): void {
+    if (!this.modoConsulta || !this.modalAbierto() || evento.key !== 'Tab') return;
+    const dialogo = this.host.nativeElement.querySelector<HTMLElement>('[data-consulta-tour]');
+    if (!dialogo) return;
+    const elementos = Array.from(dialogo.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]'))
+      .filter(elemento => elemento.getClientRects().length > 0);
+    const primero = elementos[0];
+    const ultimo = elementos[elementos.length - 1];
+    if (!primero) { evento.preventDefault(); return; }
+    const actual = dialogo.ownerDocument.activeElement;
+    if (evento.shiftKey && (actual === primero || actual === dialogo)) {
+      evento.preventDefault(); ultimo.focus();
+    } else if (!evento.shiftKey && (actual === ultimo || !dialogo.contains(actual))) {
+      evento.preventDefault(); primero.focus();
+    }
+  }
+
   @HostListener(
-    'document:keydown.escape'
+    'document:keydown.escape', ['$event']
   )
-  cerrarConEscape(): void {
+  cerrarConEscape(evento?: Event): void {
 
     if (
       this.fichaEmbarcacionAbierta()
@@ -1833,6 +2118,7 @@ ringOffset(score: number): number {
       this.modalAbierto()
     ) {
 
+      if (this.modoConsulta || this.modoReserva()) evento?.preventDefault();
       this.cerrarDetalle();
     }
   }

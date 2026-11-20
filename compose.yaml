@@ -10,6 +10,9 @@ services:
       POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Define SPRING_DATASOURCE_PASSWORD en .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U seatour_user -d seatour_db"]
       interval: 5s
@@ -31,16 +34,39 @@ services:
       SEATOUR_JWT_SECRET: ${SEATOUR_JWT_SECRET:?Define SEATOUR_JWT_SECRET en .env}
       SERVER_PORT: "8080"
       SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # El launcher carga public-url.env y recrea solo backend antes de habilitar el uso.
+      SEATOUR_PUBLIC_URL: ${SEATOUR_PUBLIC_URL:-http://localhost:${SEATOUR_PORT:-8088}}
       SEATOUR_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:${SEATOUR_PORT:-8088},http://127.0.0.1:${SEATOUR_PORT:-8088},https://*.trycloudflare.com
       SEATOUR_IMAGENES_DIRECTORIO: /app/uploads/tours
       SEATOUR_EMBARCACIONES_IMAGENES_DIRECTORIO: /app/uploads/embarcaciones
+      SEATOUR_EXPERIENCIAS_IMAGENES_DIRECTORIO: /app/uploads/experiencias
+      # Solo variables del backend; no incluir estos valores en frontend ni argumentos de build.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SEATOUR_IA_HABILITADA: ${SEATOUR_IA_HABILITADA:-false}
+      SEATOUR_IA_ACCIONES_AUTOMATICAS: ${SEATOUR_IA_ACCIONES_AUTOMATICAS:-false}
+      SEATOUR_IA_POLITICA_REVISADA: ${SEATOUR_IA_POLITICA_REVISADA:-false}
     volumes:
-      - uploads_data:/app/uploads
+      # El backend local usa ./uploads: Docker debe leer y escribir el mismo almacén.
+      # No crear silenciosamente una carpeta vacía si falta el almacén original.
+      - type: bind
+        source: ./uploads
+        target: /app/uploads
+        bind:
+          create_host_path: false
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://localhost:8080/api/tours"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "--fail",
+          "--silent",
+          "--max-time",
+          "5",
+          "http://localhost:8080/api/tours",
+        ]
       interval: 10s
       timeout: 6s
       retries: 12
@@ -64,4 +90,5 @@ services:
 
 volumes:
   postgres_data:
-  uploads_data:
+    name: seatour_postgres_data
+    external: true

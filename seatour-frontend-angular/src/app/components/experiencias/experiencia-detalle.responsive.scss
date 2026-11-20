@@ -1,0 +1,26 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    .experiencia-fotos {
+      background: transparent;
+      // La foto conserva el limite existente; no recortar los controles de 44px.
+      max-height: none;
+    }
+
+    .experiencia-acciones {
+      flex-wrap: wrap;
+
+      > div {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (width >= 768px) {
+      .experiencia-fotos {
+        // En horizontal, evitar que la columna de fotos se estire al alto
+        // completo de la conversacion. Mantener ambas columnas existentes.
+        --experiencia-foto-altura: min(380px, 48dvh);
+        align-self: flex-start;
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+:host { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+:host > section { min-height: 0; }
+
+.comentarios-desplazables {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-gutter: stable;
+}
+.comentarios-desplazables::-webkit-scrollbar { width: 5px; }
+.comentarios-desplazables::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.campo-comentario {
+  display: block;
+  min-height: 20px;
+  max-height: 60px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.campo-comentario::-webkit-scrollbar { display: none; }
+
+:host-context(.respuestas-comentario) .comentarios-desplazables { overflow: visible; padding: 8px 0; }

@@ -1,3 +1,4 @@
+import { finalizarPruebaHttp, responderLecturasDeVista } from '../../../testing/fixtures-http';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -7,7 +8,6 @@ import { ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, provideRoute
 import { AuthService, API_URL, RolUsuario } from '../../services/auth.service';
 import { Reserva, ReservasService, Salida, errorReserva } from '../../services/reservas.service';
 import { ReservarComponent } from './reservar';
-import { ReservaDetalleComponent } from './reserva-detalle';
 import { ReservasListaComponent } from './reservas-lista';
 import { roleGuard } from '../../guards/role.guard';
 
@@ -24,6 +24,7 @@ describe('Flujo de reservas', () => {
   let rol: RolUsuario;
   let autenticado: boolean;
   beforeEach(() => {
+    TestBed.resetTestingModule();
     rol = 'CLIENTE'; autenticado = true;
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       { provide: AuthService, useValue: {
@@ -31,31 +32,31 @@ describe('Flujo de reservas', () => {
         tieneRol: (...roles: RolUsuario[]) => roles.includes(rol), estaAutenticado: () => autenticado,
         logout: vi.fn()
       } },
-      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ salidaId: '3' })), snapshot: {
+      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ salidaId: '3' })), queryParamMap: of(convertToParamMap({})), snapshot: {
         paramMap: convertToParamMap({ salidaId: '3', id: '7' }), queryParamMap: convertToParamMap({}), data: {}
       } } }
     ] });
     http = TestBed.inject(HttpTestingController);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
-  afterEach(() => http.verify());
+  afterEach(() => finalizarPruebaHttp(http));
 
   it('muestra la salida real y actualiza el total sin crear reservas al continuar', () => {
     const fixture = TestBed.createComponent(ReservarComponent);
     const c = fixture.componentInstance;
     http.expectOne(`${API_URL}/salidas/3`).flush(salida);
-    fixture.detectChanges();
+    fixture.detectChanges(); responderLecturasDeVista(http);
     expect(fixture.nativeElement.textContent).toContain('Paseo');
     expect(fixture.nativeElement.textContent).toContain('01 Jan 2099');
     expect(fixture.nativeElement.textContent).toContain('12:00');
     const input = fixture.nativeElement.querySelector('input');
     input.value = '2';
     input.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
+    fixture.detectChanges(); responderLecturasDeVista(http);
     expect(c.total()).toBe(160.50);
     expect(fixture.nativeElement.textContent).toContain('160.50');
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
+    fixture.detectChanges(); responderLecturasDeVista(http);
     expect(fixture.nativeElement.textContent).toContain('No se ha creado ninguna reserva');
     http.expectNone(req => req.method !== 'GET');
     expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
@@ -67,7 +68,7 @@ describe('Flujo de reservas', () => {
     http.expectOne(`${API_URL}/salidas/3`).flush(salida);
     c.pasajeros.setValue(pasajeros);
     c.continuar();
-    fixture.detectChanges();
+    fixture.detectChanges(); responderLecturasDeVista(http);
     expect(c.puedeContinuar()).toBe(false);
     expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
     expect(c.aviso()).toBe('');
@@ -85,7 +86,7 @@ describe('Flujo de reservas', () => {
     'bloquea salidas no disponibles %o', disponibilidad => {
       const fixture = TestBed.createComponent(ReservarComponent);
       http.expectOne(`${API_URL}/salidas/3`).flush({ ...salida, ...disponibilidad });
-      fixture.detectChanges();
+      fixture.detectChanges(); responderLecturasDeVista(http);
       expect(fixture.componentInstance.puedeContinuar()).toBe(false);
       expect(fixture.nativeElement.querySelector('input')).toBeNull();
       expect(fixture.nativeElement.textContent).toContain('no admite nuevas reservas');
@@ -103,42 +104,37 @@ describe('Flujo de reservas', () => {
   });
 
   it('cancelar requiere confirmacion y actualiza estado, acciones y cupos', () => {
-    const fixture = TestBed.createComponent(ReservaDetalleComponent);
+    const fixture = TestBed.createComponent(ReservasListaComponent);
     const c = fixture.componentInstance;
+    http.expectOne(`${API_URL}/tours`).flush([]);
+    http.expectOne(`${API_URL}/reservas/mis-reservas`).flush([reserva]);
+    c.abrirDetalle(reserva);
     http.expectOne(`${API_URL}/reservas/7`).flush(reserva);
-    c.ejecutar(); http.expectNone(`${API_URL}/reservas/7/cancelar`);
-    c.accion.set('cancelar'); fixture.detectChanges();
+    http.expectNone(`${API_URL}/reservas/7/cancelar`);
+    c.solicitarCancelacion(); fixture.detectChanges(); responderLecturasDeVista(http);
     expect(fixture.nativeElement.textContent).toContain('La cancelación es definitiva');
-    c.ejecutar(); c.ejecutar();
+    c.cancelarReserva(); c.cancelarReserva();
     http.expectOne(`${API_URL}/reservas/7/cancelar`).flush({ ...reserva, estado: 'CANCELADA', cuposDisponibles: 4, puedeCancelar: false });
-    fixture.detectChanges();
-    expect(c.reserva()?.estado).toBe('CANCELADA');
+    fixture.detectChanges(); responderLecturasDeVista(http);
+    expect(c.reservaSeleccionada()?.estado).toBe('CANCELADA');
     expect(TestBed.inject(ReservasService).cupos()[3]).toBe(4);
     expect(fixture.nativeElement.textContent).not.toContain('Cancelar reserva');
-  });
-
-  it('operador confirma desde el detalle y no descuenta cupos otra vez', () => {
-    rol = 'OPERADOR';
-    const fixture = TestBed.createComponent(ReservaDetalleComponent);
-    const c = fixture.componentInstance;
-    http.expectOne(`${API_URL}/reservas/7`).flush({ ...reserva, puedeConfirmar: true });
-    fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Confirmar reserva');
-    c.accion.set('confirmar'); c.ejecutar();
-    http.expectOne(`${API_URL}/reservas/7/confirmar`).flush({ ...reserva, estado: 'CONFIRMADA', puedeConfirmar: false });
-    expect(c.reserva()?.estado).toBe('CONFIRMADA');
-    expect(TestBed.inject(ReservasService).cupos()[3]).toBe(2);
   });
 
   it('muestra mis reservas y filtra por estado', () => {
     const c = TestBed.createComponent(ReservasListaComponent).componentInstance;
     http.expectOne(`${API_URL}/reservas/mis-reservas`).flush([reserva]);
-    expect(c.visibles().length).toBe(1); c.filtro.set('CANCELADA'); expect(c.visibles().length).toBe(0);
+    http.expectOne(`${API_URL}/tours`).flush([]);
+    expect(c.visibles().length).toBe(1); c.cambiarPestana('historial'); expect(c.visibles().length).toBe(0);
   });
 
   it('no muestra datos de reserva ante 404', () => {
-    const c = TestBed.createComponent(ReservaDetalleComponent).componentInstance;
+    const c = TestBed.createComponent(ReservasListaComponent).componentInstance;
+    http.expectOne(`${API_URL}/tours`).flush([]);
+    http.expectOne(`${API_URL}/reservas/mis-reservas`).flush([]);
+    c.abrirDetalle(reserva);
     http.expectOne(`${API_URL}/reservas/7`).flush({}, { status: 404, statusText: 'Not Found' });
-    expect(c.reserva()).toBeNull(); expect(c.error()).toContain('No se encontró'); expect(c.cargando()).toBe(false);
+    expect(c.detalleAbierto()).toBe(false); expect(c.error()).toContain('No se encontró'); expect(c.cargandoDetalle()).toBe(false);
   });
 
   it('guard exige sesion y rol de gestion', () => {

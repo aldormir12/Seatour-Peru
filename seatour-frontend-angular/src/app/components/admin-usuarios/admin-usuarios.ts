@@ -1,12 +1,18 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import {
   Component,
+  afterEveryRender,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SalidasService, SalidaProgramada, EstadoSalida } from '../../services/salidas.service';
 
 import type {
   CrearOperadorSolicitud,
@@ -26,6 +32,14 @@ interface FormularioOperador {
   apellido: string;
   correo: string;
   password: string;
+}
+
+// Campos que ya entrega UsuarioRespuesta. Alcance local: no cambia el servicio compartido.
+interface UsuarioDirectorio extends UsuarioAdministrable {
+  fechaCreacion?: string | null;
+  ultimoLoginExitoso?: string | null;
+  actividadSalidas?: { asignadas: number; completadas: number } | null;
+  actividadModeracion?: { eventos: number; ultimaActividad: string | null } | null;
 }
 
 
@@ -58,10 +72,190 @@ export class AdminUsuarios implements OnInit {
 
   private readonly auth =
     inject(AuthService);
+  private readonly salidasService = inject(SalidasService);
+  private readonly destruir = inject(DestroyRef);
+  readonly salidas = signal<SalidaProgramada[]>([]);
+  readonly cargandoSalidas = signal(false);
+  readonly errorSalidas = signal(false);
+  readonly ultimasSalidas = computed(() => {
+    const usuario = this.usuarioSeleccionado();
+    if (usuario?.rol !== 'OPERADOR') return [];
+    return this.salidas().filter(s => !s.esDemo && s.operadorId === usuario.id)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.horaSalida.localeCompare(a.horaSalida) || b.id - a.id)
+      .slice(0, 5);
+  });
+  private readonly formularioDialogo = viewChild<ElementRef<HTMLDialogElement>>('formularioDialogo');
+  readonly cerrandoFormulario = signal(false);
+  private animacionesFormulario: Animation[] = [];
+  private cierreFormularioPendiente = false;
+  private retornoFormulario: HTMLElement | null = null;
+  private ultimoErrorEnfocado = '';
+  private readonly camposVisitados = signal<ReadonlySet<keyof FormularioOperador>>(new Set());
+  private readonly intentoGuardar = signal(false);
 
 
   readonly usuarios =
-    signal<UsuarioAdministrable[]>([]);
+    signal<UsuarioDirectorio[]>([]);
+
+  readonly usuariosAdministrativos = computed(() => this.usuarios()
+    .filter(usuario => usuario.rol === 'ADMIN' || usuario.rol === 'OPERADOR'));
+  readonly usuarioSeleccionadoId = signal<number | null>(null);
+  readonly usuarioSeleccionado = computed(() => this.usuariosAdministrativos()
+    .find(usuario => usuario.id === this.usuarioSeleccionadoId()) ?? null);
+  readonly detalleAbierto = signal(false);
+  readonly cerrandoDetalle = signal(false);
+  readonly pestanaDetalle = signal<'INFORMACION' | 'SEGURIDAD' | 'ACTIVIDAD'>('INFORMACION');
+  readonly pestanasDetalle = [
+    { id: 'INFORMACION', nombre: 'Información' },
+    { id: 'SEGURIDAD', nombre: 'Seguridad' },
+    { id: 'ACTIVIDAD', nombre: 'Actividad' }
+  ] as const;
+  private readonly documento = inject(DOCUMENT);
+  private readonly detalle = viewChild<ElementRef<HTMLDialogElement>>('detalleUsuario');
+  private retornoDetalle: HTMLElement | null = null;
+  private scrollAnterior: { overflow: string; paddingRight: string } | null = null;
+  private animacionesDetalle: Animation[] = [];
+  private cierrePendiente: Promise<boolean> | null = null;
+  private destruido = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.animacionesDetalle.forEach(animacion => animacion.cancel());
+      this.animacionesFormulario.forEach(animacion => animacion.cancel());
+      this.formularioDialogo()?.nativeElement.close();
+      this.detalle()?.nativeElement.close();
+      this.restaurarScrollDetalle();
+    });
+    afterEveryRender(() => {
+      const dialogo = this.formularioDialogo()?.nativeElement;
+      if (!dialogo || !this.modalAbierto()) return;
+      if (!dialogo.open) {
+        this.camposVisitados.set(new Set());
+        this.intentoGuardar.set(false);
+        this.ultimoErrorEnfocado = '';
+        this.retornoFormulario = this.documento.activeElement as HTMLElement | null;
+        const cuerpo = this.documento.body;
+        const ventana = this.documento.defaultView;
+        this.scrollAnterior = { overflow: cuerpo.style.overflow, paddingRight: cuerpo.style.paddingRight };
+        const compensacion = Math.max(0, (ventana?.innerWidth ?? 0) - this.documento.documentElement.clientWidth);
+        if (compensacion) cuerpo.style.paddingRight = `${parseFloat(ventana!.getComputedStyle(cuerpo).paddingRight) + compensacion}px`;
+        cuerpo.style.overflow = 'hidden';
+        dialogo.showModal();
+        dialogo.querySelector<HTMLInputElement>('input:not([disabled])')?.focus({ preventScroll: true });
+        const contenido = dialogo.querySelector<HTMLElement>('.operador-form-cuerpo');
+        if (contenido) contenido.scrollTop = 0;
+        void this.animarFormulario(true);
+      }
+      const error = this.errorFormulario();
+      if (error && error !== this.ultimoErrorEnfocado && !this.cerrandoFormulario()) {
+        this.ultimoErrorEnfocado = error;
+        (dialogo.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?? dialogo.querySelector<HTMLElement>('#operador-form-error'))?.focus();
+      }
+      if (!error) this.ultimoErrorEnfocado = '';
+    });
+  }
+
+  seleccionarUsuario(usuario: UsuarioDirectorio, evento?: Event): void {
+    if (this.modalAbierto() || this.confirmacion.solicitud()) return;
+    if (this.usuarioSeleccionadoId() !== usuario.id) this.pestanaDetalle.set('INFORMACION');
+    this.usuarioSeleccionadoId.set(usuario.id);
+    const dialogo = this.detalle()?.nativeElement;
+    if (!dialogo || dialogo.open) return;
+    this.retornoDetalle = evento?.currentTarget instanceof HTMLElement
+      ? evento.currentTarget : this.documento.activeElement as HTMLElement | null;
+    const cuerpo = this.documento.body;
+    const ventana = this.documento.defaultView;
+    this.scrollAnterior = { overflow: cuerpo.style.overflow, paddingRight: cuerpo.style.paddingRight };
+    const compensacion = Math.max(0, (ventana?.innerWidth ?? 0) - this.documento.documentElement.clientWidth);
+    if (compensacion) cuerpo.style.paddingRight = `${parseFloat(ventana!.getComputedStyle(cuerpo).paddingRight) + compensacion}px`;
+    cuerpo.style.overflow = 'hidden';
+    dialogo.showModal();
+    this.detalleAbierto.set(true);
+    const contenido = dialogo.querySelector<HTMLElement>('.usuario-offcanvas-cuerpo');
+    if (contenido) contenido.scrollTop = 0;
+    void this.animarDetalle(true);
+  }
+
+  cerrarDetalle(devolverFoco = true): Promise<boolean> {
+    if (this.cierrePendiente) return this.cierrePendiente;
+    if (!this.detalle()?.nativeElement.open) return Promise.resolve(!this.destruido);
+    this.cerrandoDetalle.set(true);
+    this.cierrePendiente = this.animarDetalle(false).then(() => {
+      if (this.destruido) return false;
+      this.detalle()?.nativeElement.close();
+      this.animacionesDetalle.forEach(animacion => animacion.cancel());
+      this.animacionesDetalle = [];
+      this.restaurarScrollDetalle();
+      const retorno = this.retornoDetalle;
+      this.retornoDetalle = null;
+      this.detalleAbierto.set(false);
+      this.cerrandoDetalle.set(false);
+      this.cierrePendiente = null;
+      if (devolverFoco && retorno?.isConnected && retorno.getClientRects().length) retorno.focus({ preventScroll: true });
+      return true;
+    });
+    return this.cierrePendiente;
+  }
+
+  cerrarDesdeOverlay(evento: MouseEvent): void {
+    if (evento.target === this.detalle()?.nativeElement
+        || (evento.target as Element).classList.contains('usuario-offcanvas-overlay')) void this.cerrarDetalle();
+  }
+
+  private async animarDetalle(entrada: boolean): Promise<void> {
+    const ventana = this.documento.defaultView;
+    const panel = this.detalle()?.nativeElement.querySelector<HTMLElement>('.usuario-offcanvas-panel');
+    const overlay = this.detalle()?.nativeElement.querySelector<HTMLElement>('.usuario-offcanvas-overlay');
+    const transformacion = panel && ventana ? ventana.getComputedStyle(panel).transform : 'none';
+    const opacidad = overlay && ventana ? ventana.getComputedStyle(overlay).opacity : '1';
+    this.animacionesDetalle.forEach(animacion => animacion.cancel());
+    this.animacionesDetalle = [];
+    if (!panel || !overlay || !panel.animate || ventana?.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const opciones: KeyframeAnimationOptions = { duration: 250, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' };
+    this.animacionesDetalle = [
+      panel.animate([{ transform: entrada ? 'translateX(100%)' : transformacion }, { transform: entrada ? 'translateX(0)' : 'translateX(100%)' }], opciones),
+      overlay.animate([{ opacity: entrada ? 0 : opacidad }, { opacity: entrada ? 1 : 0 }], opciones)
+    ];
+    await Promise.allSettled(this.animacionesDetalle.map(animacion => animacion.finished));
+  }
+
+  private restaurarScrollDetalle(): void {
+    if (!this.scrollAnterior) return;
+    Object.assign(this.documento.body.style, this.scrollAnterior);
+    this.scrollAnterior = null;
+  }
+
+  async accionDetalle(accion: 'EDITAR' | 'PASSWORD' | 'ESTADO'): Promise<void> {
+    if (this.cerrandoDetalle()) return;
+    const usuario = this.usuarioSeleccionado();
+    if (!usuario || !(await this.cerrarDetalle(false))) return;
+    if (accion === 'EDITAR') this.abrirEditar(usuario);
+    else if (accion === 'PASSWORD') this.abrirPassword(usuario);
+    else void this.cambiarEstado(usuario);
+  }
+
+  navegarPestanasDetalle(evento: KeyboardEvent): void {
+    const actual = this.pestanasDetalle.findIndex(p => p.id === this.pestanaDetalle());
+    const indice = evento.key === 'Home' ? 0 : evento.key === 'End' ? this.pestanasDetalle.length - 1
+      : evento.key === 'ArrowRight' ? (actual + 1) % this.pestanasDetalle.length
+      : evento.key === 'ArrowLeft' ? (actual + this.pestanasDetalle.length - 1) % this.pestanasDetalle.length : -1;
+    if (indice < 0) return;
+    evento.preventDefault();
+    const pestana = this.pestanasDetalle[indice];
+    this.pestanaDetalle.set(pestana.id);
+    this.documento.getElementById('usuario-tab-' + pestana.id)?.focus({ preventScroll: true });
+  }
+
+  fechaAdministrativa(fecha: string | null | undefined): string {
+    if (!fecha) return 'Sin registro disponible';
+    const instante = new Date(fecha);
+    if (!Number.isFinite(instante.getTime())) return 'Sin registro disponible';
+    return new Intl.DateTimeFormat('es-PE', {
+      timeZone: 'America/Lima', dateStyle: 'medium', timeStyle: 'short'
+    }).format(instante);
+  }
 
   readonly cargando =
     signal(false);
@@ -98,22 +292,13 @@ export class AdminUsuarios implements OnInit {
 
 
   readonly total = computed(
-    () => this.usuarios().length
-  );
-
-
-  readonly clientes = computed(
-    () =>
-      this.usuarios().filter(
-        usuario =>
-          usuario.rol === 'CLIENTE'
-      ).length
+    () => this.usuariosAdministrativos().length
   );
 
 
   readonly operadores = computed(
     () =>
-      this.usuarios().filter(
+      this.usuariosAdministrativos().filter(
         usuario =>
           usuario.rol === 'OPERADOR'
       ).length
@@ -122,7 +307,7 @@ export class AdminUsuarios implements OnInit {
 
   readonly administradores = computed(
     () =>
-      this.usuarios().filter(
+      this.usuariosAdministrativos().filter(
         usuario =>
           usuario.rol === 'ADMIN'
       ).length
@@ -131,7 +316,7 @@ export class AdminUsuarios implements OnInit {
 
   readonly activos = computed(
     () =>
-      this.usuarios().filter(
+      this.usuariosAdministrativos().filter(
         usuario => usuario.activo
       ).length
   );
@@ -149,7 +334,7 @@ export class AdminUsuarios implements OnInit {
       this.filtroEstado();
 
 
-    return this.usuarios()
+    return this.usuariosAdministrativos()
       .filter(usuario => {
 
         const nombreCompleto =
@@ -208,6 +393,11 @@ export class AdminUsuarios implements OnInit {
 
   ngOnInit(): void {
     this.cargarUsuarios();
+    this.cargandoSalidas.set(true);
+    this.salidasService.listar().pipe(takeUntilDestroyed(this.destruir)).subscribe({
+      next: salidas => { this.salidas.set(salidas); this.cargandoSalidas.set(false); },
+      error: () => { this.errorSalidas.set(true); this.cargandoSalidas.set(false); }
+    });
   }
 
 
@@ -259,12 +449,79 @@ export class AdminUsuarios implements OnInit {
     if (this.guardando()) {
       return;
     }
+    if (this.cierreFormularioPendiente || !this.modalAbierto()) return;
+    this.cierreFormularioPendiente = true;
+    this.cerrandoFormulario.set(true);
+    void this.animarFormulario(false).then(() => {
+      if (this.destruido) return;
+      this.formularioDialogo()?.nativeElement.close();
+      this.animacionesFormulario.forEach(animacion => animacion.cancel());
+      this.animacionesFormulario = [];
+      this.restaurarScrollDetalle();
+      this.modalAbierto.set(false);
+      this.formulario = this.formularioVacio();
+      this.operadorSeleccionado.set(null);
+      this.errorFormulario.set('');
+      this.cerrandoFormulario.set(false);
+      this.cierreFormularioPendiente = false;
+      const destino = this.retornoFormulario?.isConnected && this.retornoFormulario.getClientRects().length
+        ? this.retornoFormulario : this.documento.getElementById('usuarios-busqueda');
+      destino?.focus({ preventScroll: true });
+      this.retornoFormulario = null;
+    });
+  }
 
-    this.modalAbierto.set(false);
-    this.formulario = this.formularioVacio();
-    this.operadorSeleccionado.set(null);
+  cerrarFormularioExterior(evento: MouseEvent): void {
+    if (evento.target === this.formularioDialogo()?.nativeElement
+        || (evento.target as Element).classList.contains('operador-form-overlay')) this.cerrarModal();
+  }
 
-    this.errorFormulario.set('');
+  private async animarFormulario(entrada: boolean): Promise<void> {
+    const ventana = this.documento.defaultView;
+    const panel = this.formularioDialogo()?.nativeElement.querySelector<HTMLElement>('.operador-form-panel');
+    const overlay = this.formularioDialogo()?.nativeElement.querySelector<HTMLElement>('.operador-form-overlay');
+    const transformacion = panel && ventana ? ventana.getComputedStyle(panel).transform : 'none';
+    const opacidad = panel && ventana ? ventana.getComputedStyle(panel).opacity : '1';
+    const opacidadOverlay = overlay && ventana ? ventana.getComputedStyle(overlay).opacity : '1';
+    this.animacionesFormulario.forEach(animacion => animacion.cancel());
+    this.animacionesFormulario = [];
+    if (!panel || !overlay || !panel.animate || ventana?.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const opciones: KeyframeAnimationOptions = { duration: 250, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' };
+    this.animacionesFormulario = [
+      panel.animate([{ opacity: entrada ? 0 : opacidad, transform: entrada ? 'translateY(10px) scale(.98)' : transformacion },
+        { opacity: entrada ? 1 : 0, transform: entrada ? 'none' : 'translateY(10px) scale(.98)' }], opciones),
+      overlay.animate([{ opacity: entrada ? 0 : opacidadOverlay }, { opacity: entrada ? 1 : 0 }], opciones)
+    ];
+    await Promise.allSettled(this.animacionesFormulario.map(animacion => animacion.finished));
+  }
+
+  marcarCampo(campo: keyof FormularioOperador): void {
+    this.camposVisitados.update(campos => new Set([...campos, campo]));
+  }
+
+  errorCampo(campo: keyof FormularioOperador): string | null {
+    if (!this.intentoGuardar() && !this.camposVisitados().has(campo)) return null;
+    const valor = this.formulario[campo];
+    if (campo === 'nombre' && !valor.trim()) return 'Ingresa el nombre del operador.';
+    if (campo === 'apellido' && !valor.trim()) return 'Ingresa el apellido del operador.';
+    if (campo === 'correo') {
+      if (!valor.trim()) return 'Ingresa el correo electrónico.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim())) return 'Ingresa un correo electrónico válido.';
+    }
+    if (campo === 'password' && this.modoModal() !== 'EDITAR') {
+      if (this.modoModal() === 'PASSWORD' && (!valor.trim() || valor.length > 1024)) return 'Ingresa una contraseña de hasta 1024 caracteres.';
+      if (this.modoModal() === 'CREAR' && !valor.trim()) return 'Ingresa una contraseña.';
+    }
+    return null;
+  }
+
+  fechaSalida(fecha: string): string {
+    return new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+      .format(new Date(`${fecha}T00:00:00Z`));
+  }
+
+  estadoSalida(estado: EstadoSalida): string {
+    return ({ PROGRAMADA: 'Programada', EN_CURSO: 'En curso', COMPLETADA: 'Completada', CANCELADA: 'Cancelada', NO_REALIZADA: 'No realizada' })[estado];
   }
 
 
@@ -275,6 +532,7 @@ export class AdminUsuarios implements OnInit {
     }
 
     this.errorFormulario.set('');
+    this.intentoGuardar.set(true);
 
     if (this.modoModal() === 'PASSWORD') {
       this.guardarPassword();

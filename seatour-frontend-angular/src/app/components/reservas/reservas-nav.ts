@@ -1,7 +1,11 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, OnDestroy, signal, viewChild } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { catchError, EMPTY, filter, forkJoin, Subscription, switchMap } from 'rxjs';
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
+import { FotoPerfilService } from '../../services/foto-perfil.service';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, Injector, input, OnDestroy, signal, viewChild } from '@angular/core';
+import { CabeceraClienteMobile } from '../../mobile/cabecera-cliente/cabecera-cliente';
+import { catchError, finalize, of, throwError, timeout, EMPTY, filter, forkJoin, interval, merge, Subscription, switchMap } from 'rxjs';
 import { NotificacionesService, Notificacion } from '../../services/notificaciones.service';
+import { ReservasService } from '../../services/reservas.service';
+import { ExperienciasService } from '../../services/experiencias/experiencias.service';
 import { PerfilCliente } from '../perfil-cliente/perfil-cliente';
 import {
   Router,
@@ -23,15 +27,30 @@ interface NavLink {
 @Component({
   selector: 'app-reservas-nav',
   standalone: true,
+  host: {
+    '[class.nav-solido]': "variante() === 'solido'",
+    '[class.cabecera-externa]': 'cabeceraExternaActiva()',
+    '[class.navegacion-cliente]': "auth.usuario()?.rol === 'CLIENTE'",
+    '[class.menu-cliente-abierto]': 'menuClienteAbierto()',
+    '[style.--notificaciones-externas-top.px]': 'cabeceraExternaActiva() ? posicionPanelExterno() : null'
+  },
+  styleUrl: './reservas-nav.mobile.scss',
 
   imports: [
+    CabeceraClienteMobile,
+    AvatarUsuario,
     RouterLink,
     RouterLinkActive,
-    PerfilCliente,
-    DatePipe
+    PerfilCliente
   ],
 
   template: `
+    @if (cabeceraExternaActiva()) {
+      <app-cabecera-cliente-mobile
+        [noLeidas]="noLeidas()" [notificacionesAbiertas]="notificacionesAbiertas()"
+        [guardandoLectura]="guardandoLectura()"
+        (perfil)="abrirPerfil()" (notificaciones)="alternarNotificacionesDesde($event)" (salir)="salir()" />
+    }
     <nav
       class="nav-shell"
       aria-label="Navegación principal"
@@ -77,7 +96,7 @@ interface NavLink {
 
 
         <!-- NAVEGACIÓN -->
-        <div class="nav-links">
+        <div class="nav-links" id="enlaces-principales" #enlacesPrincipal (click)="cerrarMenuCliente()">
 
           @for (
             link of enlaces();
@@ -97,6 +116,12 @@ interface NavLink {
 
           }
 
+          @if (auth.usuario()?.rol === 'CLIENTE' && !cabeceraExternaActiva()) {
+            <button class="cliente-menu-logout" type="button" (click)="salir()">
+              Cerrar sesión
+            </button>
+          }
+
         </div>
 
       </div>
@@ -104,6 +129,12 @@ interface NavLink {
 
       <!-- LADO DERECHO -->
       <div class="nav-right">
+
+        @if (auth.usuario()?.rol === 'CLIENTE' && !cabeceraExternaActiva()) {
+          <button class="cliente-menu-toggle" type="button" #menuClienteBoton
+            aria-controls="enlaces-principales" [attr.aria-expanded]="menuClienteAbierto()"
+            (click)="alternarMenuCliente()">Menú</button>
+        }
 
         @if (
           auth.usuario();
@@ -127,7 +158,7 @@ interface NavLink {
                   [attr.aria-busy]="cargandoNotificaciones() || guardandoLectura()">
                   <header class="notifications-header">
                     <div><span class="notifications-eyebrow">SEATOUR</span><h2 id="notificaciones-titulo">Notificaciones</h2></div>
-                    <button type="button" class="notifications-close" (click)="cerrarNotificaciones()" aria-label="Cerrar notificaciones">×</button>
+                    <button #cerrarPanelNotificaciones type="button" class="notifications-close" (click)="cerrarNotificaciones(cabeceraExternaActiva())" aria-label="Cerrar notificaciones">×</button>
                   </header>
                   <div class="notifications-toolbar">
                     <span>{{ noLeidas() }} sin leer</span>
@@ -147,18 +178,46 @@ interface NavLink {
                       <div class="notifications-state"><strong>Todo al día</strong><p>Aún no tienes notificaciones.</p></div>
                     } @else {
                       @for (aviso of notificacionesLista(); track aviso.id) {
-                        <article class="notification-item" [class.notification-unread]="!aviso.leida">
-                          <span class="notification-status-dot" [class.is-unread]="!aviso.leida" aria-hidden="true"></span>
+                        <article class="notification-item" [class.notification-unread]="!aviso.leida"
+                          tabindex="0" [attr.aria-label]="aviso.titulo"
+                          (click)="pulsarTarjeta($event, aviso)"
+                          (keydown.enter)="pulsarTarjeta($event, aviso)"
+                          (keydown.space)="pulsarTarjeta($event, aviso)">
+                          @let estilo = estiloNotificacion(aviso.tipo);
+                          <span class="notification-icon" [class.notification-icon-like]="estilo === 'like'"
+                            [class.notification-icon-reserva]="estilo === 'reserva'" [class.notification-icon-moderacion]="estilo === 'moderacion'" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                              @switch (estilo) {
+                                @case ('like') { <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /> }
+                                @case ('reserva') { <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M16 3v4M8 3v4M3 11h18M8 15h2M14 15h2M8 18h2" /> }
+                                @case ('moderacion') { <path d="M12 3 4 6v6c0 4.5 8 9 8 9s8-4.5 8-9V6Z" /><path d="M12 8v5m0 3h.01" /> }
+                                @default { <path d="M12 4a4 4 0 0 0-4 4v2.1c0 .7-.2 1.3-.6 1.9L6 14.2V16h12v-1.8L16.6 12c-.4-.6-.6-1.2-.6-1.9V8a4 4 0 0 0-4-4ZM10 19a2 2 0 0 0 4 0" /> }
+                              }
+                            </svg>
+                            <span class="notification-status-dot" [class.is-unread]="!aviso.leida"></span>
+                          </span>
                           <div class="notification-copy">
-                            <h3>{{ aviso.titulo }}</h3><p>{{ aviso.mensaje }}</p>
-                            <div class="notification-meta">
-                              <time [attr.datetime]="aviso.creadaEn">{{ aviso.creadaEn | date:'dd/MM/yyyy, HH:mm':'-0500' }}</time>
-                              <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
-                            </div>
-                            @if (!aviso.leida) {
-                              <button type="button" class="notification-read" (click)="marcarNotificacion(aviso)"
-                                [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
+                            <button type="button" class="notification-open" (click)="abrirNotificacion(aviso)"
+                              [disabled]="guardandoLectura() || cargandoNotificaciones()">
+                              <h3>{{ aviso.titulo }}</h3><p>{{ aviso.mensaje }}</p>
+                            </button>
+                            @if (aviso.tipo === 'RESERVA_CONFIRMADA') {
+                              <p>Revisa el comprobante QR de tu reserva en tu correo.</p>
+                              <a class="notification-read" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer"
+                                (click)="marcarNotificacion(aviso)">Abrir Gmail</a>
                             }
+                            <div class="notification-footer">
+                              <div class="notification-meta">
+                                <time [attr.datetime]="aviso.creadaEn" [attr.title]="fechaExactaNotificacion(aviso.creadaEn)"
+                                  [attr.aria-label]="fechaExactaNotificacion(aviso.creadaEn)">{{ tiempoNotificacion(aviso.creadaEn) }}</time>
+                                <span>{{ aviso.leida ? 'Leída' : 'No leída' }}</span>
+                              </div>
+                              @if (!aviso.leida) {
+                                <button type="button" class="notification-read notification-read-inline" (click)="marcarNotificacion(aviso)"
+                                  [attr.aria-label]="'Marcar como leída: ' + aviso.titulo"
+                                  [disabled]="guardandoLectura() || cargandoNotificaciones()">Marcar como leída</button>
+                              }
+                            </div>
                           </div>
                         </article>
                       }
@@ -190,13 +249,7 @@ interface NavLink {
               aria-label="Ver mi perfil"
             >
 
-              <span class="avatar">
-                {{
-                  iniciales(
-                    usuario.nombre
-                  )
-                }}
-              </span>
+              <app-avatar-usuario [usuarioId]="usuario.id" [nombre]="usuario.nombre" [tamano]="32" />
 
 
               <span class="user-copy">
@@ -283,7 +336,7 @@ interface NavLink {
   #panelPerfil
   class="profile-dialog"
   aria-label="Mi perfil"
-  (click)="$event.target === panelPerfil && cerrarPerfil()"
+  (click)="alPulsarPanelPerfil($event)"
   (cancel)="$event.preventDefault(); cerrarPerfil()"
   (close)="perfilAbierto.set(false)"
 >
@@ -298,13 +351,8 @@ interface NavLink {
 
         <div class="profile-identity">
 
-          <div class="profile-avatar-large">
-            {{
-              iniciales(
-                usuario.nombre
-              )
-            }}
-          </div>
+          <app-avatar-usuario class="profile-avatar-large" [usuarioId]="usuario.id" [nombre]="usuario.nombre" [tamano]="64"
+            [attr.aria-busy]="fotoPerfil.guardando() || fotoPerfil.cargando()" />
 
           <div class="profile-identity-copy">
 
@@ -319,6 +367,19 @@ interface NavLink {
             <small>
               {{ usuario.correo }}
             </small>
+            <input #archivoFoto type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden
+              (change)="seleccionarFotoPerfil($event)" />
+            <div class="profile-photo-actions">
+              <button type="button" (click)="archivoFoto.click()" [disabled]="fotoPerfil.guardando() || fotoPerfil.cargando()">Cambiar foto</button>
+              @if (fotoPerfil.tieneFoto() && !fotoPerfil.previsualizacion()) {
+                <button type="button" (click)="fotoPerfil.eliminar()" [disabled]="fotoPerfil.guardando() || fotoPerfil.cargando()">Eliminar foto</button>
+              }
+            </div>
+            <p class="profile-photo-help">JPG, JPEG, PNG o WebP · Hasta 5 MB</p>
+            @if (fotoPerfil.guardando()) { <p class="profile-photo-help" role="status">Actualizando foto…</p> }
+            @if (fotoPerfil.error()) { <p class="profile-photo-error" role="alert">{{ fotoPerfil.error() }}</p> }
+            @if (fotoPerfil.exito()) { <p class="profile-photo-success" role="status">{{ fotoPerfil.exito() }}</p> }
+
 
           </div>
 
@@ -344,6 +405,23 @@ interface NavLink {
     }
 
 
+    @if (fotoPerfil.previsualizacion(); as vista) {
+      <section class="profile-photo-preview" aria-labelledby="foto-vista-titulo">
+        <img [src]="vista" alt="Vista previa de tu nueva foto de perfil" (load)="fotoPerfil.validarVista($event)" (error)="fotoPerfil.falloVista($event)" />
+        <div class="profile-photo-preview-copy">
+          <h3 id="foto-vista-titulo">Vista previa</h3>
+          <p>Tu foto actual se mantiene hasta que guardes.</p>
+          @if (!fotoPerfil.vistaLista()) { <p role="status">Preparando imagen…</p> }
+          <div class="profile-photo-preview-actions">
+            <button type="button" class="profile-photo-save" (click)="fotoPerfil.guardar()" [disabled]="fotoPerfil.guardando() || !fotoPerfil.vistaLista()">
+              {{ fotoPerfil.guardando() ? 'Guardando…' : 'Guardar foto' }}
+            </button>
+            <button type="button" class="profile-photo-cancel" (click)="fotoPerfil.cancelarPrevisualizacion()" [disabled]="fotoPerfil.guardando()">Cancelar</button>
+          </div>
+        </div>
+      </section>
+    }
+
     <div class="profile-panel-body">
 
       @if (
@@ -361,6 +439,9 @@ interface NavLink {
 </dialog>
   `,
 styles: [`
+
+  .notification-open { display: block; width: 100%; text-align: left; color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .notification-open:focus-visible { outline: 2px solid #119be3; outline-offset: 4px; }
 
   .profile-dialog {
     position: fixed;
@@ -411,6 +492,25 @@ styles: [`
   }
 
 
+  .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+  .profile-photo-actions button { border: 0; border-radius: 4px; padding: 4px 0; background: transparent; color: #a8e9e2; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .profile-photo-actions button:disabled { opacity: .5; cursor: default; }
+  .profile-photo-actions button:focus-visible { outline: 2px solid #a8e9e2; outline-offset: 3px; }
+  .profile-photo-help, .profile-photo-error { margin: 6px 0 0; font-size: 10px; line-height: 15px; overflow-wrap: anywhere; }
+  .profile-photo-help { color: #b3cbd3; }
+  .profile-photo-error { color: #ffd6cf; }
+  .profile-photo-success { margin: 6px 0 0; color: #a8e9e2; font-size: 11px; line-height: 16px; }
+  .profile-photo-preview { display: flex; flex-shrink: 0; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #DFE7EC; background: #f4faf9; color: #183347; }
+  .profile-photo-preview > img { display: block; width: 64px; height: 64px; flex-shrink: 0; border: 2px solid #cce7e4; border-radius: 50%; object-fit: cover; }
+  .profile-photo-preview-copy { min-width: 0; flex: 1; }
+  .profile-photo-preview h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 20px; }
+  .profile-photo-preview p { margin: 3px 0 0; font-size: 11px; line-height: 16px; color: #627789; overflow-wrap: anywhere; }
+  .profile-photo-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .profile-photo-preview-actions button { min-height: 36px; border: 1px solid #DFE7EC; border-radius: 9px; padding: 7px 12px; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .profile-photo-preview-actions .profile-photo-save { background: #287f89; border-color: #287f89; color: #fff; }
+  .profile-photo-preview-actions .profile-photo-cancel { background: #fff; color: #183347; }
+  .profile-photo-preview-actions button:disabled { opacity: .5; cursor: default; }
+  .profile-photo-preview-actions button:focus-visible { outline: 2px solid #287f89; outline-offset: 3px; }
   .profile-panel-header {
     position: relative;
 
@@ -474,15 +574,16 @@ styles: [`
 
 
   .profile-avatar-large {
-    width: 46px;
-    height: 46px;
+    width: 64px;
+    height: 64px;
 
     display: grid;
     place-items: center;
 
     flex-shrink: 0;
 
-    border-radius: 15px;
+    border-radius: 50%;
+    overflow: hidden;
 
     color: #083342;
 
@@ -614,11 +715,12 @@ styles: [`
 
 
   .profile-panel-body {
+    display: flex;
     flex: 1;
 
     min-height: 0;
 
-    overflow-y: auto;
+    overflow: hidden;
 
     scrollbar-width: thin;
     scrollbar-color: #c9d4d8 transparent;
@@ -894,18 +996,27 @@ styles: [`
     .notifications-close { border: 0; background: #eef5f9; color: #526577; border-radius: 50%; width: 32px; height: 32px; font-size: 24px; cursor: pointer; }
     .notifications-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 20px 14px; border-bottom: 1px solid #edf2f6; font-size: 11px; color: #526577; }
     .notifications-toolbar button, .notification-read, .notifications-pagination button, .notifications-error button { border: 0; background: transparent; color: #087fb7; font-size: 11px; font-weight: 700; cursor: pointer; padding: 5px 0; }
+    .notification-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; }
+    .notification-footer .notification-read-inline { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 32px; margin: 0 0 0 auto; padding: 4px 0 4px 6px; line-height: 1.4; text-align: right; }
+    .notification-read-inline:hover { color: #075c80; text-decoration: underline; }
+    .notification-read-inline:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; border-radius: 3px; }
     .notifications-panel button:disabled { opacity: .45; cursor: default; }
     .notifications-panel button:focus-visible, .notification-btn:focus-visible { outline: 2px solid #159fe1; outline-offset: 3px; }
     .notifications-list { max-height: min(440px, 55vh); overflow-y: auto; overscroll-behavior: contain; }
-    .notification-item { display: flex; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #edf2f6; }
+    .notification-item { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #edf2f6; }
     .notification-unread { background: #f0f8fd; }
-    .notification-status-dot { flex: 0 0 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #d4e0e8; }
-    .notification-status-dot.is-unread { background: #159fe1; }
+    .notification-icon { position: relative; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: 1px; border-radius: 10px; color: #087fab; background: #e7f6fd; }
+    .notification-icon svg { display: block; width: 19px; height: 19px; }
+    .notification-icon-like { color: #be4776; background: #fcecf3; }
+    .notification-icon-reserva { color: #2866b2; background: #eaf1fc; }
+    .notification-icon-moderacion { color: #99600e; background: #fff3d9; }
+    .notification-status-dot { display: none; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px white; }
+    .notification-status-dot.is-unread { display: block; background: #159fe1; }
     .notification-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .notification-copy h3 { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 750; }
-    .notification-copy p { margin: 5px 0 9px; color: #526577; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
-    .notification-meta { display: flex; flex-wrap: wrap; gap: 10px; color: #738695; font-size: 10px; }
-    .notification-read { margin-top: 8px; }
+    .notification-copy p { margin: 3px 0 4px; color: #526577; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+    .notification-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; color: #647889; font-size: 10px; }
+    .notification-read { margin-top: 2px; }
     .notifications-state { padding: 32px 20px; text-align: center; color: #738695; font-size: 13px; }
     .notifications-state strong { display: block; color: #1f2b3b; font-size: 16px; }
     .notifications-state p { margin: 8px 0 0; }
@@ -1319,10 +1430,78 @@ styles: [`
 
     }
 
+    /* Variante optativa: conserva el navbar transparente de los demás consumidores. */
+    :host.nav-solido {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-fondo, #07354d);
+      box-shadow: 0 2px 12px rgba(2, 20, 33, 0.16);
+    }
+
+    :host.nav-solido .nav-shell {
+      background: transparent;
+      min-height: var(--nav-altura-minima, auto);
+      box-sizing: border-box;
+      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    :host.nav-solido .brand,
+    :host.nav-solido .brand-text small,
+    :host.nav-solido .nav-links a,
+    :host.nav-solido .logout-btn {
+      color: white;
+    }
+
+    :host.nav-solido .brand-icon svg { stroke: white; }
+
+    @media (max-width: 980px) {
+      :host.nav-solido .nav-shell { align-items: stretch; }
+      :host.nav-solido .nav-links,
+      :host.nav-solido .nav-right { flex-wrap: wrap; min-width: 0; }
+      :host.nav-solido .nav-right { gap: 12px; }
+    }
+
+    @media (max-width: 520px) {
+      :host.nav-solido .notifications-panel {
+        top: calc(var(--experiencias-nav-height, 184px) + 8px);
+        max-height: max(80px, calc(100dvh - var(--experiencias-nav-height, 184px) - 24px));
+      }
+    }
   `]
 })
 export class ReservasNav implements OnDestroy {
+  readonly fotoPerfil = inject(FotoPerfilService);
+  seleccionarFotoPerfil(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const archivo = campo.files?.[0];
+    campo.value = '';
+    if (archivo) this.fotoPerfil.previsualizar(archivo);
+  }
+  readonly variante = input<'transparente' | 'solido'>('transparente');
+  readonly cabeceraExterna = input(false);
+  private readonly viewportMovil = signal(typeof window !== 'undefined' && window.matchMedia('(width < 1024px)').matches);
+  // Una sola presentación móvil para cualquier instancia autenticada del CLIENTE.
+  // La plantilla y los controles originales se conservan desde 1024 px.
+  readonly cabeceraExternaActiva = computed(() => this.viewportMovil() && this.auth.usuario()?.rol === 'CLIENTE');
+  readonly posicionPanelExterno = signal(88);
+  readonly menuClienteAbierto = signal(false);
+  private readonly menuClienteBoton = viewChild<ElementRef<HTMLButtonElement>>('menuClienteBoton');
+  private readonly enlacesPrincipal = viewChild<ElementRef<HTMLElement>>('enlacesPrincipal');
+  private readonly injector = inject(Injector);
+  private campanaExterna?: HTMLButtonElement;
+  private readonly cerrarPanelNotificaciones = viewChild<ElementRef<HTMLButtonElement>>('cerrarPanelNotificaciones');
   private readonly notificacionesApi = inject(NotificacionesService);
+  private readonly ahoraNotificaciones = signal(Date.now());
+  private readonly formatoFechaExacta = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  private readonly formatoDiaNotificacion = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima', day: 'numeric', month: 'numeric', year: 'numeric'
+  });
+  private readonly mesesNotificacion = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'];
   readonly notificacionesAbiertas = signal(false);
   readonly noLeidas = signal(0);
   readonly notificacionesLista = signal<Notificacion[]>([]);
@@ -1337,6 +1516,31 @@ export class ReservasNav implements OnDestroy {
   private refresco?: Subscription;
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const consulta = window.matchMedia('(width < 1024px)');
+      const actualizar = () => {
+        const cambio = this.viewportMovil() !== consulta.matches;
+        this.viewportMovil.set(consulta.matches);
+        if (cambio && this.auth.usuario()?.rol === 'CLIENTE') {
+          this.cerrarMenuCliente();
+          this.cerrarNotificaciones();
+        }
+      };
+      actualizar();
+      consulta.addEventListener('change', actualizar);
+      destroyRef.onDestroy(() => consulta.removeEventListener('change', actualizar));
+    });
+    effect(() => {
+      if (!this.cabeceraExternaActiva()) this.campanaExterna = undefined;
+    });
+    // Reloj solo de presentacion: no consulta ni modifica las notificaciones.
+    effect(onCleanup => {
+      if (!this.notificacionesAbiertas()) return;
+      this.ahoraNotificaciones.set(Date.now());
+      const reloj = interval(1_000).subscribe(() => this.ahoraNotificaciones.set(Date.now()));
+      onCleanup(() => reloj.unsubscribe());
+    });
     effect(onCleanup => {
       const usuario = this.auth.usuario();
       this.peticiones.unsubscribe();
@@ -1355,8 +1559,10 @@ export class ReservasNav implements OnDestroy {
           error: () => this.errorNotificaciones.set('No se pudo consultar el contador de notificaciones.')
         });
         this.peticiones.add(this.refresco);
-        this.peticiones.add(this.notificacionesApi.refrescosContador.pipe(
-          filter(usuarioId => usuarioId === usuario.id),
+        this.peticiones.add(merge(
+          this.notificacionesApi.refrescosContador.pipe(filter(usuarioId => usuarioId === usuario.id)),
+          interval(30_000)
+        ).pipe(
           switchMap(() => this.notificacionesApi.contarNoLeidas().pipe(
             catchError(() => {
               this.errorNotificaciones.set('No se pudo consultar el contador de notificaciones.');
@@ -1379,19 +1585,111 @@ export class ReservasNav implements OnDestroy {
     }
   }
 
-  cerrarNotificaciones(): void { this.notificacionesAbiertas.set(false); }
+  alternarMenuCliente(): void {
+    if (this.auth.usuario()?.rol !== 'CLIENTE' || this.cabeceraExternaActiva()
+        || !this.menuClienteBoton()?.nativeElement.getClientRects().length) return;
+    if (this.menuClienteAbierto()) {
+      this.cerrarMenuCliente(true);
+      return;
+    }
+    this.cerrarNotificaciones();
+    this.menuClienteAbierto.set(true);
+    afterNextRender(() => {
+      if (this.menuClienteAbierto() && this.menuClienteBoton()?.nativeElement.getClientRects().length) {
+        this.enlacesPrincipal()?.nativeElement.querySelector<HTMLAnchorElement>('a')?.focus();
+      }
+    }, { injector: this.injector });
+  }
+
+  cerrarMenuCliente(devolverFoco = false): void {
+    if (!this.menuClienteAbierto()) return;
+    this.menuClienteAbierto.set(false);
+    const boton = this.menuClienteBoton()?.nativeElement;
+    if (devolverFoco && boton?.getClientRects().length) boton.focus();
+  }
+
+  alternarNotificacionesDesde(disparador: HTMLButtonElement): void {
+    if (!this.cabeceraExternaActiva() || typeof window === 'undefined'
+        || !window.matchMedia('(width < 1024px)').matches || this.guardandoLectura()) return;
+    this.campanaExterna = disparador;
+    this.posicionPanelExterno.set(disparador.getBoundingClientRect().bottom + 10);
+    this.alternarNotificaciones();
+    if (this.notificacionesAbiertas()) {
+      afterNextRender(() => {
+        if (this.cabeceraExternaActiva() && this.notificacionesAbiertas()) {
+          this.cerrarPanelNotificaciones()?.nativeElement.focus();
+        }
+      }, { injector: this.injector });
+    }
+  }
+
+  cerrarNotificaciones(devolverFoco = false): void {
+    this.notificacionesAbiertas.set(false);
+    if (devolverFoco && this.cabeceraExternaActiva() && this.campanaExterna?.isConnected) {
+      this.campanaExterna.focus();
+    }
+  }
+
+  tiempoNotificacion(creadaEn: string): string {
+    // El backend entrega Instant con zona/offset. La duracion se calcula en UTC,
+    // sin convertir fechas a medianoches locales ni depender de la zona del celular.
+    const instante = Date.parse(creadaEn);
+    if (!Number.isFinite(instante)) return 'Fecha no disponible';
+    const transcurrido = this.ahoraNotificaciones() - instante;
+    if (transcurrido >= 0 && transcurrido < 60_000) return 'Ahora mismo';
+    if (transcurrido >= 60_000 && transcurrido < 3_600_000) {
+      const minutos = Math.floor(transcurrido / 60_000);
+      return `Hace ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`;
+    }
+    if (transcurrido >= 3_600_000 && transcurrido < 86_400_000) {
+      const horas = Math.floor(transcurrido / 3_600_000);
+      return `Hace ${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+    }
+    if (transcurrido >= 86_400_000 && transcurrido < 172_800_000) return 'Ayer';
+    if (transcurrido >= 172_800_000 && transcurrido < 604_800_000) return `Hace ${Math.floor(transcurrido / 86_400_000)} días`;
+    // Una fecha futura conserva su fecha real en lugar de inventar tiempo pasado.
+    const partes = this.formatoDiaNotificacion.formatToParts(instante);
+    const dia = partes.find(p => p.type === 'day')?.value;
+    const mes = Number(partes.find(p => p.type === 'month')?.value);
+    const anio = partes.find(p => p.type === 'year')?.value;
+    return `${dia} ${this.mesesNotificacion[mes - 1]} ${anio}`;
+  }
+
+  fechaExactaNotificacion(creadaEn: string): string {
+    const instante = Date.parse(creadaEn);
+    return Number.isFinite(instante) ? `${this.formatoFechaExacta.format(instante)} (hora de Perú)` : 'Fecha no disponible';
+  }
 
   @HostListener('document:click', ['$event'])
   cerrarFuera(event: MouseEvent): void {
+    if (this.menuClienteAbierto() && event.target instanceof Node
+        && !this.enlacesPrincipal()?.nativeElement.contains(event.target)
+        && !this.menuClienteBoton()?.nativeElement.contains(event.target)) this.cerrarMenuCliente();
     if (this.notificacionesAbiertas() && event.target instanceof Node &&
+        !(this.cabeceraExternaActiva() && this.campanaExterna?.contains(event.target)) &&
         !this.notificacionesZona()?.nativeElement.contains(event.target)) this.cerrarNotificaciones();
+  }
+
+  @HostListener('document:focusin', ['$event'])
+  cerrarAlSalirDeNotificaciones(event: FocusEvent): void {
+    if (this.menuClienteAbierto() && event.target instanceof Node
+        && !this.enlacesPrincipal()?.nativeElement.contains(event.target)
+        && !this.menuClienteBoton()?.nativeElement.contains(event.target)) this.cerrarMenuCliente();
+    if (this.cabeceraExternaActiva() && this.notificacionesAbiertas() && event.target instanceof Node
+        && !this.campanaExterna?.contains(event.target)
+        && !this.notificacionesZona()?.nativeElement.contains(event.target)) this.cerrarNotificaciones();
   }
 
   @HostListener('document:keydown.escape')
   cerrarConEscape(): void {
+    if (this.menuClienteAbierto() && this.menuClienteBoton()?.nativeElement.getClientRects().length) {
+      this.cerrarMenuCliente(true);
+      return;
+    }
     if (!this.notificacionesAbiertas()) return;
     this.cerrarNotificaciones();
-    this.campanita()?.nativeElement.focus();
+    if (this.cabeceraExternaActiva() && this.campanaExterna?.isConnected) this.campanaExterna.focus();
+    else this.campanita()?.nativeElement.focus();
   }
 
   refrescarNotificaciones(pagina = 0): void {
@@ -1423,9 +1721,10 @@ export class ReservasNav implements OnDestroy {
     this.guardandoLectura.set(true);
     this.errorNotificaciones.set('');
     this.peticiones.add(this.notificacionesApi.marcarLeida(aviso.id).pipe(
+      timeout(15000),
       switchMap(actualizada => {
         this.notificacionesLista.update(lista => lista.map(item => item.id === actualizada.id ? actualizada : item));
-        return this.notificacionesApi.contarNoLeidas();
+        return this.notificacionesApi.contarNoLeidas().pipe(timeout(15000));
       })
     ).subscribe({
       next: contador => { this.noLeidas.set(contador.noLeidas); this.guardandoLectura.set(false); },
@@ -1433,6 +1732,75 @@ export class ReservasNav implements OnDestroy {
         this.guardandoLectura.set(false);
         this.errorNotificaciones.set('No se pudo actualizar la lectura o el contador. Refresca las notificaciones.');
       }
+    }));
+  }
+
+  private readonly reservasApi = inject(ReservasService);
+  private readonly experienciasApi = inject(ExperienciasService);
+
+  estiloNotificacion(tipo: string): 'like' | 'reserva' | 'moderacion' | 'general' {
+    switch (tipo.split(':')[0]) {
+      case 'EXPERIENCIA_ME_GUSTA': return 'like';
+      case 'MODERACION_OCULTADO': return 'moderacion';
+      case 'DENUNCIA_RESUELTA': return 'moderacion';
+      case 'RESERVA_CREADA':
+      case 'RESERVA_CONFIRMADA':
+      case 'RESERVA_CANCELADA':
+      case 'RESERVA_MODIFICADA':
+      case 'SALIDA_REPROGRAMADA':
+      case 'EMBARCACION_CAMBIADA':
+      case 'SALIDA_CANCELADA':
+      case 'SALIDA_COMPLETADA': return 'reserva';
+      default: return 'general';
+    }
+  }
+
+  pulsarTarjeta(event: Event, aviso: Notificacion): void {
+    const origen = event.target;
+    if (origen instanceof Element && origen.closest('button, a')) return;
+    event.preventDefault();
+    this.abrirNotificacion(aviso);
+  }
+
+  abrirNotificacion(aviso: Notificacion): void {
+    if (this.guardandoLectura() || this.cargandoNotificaciones() || this.auth.usuario()?.rol !== 'CLIENTE') return;
+    this.guardandoLectura.set(true);
+    this.errorNotificaciones.set('');
+    const lectura = aviso.leida ? of(aviso) : this.notificacionesApi.marcarLeida(aviso.id);
+    this.peticiones.add(lectura.pipe(
+      timeout(15000),
+      switchMap(actualizada => {
+        this.notificacionesLista.update(lista => lista.map(item => item.id === aviso.id ? actualizada : item));
+        this.notificacionesApi.solicitarRefrescoContador(this.auth.usuario()!.id);
+        // El aviso de sanción se lee aquí; el contenido oculto no es un destino público.
+        if (aviso.tipo === 'RESERVA_CONFIRMADA' || aviso.tipo === 'MODERACION_OCULTADO'
+          || aviso.tipo === 'DENUNCIA_RESUELTA') return of(null);
+        if (aviso.publicacionId) return this.experienciasApi.detalle(aviso.publicacionId).pipe(
+          switchMap(() => of({ ruta: ['/experiencias', aviso.publicacionId], calificar: false })));
+        if (aviso.reservaId) return this.reservasApi.consultar(aviso.reservaId).pipe(
+          switchMap(r => of({ ruta: ['/app/mis-reservas'], reservaId: r.id, calificar: false })));
+        if (aviso.salidaId) return this.reservasApi.listar().pipe(switchMap(reservas => {
+          const candidatas = reservas.filter(r => r.salidaId === aviso.salidaId);
+          const reserva = candidatas.find(r => r.puedeCalificar) ?? candidatas.find(r => r.estado !== 'CANCELADA') ?? candidatas[0];
+          return reserva ? of({ ruta: ['/app/mis-reservas'], reservaId: reserva.id, calificar: aviso.tipo === 'SALIDA_COMPLETADA' })
+            : throwError(() => new Error('destino'));
+        }));
+        return throwError(() => new Error('destino'));
+      }),
+      timeout(15000),
+      finalize(() => this.guardandoLectura.set(false))
+    ).subscribe({
+      next: destino => {
+        if (!destino) return;
+        void this.router.navigate(destino.ruta, { queryParams: { ...('reservaId' in destino ? { reservaId: destino.reservaId } : {}), ...(destino.calificar ? { calificar: '1' } : {}) } })
+          .then(navego => {
+            if (navego) this.cerrarNotificaciones();
+            else this.errorNotificaciones.set('No se pudo abrir el destino. Inténtalo nuevamente.');
+          }).catch(() => this.errorNotificaciones.set('No se pudo abrir el destino. Inténtalo nuevamente.'));
+      },
+      error: error => this.errorNotificaciones.set(error.status === 404 || error.message === 'destino'
+        ? 'El destino de esta notificación ya no está disponible.'
+        : 'No se pudo abrir la notificación. Inténtalo nuevamente.')
     }));
   }
 
@@ -1463,7 +1831,13 @@ export class ReservasNav implements OnDestroy {
     this.panelPerfil()?.nativeElement.showModal();
   }
 
+  alPulsarPanelPerfil(evento: MouseEvent): void {
+    // No devolver false para clics internos: Angular cancelaria el submit nativo.
+    if (evento.target === this.panelPerfil()?.nativeElement) this.cerrarPerfil();
+  }
+
   cerrarPerfil(): void {
+    this.fotoPerfil.cancelarPrevisualizacion();
     this.panelPerfil()?.nativeElement.close();
     this.perfilAbierto.set(false);
   }
@@ -1485,6 +1859,7 @@ export class ReservasNav implements OnDestroy {
       if (!usuario) {
 
         return [
+          { label: 'Experiencias', route: '/experiencias' },
           {
             label: 'Inicio',
             route: '/'
@@ -1506,6 +1881,7 @@ export class ReservasNav implements OnDestroy {
       ) {
 
         return [
+          { label: 'Experiencias', route: '/experiencias' },
           {
             label: 'Inicio',
             route: '/app/dashboard'
@@ -1527,6 +1903,7 @@ export class ReservasNav implements OnDestroy {
 
 
       return [
+        { label: 'Experiencias', route: '/experiencias' },
         {
           label: 'Inicio',
           route:

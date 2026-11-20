@@ -1,4 +1,4 @@
-<section class="min-h-full bg-slate-50 px-5 py-6 lg:px-8">
+<section class="mis-salidas-pagina min-h-full bg-slate-50 px-5 py-6 lg:px-8">
   <!-- Encabezado -->
   <div class="mb-6">
     <p class="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Operación</p>
@@ -11,7 +11,7 @@
   </div>
 
   <!-- Resumen -->
-  <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="salidas-indicadores mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex items-center justify-between">
         <div>
@@ -128,10 +128,10 @@
     <!-- Filtros -->
     <div class="border-b border-slate-200 p-4 sm:p-5">
       <div
-        class="grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+        class="salidas-filtros grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
       >
         <!-- Buscar -->
-        <div class="relative">
+        <div class="filtro-busqueda"><label class="filtro-etiqueta" for="operador-busqueda">Tour o embarcaci&#243;n</label><div class="relative">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -145,16 +145,18 @@
           </svg>
 
           <input
+            id="operador-busqueda"
             type="search"
             [ngModel]="busqueda()"
             (ngModelChange)="cambiarBusqueda($event)"
             placeholder="Buscar tour o embarcación"
             class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
           />
-        </div>
+        </div></div>
 
         <!-- Estado -->
-        <select
+        <div class="filtro-estado"><label class="filtro-etiqueta" for="operador-estado">Estado</label><select
+          id="operador-estado"
           [ngModel]="filtroEstado()"
           (ngModelChange)="cambiarEstado($event)"
           class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
@@ -169,21 +171,22 @@
 
           <option value="CANCELADA">Canceladas</option>
 <option value="NO_REALIZADA">No realizadas</option>
-        </select>
+        </select></div>
 
         <!-- Fecha -->
-        <input
+        <div class="filtro-fecha"><label class="filtro-etiqueta" for="operador-fecha">Fecha de salida</label><input
+          id="operador-fecha"
           type="date"
           [ngModel]="filtroFecha()"
           (ngModelChange)="cambiarFecha($event)"
           class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
-        />
+        /></div>
 
         <!-- Limpiar -->
         <button
           type="button"
           (click)="limpiarFiltros()"
-          class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+          class="filtro-limpiar inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
         >
           <svg
             viewBox="0 0 24 24"
@@ -243,7 +246,7 @@
       } @else {
         <!-- Encabezados escritorio -->
         <div
-          class="hidden grid-cols-[115px_minmax(0,1.4fr)_minmax(0,1fr)_110px_115px_34px] gap-4 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500 lg:grid"
+          class="salidas-tabla-cabecera hidden grid-cols-[115px_minmax(0,1.4fr)_minmax(0,1fr)_110px_115px_34px] gap-4 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-slate-500 lg:grid"
         >
           <span> Fecha </span>
 
@@ -264,33 +267,34 @@
             <button
               type="button"
               (click)="verSalida(salida)"
-              class="group grid w-full gap-4 px-5 py-5 text-left transition hover:bg-slate-50 lg:grid-cols-[115px_minmax(0,1.4fr)_minmax(0,1fr)_110px_115px_34px] lg:items-center"
+              class="salida-fila group grid w-full gap-4 px-5 py-5 text-left transition hover:bg-slate-50 lg:grid-cols-[115px_minmax(0,1.4fr)_minmax(0,1fr)_110px_115px_34px] lg:items-center"
             >
               <!-- Fecha -->
-              <div>
+              <div class="salida-fecha">
+                <span class="salida-etiqueta">Fecha</span>
                 <p class="text-sm font-semibold text-slate-800">
                   {{ formatearFecha(salida.fecha) }}
                 </p>
 
-                <p class="mt-1 text-xs text-slate-400">
+                <p class="mt-1 text-xs text-slate-400"><span class="salida-etiqueta-inline">Hora: </span>
                   {{ formatearHora(salida.horaSalida) }}
                 </p>
               </div>
 
               <!-- Tour -->
-              <div class="min-w-0">
+              <div class="salida-tour min-w-0"><span class="salida-etiqueta">Tour</span>
                 <p class="truncate text-sm font-semibold text-slate-900">
                   {{ salida.tourNombre }}
                 </p>
 
                 <p class="mt-1 text-xs text-slate-400">Salida #{{ salida.id }}</p>
                 @if (salida.esDemo) {
-                  <span class="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">DEMO</span>
+                  <span class="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Salida de demostración</span>
                 }
               </div>
 
               <!-- Embarcación -->
-              <div class="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+              <div class="salida-barco flex min-w-0 items-center gap-2 text-sm text-slate-600">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -306,13 +310,13 @@
                   />
                 </svg>
 
-                <span class="truncate">
+                <span class="min-w-0"><span class="salida-etiqueta">Embarcaci&#243;n</span><span class="salida-nombre-barco truncate">
                   {{ salida.embarcacionNombre }}
-                </span>
+                </span></span>
               </div>
 
               <!-- Pasajeros -->
-              <div class="flex items-center gap-2 text-sm text-slate-600">
+              <div class="salida-ocupacion flex items-center gap-2 text-sm text-slate-600">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -325,13 +329,13 @@
                   <circle cx="9.5" cy="7" r="4" />
                 </svg>
 
-                {{ salida.pasajerosReservados }}
+                <span><span class="salida-etiqueta">Ocupaci&#243;n</span>{{ salida.pasajerosReservados }}
                 /
-                {{ pasajerosTotales(salida) }}
+                {{ pasajerosTotales(salida) }}<span class="salida-etiqueta-inline"> pasajeros</span></span>
               </div>
 
               <!-- Estado -->
-              <div>
+              <div class="salida-estado"><span class="salida-etiqueta">Estado</span>
                 @switch (salida.estado) {
                   @case ('PROGRAMADA') {
                     <span
@@ -377,7 +381,7 @@
               </div>
 
               <!-- Flecha -->
-              <div class="hidden justify-end lg:flex">
+              <div class="salida-flecha hidden justify-end lg:flex">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"

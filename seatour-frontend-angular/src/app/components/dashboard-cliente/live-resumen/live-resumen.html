@@ -25,19 +25,21 @@
       class="flex min-h-[180px] items-center justify-between gap-6 bg-[#061f31] px-8 py-7 text-white max-[650px]:flex-col max-[650px]:items-start"
     >
       <div>
-        <p class="m-0 text-base font-semibold">No pudimos cargar SeaTour Live</p>
+        <p class="m-0 text-base font-semibold">{{ noDisponible() ? 'SeaTour Live no disponible' : 'No pudimos cargar SeaTour Live' }}</p>
 
         <p class="mb-0 mt-1.5 text-xs text-white/50">
           {{ error() }}
         </p>
       </div>
 
-      <a
-        routerLink="/app/live"
-        class="text-xs font-semibold text-cyan-300 transition hover:text-white"
-      >
-        Abrir SeaTour Live →
-      </a>
+      @if (!noDisponible()) {
+        <a
+          routerLink="/app/live"
+          class="text-xs font-semibold text-cyan-300 transition hover:text-white"
+        >
+          Abrir SeaTour Live →
+        </a>
+      }
     </div>
   }
 

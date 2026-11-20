@@ -1,9 +1,9 @@
-import { inject } from '@angular/core';
+import { inject, isDevMode } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 
 import { RegistroComponent } from './components/registro/registro';
 import { LoginComponent } from './components/login/login';
-import { Inicio } from './components/inicio/inicio';
+import { InicioPublicoResponsive } from './mobile/inicio-publico/inicio-publico-responsive';
 
 import { authGuard } from './guards/auth.guard';
 import { roleGuard } from './guards/role.guard';
@@ -52,14 +52,13 @@ const adminSalidas = () =>
   import('./components/admin-salidas/admin-salidas')
     .then(m => m.AdminSalidas);
 
+const adminModeracion = () =>
+  import('./components/admin-moderacion/admin-moderacion-contenedor')
+    .then(m => m.AdminModeracionContenedor);
+
 const reservas = () =>
   import('./components/reservas/reservas-lista')
     .then(m => m.ReservasListaComponent);
-
-const detalle = () =>
-  import('./components/reservas/reserva-detalle')
-    .then(m => m.ReservaDetalleComponent);
-
 
 const inicio: RedirectFunction = () =>
   inicioPorRol(inject(AuthService).usuario()?.rol);
@@ -93,21 +92,28 @@ const reservasAnteriores: RedirectFunction = ({
     inject(AuthService).usuario()?.rol ?? 'CLIENTE'
   );
 
-  const query =
-    new URLSearchParams(queryParams).toString();
+  const parametros = new URLSearchParams(queryParams);
+  if (params['id']) parametros.set('reservaId', params['id']);
+  const query = parametros.toString();
 
-  return `${base}${params['id']
-    ? '/' + params['id']
-    : ''
-  }${query
-    ? '?' + query
-    : ''
-  }`;
+  return `${base}${query ? '?' + query : ''}`;
 };
 
 
 function gestion(admin: boolean): Routes {
   return [
+
+    ...(admin ? [
+      {
+        path: 'moderacion', loadComponent: adminModeracion,
+        children: [{
+          path: ':id',
+          loadComponent: () => import('./components/admin-moderacion/admin-moderacion-detalle')
+            .then(m => m.AdminModeracionDetalle),
+          canDeactivate: [(componente: { puedeSalir(): boolean }) => componente.puedeSalir()]
+        }]
+      }
+    ] : []),
 
     {
       path: '',
@@ -133,11 +139,6 @@ function gestion(admin: boolean): Routes {
       data: {
         gestion: true
       }
-    },
-
-    {
-      path: 'reservas/:id',
-      loadComponent: detalle
     }
     ]),
 
@@ -181,6 +182,17 @@ function gestion(admin: boolean): Routes {
 
 export const routes: Routes = [
 
+  // Vista previa temporal: excluida en producción y fuera de hosts locales.
+  ...(isDevMode() && typeof window !== 'undefined'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+    ? [{
+        path: 'preview/dashboard-mobile',
+        title: 'Vista previa móvil · SeaTour Perú',
+        loadComponent: () => import('./mobile/dashboard-cliente/dashboard-mobile-preview')
+          .then(m => m.DashboardMobilePreviewComponent)
+      }] satisfies Routes
+    : []),
+
   // =========================
   // PÚBLICO
   // =========================
@@ -189,11 +201,26 @@ export const routes: Routes = [
     path: '',
     component: PublicLayout,
     children: [
+      {
+        path: 'reserva/consulta',
+        title: 'Consulta de reserva · SeaTour',
+        loadComponent: () => import('./components/reservas/consulta-reserva-publica').then(m => m.ConsultaReservaPublica)
+      },
 
       {
         path: '',
         pathMatch: 'full',
-        component: Inicio
+        component: InicioPublicoResponsive,
+        data: { entradaSeccion: true }
+      },
+
+      {
+        path: 'experiencias',
+        loadComponent: () => import('./components/experiencias/experiencias-layout').then(m => m.ExperienciasLayout),
+        children: [
+          { path: '', pathMatch: 'full', data: { entradaSeccion: true }, loadComponent: () => import('./components/experiencias/experiencias-feed').then(m => m.ExperienciasFeed) },
+          { path: ':id', data: { entradaSeccion: true }, loadComponent: () => import('./components/experiencias/experiencia-detalle').then(m => m.ExperienciaDetalle) }
+        ]
       },
 
       {
@@ -346,16 +373,19 @@ export const routes: Routes = [
                 children: [
                   {
                     path: 'dashboard',
-                    loadComponent: () => import('./components/dashboard-cliente/dashboard-cliente')
-                      .then(m => m.DashboardClienteComponent)
+                    data: { entradaSeccion: true },
+                    loadComponent: () => import('./mobile/dashboard-cliente/dashboard-responsive')
+                      .then(m => m.DashboardClienteResponsiveComponent)
                   },
                   {
                     path: 'live',
+                    data: { entradaSeccion: true },
                     loadComponent: () => import('./components/cliente-live/cliente-live')
                       .then(m => m.ClienteLive)
                   },
                   {
                     path: 'mis-reservas',
+                    data: { entradaSeccion: true },
                     loadComponent: reservas
                   }
                 ]
@@ -363,6 +393,7 @@ export const routes: Routes = [
 
               {
                 path: 'tours',
+                data: { entradaSeccion: true },
                 loadComponent: () =>
                   import('./components/tours-cliente/tours-cliente')
                     .then(m => m.ToursCliente)
@@ -379,11 +410,6 @@ export const routes: Routes = [
                 path: 'rutas',
                 pathMatch: 'full',
                 redirectTo: '/app/tours'
-              },
-
-              {
-                path: 'mis-reservas/:id',
-                loadComponent: detalle
               },
 
               {
@@ -448,7 +474,9 @@ export const routes: Routes = [
 
   {
     path: '**',
-    redirectTo: '/'
+    title: 'Página no encontrada · SeaTour Perú',
+    loadComponent: () => import('./components/pagina-no-encontrada/pagina-no-encontrada')
+      .then(m => m.PaginaNoEncontrada)
   }
 
 ];

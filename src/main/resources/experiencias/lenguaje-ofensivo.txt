@@ -1,0 +1,99 @@
+# Entradas literales, no expresiones regulares. Una entrada por línea.
+# Se ignoran mayúsculas, acentos y caracteres invisibles.
+# Las evasiones se comparan solo contra estas entradas, no contra subcadenas.
+# Se admiten dígitos equivalentes, repeticiones y hasta tres signos entre letras.
+# No se unen letras separadas por espacios para evitar combinar palabras normales.
+# No añadir «asco» o «pésimo» a términos generales: las críticas son válidas.
+[terminos]
+idiota
+idiotas
+imbecil
+imbeciles
+estupido
+estupida
+estupidos
+estupidas
+cabron
+cabrona
+cabrones
+cabronas
+pendejo
+pendeja
+pendejos
+pendejas
+puto
+puta
+putos
+putas
+mierda
+carajo
+cojudo
+cojuda
+cojudos
+cojudas
+conchetumare
+conchatumadre
+conchesumadre
+conchasumadre
+conchetumadre
+conchadetumadre
+hijo de puta
+hija de puta
+hijos de puta
+hijas de puta
+vete a la mierda
+fuck
+fucking
+shit
+asshole
+assholes
+gilipollas
+pelotudo
+pelotuda
+pelotudos
+pelotudas
+
+# Solo con sujeto personal explícito + es/son/eres/sois/sos.
+# No se bloquean aisladamente, ni en críticas sobre servicios u objetos.
+[personales]
+asco
+basura
+basuras
+escoria
+porqueria
+porquerias
+inutil
+inutiles
+parasito
+parasita
+parasitos
+parasitas
+
+[personas-singular]
+operador
+operadora
+guia
+capitan
+capitana
+trabajador
+trabajadora
+empleado
+empleada
+personal
+persona
+cliente
+clienta
+
+[personas-plural]
+operadores
+operadoras
+guias
+capitanes
+capitanas
+trabajadores
+trabajadoras
+empleados
+empleadas
+personas
+clientes
+clientas

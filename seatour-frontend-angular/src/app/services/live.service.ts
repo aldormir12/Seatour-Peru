@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import type { Room } from 'livekit-client';
 import { API_URL } from './auth.service';
 import { mensajeConflictoLive } from './live-error';
+import { AudienciaLive } from './audiencia-live';
+import { ComentariosLive } from './comentarios-live';
 import type { SalidaProgramada } from './salidas.service';
 
 interface LiveTokenRespuesta {
@@ -17,6 +19,8 @@ interface LiveTokenRespuesta {
 // Una instancia por panel operador: no conserva tokens ni sesiones entre pantallas.
 @Injectable()
 export class LiveService implements OnDestroy {
+  readonly audiencia = new AudienciaLive();
+  readonly comentarios = new ComentariosLive();
   private readonly http = inject(HttpClient);
   private room?: Room;
   private intento = 0;
@@ -38,16 +42,16 @@ export class LiveService implements OnDestroy {
     this.error.set('');
     try {
       if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        throw new Error('La cámara y el micrófono requieren HTTPS o localhost y un navegador compatible.');
+        throw new Error('La cámara y el micrófono no están disponibles. Abre SeaTour en un navegador compatible.');
       }
       const datos = await firstValueFrom(this.http.post<LiveTokenRespuesta>(
         `${API_URL}/live/salidas/${salida.id}/token`, {}
       ));
       if (intento !== this.intento) return;
       if (!datos.url || !datos.token || !datos.room || !datos.identity) {
-        throw new Error('El backend no devolvió los datos necesarios para SeaTour Live.');
+        throw new Error('La sesión Live no pudo iniciarse. Vuelve a intentarlo.');
       }
-      const { Room, RoomEvent, Track } = await import('livekit-client');
+      const { Room, RoomEvent, Track, DataPacket_Kind } = await import('livekit-client');
       if (intento !== this.intento) return;
       room = new Room();
       this.room = room;
@@ -71,6 +75,8 @@ export class LiveService implements OnDestroy {
       if (room.name !== datos.room || room.localParticipant.identity !== datos.identity) {
         throw new Error('La sesión Live no corresponde a la salida solicitada.');
       }
+      this.audiencia.vincular(room, RoomEvent);
+      this.comentarios.vincular(room, RoomEvent, DataPacket_Kind, salida.operadorId);
       // Estas APIs capturan y publican las pistas locales en la room.
       await room.localParticipant.setCameraEnabled(true, { facingMode: 'environment' });
       if (intento !== this.intento) { await this.cerrar(room); return; }
@@ -105,6 +111,8 @@ export class LiveService implements OnDestroy {
   ngOnDestroy(): void { void this.finalizar(); }
 
   private limpiar(): void {
+    this.audiencia.desvincular();
+    this.comentarios.desvincular();
     this.preview.set(null);
     this.transmitiendo.set(false);
     this.conectando.set(false);
@@ -128,12 +136,12 @@ export class LiveService implements OnDestroy {
   private mensajeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       switch (error.status) {
-        case 0: return 'No se pudo contactar con el backend.';
+        case 0: return 'No pudimos conectar con SeaTour. Revisa tu conexión.';
         case 401: return 'Tu sesión expiró. Vuelve a iniciar sesión.';
         case 403: return 'No tienes permiso para transmitir esta salida.';
         case 404: return 'La salida no está disponible.';
         case 409: return mensajeConflictoLive(error);
-        case 503: return 'SeaTour Live no está configurado en el servidor.';
+        case 503: return 'SeaTour Live no está disponible temporalmente.';
         default: return 'No se pudo obtener el acceso a SeaTour Live.';
       }
     }

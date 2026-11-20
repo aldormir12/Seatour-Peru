@@ -1,7 +1,9 @@
-<div class="landing-page">
+<div class="landing-page max-[1024px]:!h-auto md:max-[1024px]:!min-h-svh max-[1024px]:!overflow-visible max-[1024px]:[&_a]:focus-visible:outline-2 max-[1024px]:[&_a]:focus-visible:outline-offset-4 max-[1024px]:[&_a]:focus-visible:outline-cyan-300">
+  <main class="hero-layout max-[1024px]:!h-auto md:max-[1024px]:!min-h-svh max-[1024px]:!flex-col max-[1024px]:!items-start md:max-[1024px]:!justify-center max-md:!justify-start md:max-[1024px]:!gap-6 max-md:!gap-0 max-md:!p-0 md:max-[1024px]:!px-8 md:max-[1024px]:!pb-8 md:max-[1024px]:!pt-28">
+    <div class="contents max-md:relative max-md:isolate max-md:flex max-md:min-h-svh max-md:w-full max-md:flex-col">
   <!-- VIDEO DE FONDO -->
   <video
-    class="hero-video"
+    class="hero-video max-[1024px]:!object-[60%_center]"
     autoplay
     muted
     loop
@@ -20,10 +22,10 @@
   <!-- =========================
        NAVBAR
        ========================= -->
-  <header class="landing-navbar">
+  <header class="landing-navbar max-[1024px]:!h-20 max-[1024px]:!gap-2 max-[1024px]:!px-5 max-md:!relative max-md:!h-auto max-md:min-h-[72px] max-md:shrink-0 max-md:!px-5 max-md:!py-3">
     <!-- MARCA -->
-    <a routerLink="/" class="landing-brand">
-      <div class="brand-symbol">
+    <a routerLink="/" class="landing-brand max-[1024px]:shrink-0 max-[639px]:!gap-1.5">
+      <div class="brand-symbol max-[639px]:!h-8 max-[639px]:!w-8 max-[639px]:[&_svg]:!h-5 max-[639px]:[&_svg]:!w-5">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -37,17 +39,18 @@
         </svg>
       </div>
 
-      <div class="brand-copy">
+      <div class="brand-copy max-[639px]:[&_strong]:!text-[15px] max-[639px]:[&_span]:!text-[7px]">
         <strong>SeaTour</strong>
         <span>PERÚ</span>
       </div>
     </a>
 
     <!-- ACCIONES -->
-    <div class="navbar-actions">
-      <a routerLink="/login" class="navbar-login"> Iniciar sesión </a>
+    <div class="navbar-actions max-[1024px]:min-w-0 max-[1024px]:!gap-2 max-[639px]:!gap-1">
+      <a routerLink="/experiencias" class="navbar-login max-[1024px]:!hidden">Experiencias</a>
+      <a routerLink="/login" class="navbar-login md:max-[1024px]:!inline-flex max-md:!hidden max-[1024px]:shrink-0 max-[639px]:!h-11 max-[639px]:!px-2 max-[639px]:!text-[11px] max-[639px]:whitespace-nowrap"> Iniciar sesión </a>
 
-      <a routerLink="/registro" class="navbar-register">
+      <a routerLink="/registro" class="navbar-register max-md:!hidden max-[1024px]:shrink-0 max-[639px]:!h-11 max-[639px]:!px-2 max-[639px]:!text-[11px] max-[639px]:whitespace-nowrap max-[639px]:[&_svg]:!hidden">
         Regístrate
 
         <svg
@@ -62,23 +65,34 @@
           <path d="m13 6 6 6-6 6"></path>
         </svg>
       </a>
+      <button type="button" popovertarget="inicio-menu-movil"
+        class="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/5 text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 max-[1024px]:inline-flex"
+        aria-label="Abrir menú de navegación">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
     </div>
+    <nav id="inicio-menu-movil" popover="auto" aria-label="Navegación de Inicio"
+      class="fixed inset-auto right-4 top-20 m-0 max-h-[calc(100dvh-104px)] w-[min(320px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-white/20 bg-[#082837] p-2 text-white shadow-xl min-[1025px]:!hidden [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:rounded-xl [&_a]:px-4 [&_a]:py-3 [&_a]:text-sm [&_a]:font-semibold [&_a]:hover:bg-white/10 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-[-2px] [&_a]:focus-visible:outline-cyan-300">
+      <a routerLink="/experiencias" (click)="cerrarMenuMovil($event)">Experiencias</a>
+      <a routerLink="/login" (click)="cerrarMenuMovil($event)">Iniciar sesión</a>
+      <a routerLink="/registro" (click)="cerrarMenuMovil($event)">Regístrate</a>
+    </nav>
   </header>
 
   <!-- =========================
        HERO
        ========================= -->
-  <main class="hero-layout">
+    <div class="contents max-md:relative max-md:z-20 max-md:flex max-md:flex-1 max-md:items-center max-md:px-5 max-md:py-10">
     <!-- CONTENIDO PRINCIPAL -->
-    <section class="hero-content">
+    <section class="hero-content max-[1024px]:min-w-0 max-[1024px]:!transform-none">
       <!-- KICKER -->
-      <div class="hero-kicker">
+      <div class="hero-kicker max-[639px]:!gap-2 max-[639px]:[&_span]:!tracking-[0.2em] max-[639px]:[&_div]:!w-8">
         <span>Naturaleza que inspira</span>
         <div></div>
       </div>
 
       <!-- TÍTULO -->
-      <h1 class="hero-title">
+      <h1 class="hero-title md:max-[1024px]:!text-[56px] max-[1024px]:!leading-[1.03] max-md:!text-[clamp(40px,10.7vw,48px)] max-md:!mt-4">
         Explora el norte
         <br />
 
@@ -91,29 +105,23 @@
       </h1>
 
       <!-- DESCRIPCIÓN -->
-      <p class="hero-description">
+      <p class="hero-description max-[1024px]:!max-w-[470px] max-md:!mt-4 max-md:!text-[14px] max-md:!leading-[1.7]">
         Tours marítimos, naturaleza única y experiencias inolvidables en un destino extraordinario.
       </p>
 
       <!-- ACCIONES -->
-      <div class="hero-actions">
-        <a routerLink="/login" class="primary-action">
+      <div class="hero-actions max-[1024px]:flex-wrap max-md:!mt-4 max-md:!gap-0">
+        <a routerLink="/login" class="primary-action max-md:!h-auto max-md:!min-h-11 max-md:!w-auto max-md:!justify-start max-md:!gap-2 max-md:!rounded-none max-md:!border-0 max-md:!bg-none max-md:!bg-transparent max-md:!px-0 max-md:!py-2 max-md:!text-[14px] max-md:!text-[#79d9ea] max-md:!shadow-none max-md:hover:!text-white max-md:hover:!transform-none max-md:focus-visible:outline-2 max-md:focus-visible:outline-offset-4 max-md:focus-visible:outline-cyan-300">
           Descubre experiencias
-
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M5 12h14"></path>
-            <path d="m13 6 6 6-6 6"></path>
+          <svg class="max-md:!hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path>
+          </svg>
+          <svg class="hidden max-md:!block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10M7 17 17 7" />
           </svg>
         </a>
 
-        <a href="/videos/hero-seatour.mp4" target="_blank" rel="noopener" class="video-action">
+        <a href="/videos/hero-seatour.mp4" target="_blank" rel="noopener" class="video-action max-md:!hidden max-[1024px]:min-h-11">
           <span class="video-play">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5v14l11-7Z"></path>
@@ -125,21 +133,23 @@
       </div>
 
       <!-- SOCIAL PROOF -->
-      <div class="hero-proof">
-        <div class="proof-group">
-          <div class="proof-avatars">
-            <span class="avatar avatar-one"></span>
-            <span class="avatar avatar-two"></span>
-            <span class="avatar avatar-three"></span>
+      <div class="hero-proof max-md:!hidden md:max-[1024px]:!flex max-[1024px]:flex-wrap max-[1024px]:!gap-4 max-[639px]:!mt-5">
+        <div class="proof-group max-[1024px]:min-w-0 max-[639px]:!gap-2">
+          <div class="proof-avatars max-[1024px]:shrink-0">
+            @for (autor of autoresExperiencias(); track autor.id) {
+              <span class="avatar overflow-hidden">
+                <app-avatar-usuario [usuarioId]="autor.id" [nombre]="autor.nombre" [tamano]="30" />
+              </span>
+            }
           </div>
 
-          <div class="proof-copy">
+          <div class="proof-copy max-[1024px]:min-w-0">
             <strong>Experiencias reales</strong>
             <span>Descubre el mar del norte peruano</span>
           </div>
         </div>
 
-        <div class="proof-divider"></div>
+        <div class="proof-divider max-[639px]:!hidden"></div>
 
         <div class="rating-group">
           <div class="rating-stars">
@@ -154,12 +164,13 @@
         </div>
       </div>
     </section>
+    </div>
 
     <!-- =========================
          UBICACIÓN
          ========================= -->
-    <div class="hero-location-wrap">
-      <div class="hero-location">
+    <div class="hero-location-wrap max-md:!hidden max-[1024px]:!static md:max-[1024px]:!block max-[1024px]:max-w-full">
+      <div class="hero-location max-[1024px]:!max-w-full">
         <div class="location-glow"></div>
 
         <div class="hero-location-icon">
@@ -186,9 +197,11 @@
     <!-- =========================
          MINI CARDS
          ========================= -->
-    <div class="hero-mini-cards">
+    </div>
+
+    <section aria-label="Experiencias SeaTour" class="hero-mini-cards max-[1024px]:!static max-[1024px]:!grid md:max-[1024px]:w-full md:max-[1024px]:max-w-[680px] md:max-[1024px]:grid-cols-3 md:max-[1024px]:!gap-3 max-md:!w-full max-md:!max-w-none max-md:grid-cols-1 min-[640px]:max-md:grid-cols-3 max-md:!gap-3 max-md:!bg-[#02131D] max-md:!p-5">
       <!-- TOURS -->
-      <div class="hero-glass-card">
+      <div class="hero-glass-card max-[1024px]:!h-auto max-[1024px]:min-h-16 max-[1024px]:!w-auto max-[1024px]:min-w-0 max-[1024px]:!gap-2 max-[1024px]:!px-3 max-[1024px]:py-3 max-md:!flex-row max-md:!justify-start max-md:!px-3">
         <div class="card-glow"></div>
 
         <div class="hero-glass-icon">
@@ -207,14 +220,14 @@
           </svg>
         </div>
 
-        <div class="hero-glass-copy">
+        <div class="hero-glass-copy max-[1024px]:min-w-0 max-md:[&_strong]:!text-sm max-md:[&_strong]:!leading-4 max-md:[&_span]:!leading-4 max-md:[&_span]:!text-xs">
           <strong>Tours</strong>
           <span>marítimos</span>
         </div>
       </div>
 
       <!-- NATURALEZA -->
-      <div class="hero-glass-card">
+      <div class="hero-glass-card max-[1024px]:!h-auto max-[1024px]:min-h-16 max-[1024px]:!w-auto max-[1024px]:min-w-0 max-[1024px]:!gap-2 max-[1024px]:!px-3 max-[1024px]:py-3 max-md:!flex-row max-md:!justify-start max-md:!px-3">
         <div class="card-glow"></div>
 
         <div class="hero-glass-icon">
@@ -232,14 +245,14 @@
           </svg>
         </div>
 
-        <div class="hero-glass-copy">
+        <div class="hero-glass-copy max-[1024px]:min-w-0 max-md:[&_strong]:!text-sm max-md:[&_strong]:!leading-4 max-md:[&_span]:!leading-4 max-md:[&_span]:!text-xs">
           <strong>Naturaleza</strong>
           <span>única</span>
         </div>
       </div>
 
       <!-- EXPERIENCIAS -->
-      <div class="hero-glass-card">
+      <div class="hero-glass-card max-[1024px]:!h-auto max-[1024px]:min-h-16 max-[1024px]:!w-auto max-[1024px]:min-w-0 max-[1024px]:!gap-2 max-[1024px]:!px-3 max-[1024px]:py-3 max-md:!flex-row max-md:!justify-start max-md:!px-3">
         <div class="card-glow"></div>
 
         <div class="hero-glass-icon">
@@ -256,11 +269,11 @@
           </svg>
         </div>
 
-        <div class="hero-glass-copy">
+        <div class="hero-glass-copy max-[1024px]:min-w-0 max-md:[&_strong]:!text-sm max-md:[&_strong]:!leading-4 max-md:[&_span]:!leading-4 max-md:[&_span]:!text-xs">
           <strong>Experiencias</strong>
           <span>auténticas</span>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 </div>

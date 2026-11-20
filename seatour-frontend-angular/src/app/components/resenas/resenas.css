@@ -6,26 +6,36 @@
 .review-card-summary {
   display: flex;
   align-items: center;
-  gap: 6px;
   margin: 2px 0;
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
-  color: #087dab;
-}
-
-.review-card-summary span {
-  font-weight: 700;
+  color: #526577;
 }
 
 .review-card-summary button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 0;
+  border-radius: 3px;
   background: transparent;
-  color: #087dab;
+  color: inherit;
   cursor: pointer;
   padding: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.review-card-summary .review-summary-star {
+  color: #c6a15a;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.review-card-summary .review-unrated {
+  color: #88939e;
+  font-weight: 400;
 }
 
 /* MODAL */
@@ -205,6 +215,14 @@ p {
   line-height: 1;
 }
 
+.review-dialog .automatic-rating-score {
+  color: #102d41;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
 .own-rating::before {
   content: '★';
   color: #e8ac32;
@@ -355,6 +373,86 @@ textarea:focus-visible {
   border-top: 1px solid #edf2f6;
   padding: 18px 0;
 }
+
+.review-author {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.review-item-own {
+  border-left: 3px solid #087dab;
+  padding-left: 12px;
+}
+
+.review-item-highlight {
+  background: #eef5f9;
+  border-radius: 8px;
+  padding-right: 12px;
+}
+
+.review-item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-own-label {
+  display: inline-block;
+  color: #087dab;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.review-own-link {
+  border: 0;
+  background: transparent;
+  color: #087dab;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.review-menu { position: relative; flex-shrink: 0; }
+.review-menu-toggle {
+  border: 0;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #eef5f9;
+  color: #102d41;
+  font-size: 24px;
+  cursor: pointer;
+}
+.review-menu-options {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  min-width: 120px;
+  padding: 4px;
+  border: 1px solid #dfe9ef;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px #081c2820;
+}
+.review-menu-options button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #102d41;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.review-menu-options button:hover { background: #eef5f9; }
+.review-confirm { margin-top: 12px; }
 
 .review-item strong {
   color: #c28b19;

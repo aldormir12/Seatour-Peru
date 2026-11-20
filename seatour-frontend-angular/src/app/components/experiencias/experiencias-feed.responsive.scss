@@ -1,0 +1,11 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    // Compensa space-y-5 únicamente entre tarjetas consecutivas del feed.
+    main > .experiencia-feed-publicacion:has(+ .experiencia-feed-publicacion) {
+      margin-block-end: 12px;
+    }
+    main > .experiencia-feed-publicacion + .experiencia-feed-publicacion {
+      margin-block-start: 0;
+    }
+  }
+}

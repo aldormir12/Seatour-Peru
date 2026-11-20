@@ -103,11 +103,11 @@
         </div>
 
         <span class="floating-card__updated" aria-live="polite">
-          {{ cargando() ? 'Consultando...' : condicionActual().actualizado }}
+          {{ cargando() ? 'Consultando...' : 'Válido para: ' + condicionActual().actualizado + ' (Lima)' }}
           <span
             class="status-dot"
             [class.status-dot--unavailable]="
-              cargando() || condicionActual().actualizado === 'No disponible'
+              cargando() || !informacionClima() || ocean.estado(informacionClima()!) !== 'COMPLETO'
             "
           ></span>
         </span>
@@ -191,7 +191,11 @@
       <small class="ocean-source"
         >Datos de modelo:
         <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> /
-        DWD · Hora de Perú</small
+        <a href="https://marine-api.open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo Marine</a> · Hora de Perú.
+        @if (informacionClima(); as info) {
+          {{ ocean.etiquetaEstado(ocean.estado(info)) }} · Consulta: {{ ocean.fechaConsulta(info.consultadoEn) }} (Lima).
+        }
+        </small
       >
     </aside>
 

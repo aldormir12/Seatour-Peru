@@ -1,4 +1,5 @@
 import { UbicacionTour } from '../ubicacion-tour/ubicacion-tour';
+import { OPCIONES_ZONAS } from '../dashboard-cliente/zonas-maritimas';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,11 +10,14 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   Tour,
+  ActividadMaritima,
   ZonaMaritimaTour,
   Tours
 } from '../../services/tours';
@@ -29,7 +33,7 @@ import { ConfirmacionService } from '../../services/confirmacion.service';
 @Component({
   selector: 'app-admin-tours',
   standalone: true,
-  imports: [UbicacionTour,FormsModule],
+  imports: [UbicacionTour,FormsModule,RouterLink],
   templateUrl: './admin-tours.html',
   styleUrl: './admin-tours.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -74,6 +78,9 @@ export class AdminTours {
 
   readonly tours = signal<Tour[]>([]);
   readonly categorias = signal<CategoriaTour[]>([]);
+  readonly actividadesMaritimas = signal<ActividadMaritima[]>([]);
+  readonly cargandoActividades = signal(false);
+  readonly errorActividades = signal('');
 
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -93,13 +100,9 @@ export class AdminTours {
   duracionMinutos: number | null = null;
   precioBase: number | null = null;
   categoriaId: number | null = null;
+  actividadMaritimaCodigo: string | null = null;
   zonaMaritima: ZonaMaritimaTour | null = null;
-  readonly ubicaciones: { valor: ZonaMaritimaTour; nombre: string }[] = [
-    { valor: 'MANCORA', nombre: 'Máncora' },
-    { valor: 'LOS_ORGANOS', nombre: 'Los Órganos' },
-    { valor: 'CABO_BLANCO', nombre: 'Cabo Blanco' },
-    { valor: 'TALARA', nombre: 'Talara' }
-  ];
+  readonly ubicaciones = OPCIONES_ZONAS;
   imagenUrl = '';
   activo = true;
 
@@ -131,7 +134,7 @@ export class AdminTours {
         coincideCategoria &&
         coincideEstado
       );
-    });
+    }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }) || a.id - b.id);
   });
 
   readonly categoriasFormulario = computed(() => {
@@ -147,6 +150,15 @@ export class AdminTours {
         categoria.id === editando.categoriaId
       );
     });
+  });
+
+  readonly actividadesFormulario = computed(() => {
+    const asignada = this.tourEditando()?.actividadMaritima;
+    const catalogo = this.actividadesMaritimas();
+    // Mantener la selección actual incluso si está inactiva o falla la consulta del catálogo.
+    const opciones = asignada && !catalogo.some(actividad => actividad.codigo === asignada.codigo)
+      ? [...catalogo, asignada] : catalogo;
+    return opciones.filter(actividad => actividad.activo || actividad.codigo === asignada?.codigo);
   });
 
   constructor() {
@@ -240,6 +252,12 @@ export class AdminTours {
       : null;
   }
 
+  get actividadError(): string | null {
+    if (this.actividadMaritimaCodigo === null) return null;
+    return this.actividadesFormulario().some(actividad => actividad.codigo === this.actividadMaritimaCodigo)
+      ? null : 'Selecciona una actividad del catálogo o deja el tour sin clasificar.';
+  }
+
   get imagenError(): string | null {
     if (!this.tourEditando() && !this.archivoImagen && !this.imagenUrl.trim()) {
       return 'La imagen principal es obligatoria.';
@@ -263,6 +281,7 @@ export class AdminTours {
       !this.duracionError &&
       !this.precioError &&
       !this.categoriaError &&
+      !this.actividadError &&
       !this.ubicacionError &&
       !this.imagenError
     );
@@ -270,6 +289,7 @@ export class AdminTours {
 
   cargarDatos(): void {
     this.cargando.set(true);
+    this.cargarActividadesMaritimas();
 
     this.categoriasService
       .listarTodas()
@@ -287,6 +307,22 @@ export class AdminTours {
           );
         }
       });
+  }
+
+  cargarActividadesMaritimas(): void {
+    if (this.cargandoActividades()) return;
+    this.cargandoActividades.set(true);
+    this.errorActividades.set('');
+    this.toursService.listarActividadesMaritimas().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: actividades => {
+        this.actividadesMaritimas.set(actividades);
+        this.cargandoActividades.set(false);
+      },
+      error: () => {
+        this.cargandoActividades.set(false);
+        this.errorActividades.set('No se pudo consultar el catálogo de actividades. Se conserva la clasificación actual.');
+      }
+    });
   }
 
   private cargarTours(): void {
@@ -318,6 +354,7 @@ export class AdminTours {
     this.duracionMinutos = null;
     this.precioBase = null;
     this.categoriaId = null;
+    this.actividadMaritimaCodigo = null;
     this.zonaMaritima = null;
     this.imagenUrl = '';
     this.activo = true;
@@ -336,6 +373,7 @@ export class AdminTours {
     this.duracionMinutos = tour.duracionMinutos;
     this.precioBase = tour.precioBase;
     this.categoriaId = tour.categoriaId;
+    this.actividadMaritimaCodigo = tour.actividadMaritima?.codigo ?? null;
     this.zonaMaritima = tour.zonaMaritima ?? null;
     this.imagenUrl = tour.imagenUrl ?? '';
     this.activo = tour.activo;
@@ -386,6 +424,7 @@ export class AdminTours {
       precioBase: this.precioBase as number,
       activo: this.activo,
       categoriaId: this.categoriaId as number,
+      actividadMaritimaCodigo: this.actividadMaritimaCodigo,
       zonaMaritima: this.zonaMaritima as ZonaMaritimaTour,
       imagenUrl: this.imagenUrl.trim() || null
     };

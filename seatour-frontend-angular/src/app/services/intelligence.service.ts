@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from './auth.service';
 import { ZonaMaritimaTour } from './tours';
+import { EstadoPronostico, InformacionPronostico } from './ocean.service';
 
 export interface RecomendacionIntelligence {
   tourId: number;
@@ -52,8 +53,11 @@ export interface MejorOpcionTourSalida {
   imagenUrl: string | null;
 }
 
-export interface MejorOpcionCondiciones {
-  estado: 'COMPLETO' | 'PARCIAL' | 'NO_DISPONIBLE';
+export interface MejorOpcionCondiciones extends Partial<InformacionPronostico> {
+  estado: EstadoPronostico;
+  horasEsperadas?: number;
+  horasCompletas?: number;
+  zonaHoraria?: string;
   oleajeMaximoMetros: number | null;
   vientoMaximoKmh: number | null;
   visibilidadMinimaMetros: number | null;

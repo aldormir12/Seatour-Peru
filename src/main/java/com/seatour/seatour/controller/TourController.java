@@ -27,6 +27,11 @@ public class TourController {
         return tours.listarTodos();
     }
 
+    @GetMapping("/api/admin/tours/actividades-maritimas")
+    public List<ActividadMaritimaRespuesta> listarActividadesMaritimas() {
+        return tours.listarActividadesMaritimas();
+    }
+
     @PostMapping("/api/admin/tours")
     @ResponseStatus(HttpStatus.CREATED)
     public TourRespuesta crear(@Valid @RequestBody TourCreacion datos) {

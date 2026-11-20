@@ -1,0 +1,66 @@
+$ink: #102d41;
+$accent: #087dab;
+$muted: #607887;
+$line: #e2eaee;
+
+:host { display: none; }
+
+@media (width < 1024px) {
+  :host { display: block; color: $ink; font-family: 'DM Sans', sans-serif; }
+  .mobile-day-plan {
+    box-sizing: border-box; margin-top: 16px; padding: 18px;
+    border: 1px solid $line; border-radius: 16px; background: #fff;
+    *, *::before, *::after { box-sizing: border-box; }
+    h3 { margin: 0; font-size: 17px; line-height: 1.4; }
+    p { color: $muted; font-size: 12px; line-height: 1.7; }
+    button, input, select { font: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid $accent; outline-offset: 4px;
+    }
+    &__intro { margin: 10px 0 18px; }
+    &__filters {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+      label { min-width: 0; font-size: 12px; font-weight: 600; }
+      input, select {
+        display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 7px; padding: 10px;
+        border: 1px solid $line; border-radius: 10px; background: #fff; color: $ink; font-size: 13px;
+      }
+    }
+    p.mobile-day-plan__hint { margin: 12px 0; font-size: 10px; }
+    &__date { margin: 20px 0 14px; }
+    &__items {
+      margin: 0; padding: 0; list-style: none;
+      li { padding: 14px 0; border-bottom: 1px solid $line; }
+    }
+    &__time { display: block; margin-bottom: 9px; color: $accent; font-size: 11px; font-weight: 600; }
+    &__arrow {
+      display: inline-block; width: 14px; height: 14px; vertical-align: middle;
+      fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    &__tour { display: flex; align-items: flex-start; gap: 12px; color: inherit; text-decoration: none; }
+    &__photo {
+      display: grid; overflow: hidden; width: 64px; height: 64px; flex-shrink: 0; place-items: center;
+      border-radius: 12px; background: #edf5f8; color: $muted; font-size: 9px;
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    }
+    &__description {
+      min-width: 0;
+      strong { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+      small { display: block; margin-top: 5px; color: $muted; font-size: 10px; line-height: 1.6; }
+      small:last-child { color: $accent; }
+    }
+    &__summary {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin: 20px 0 12px;
+      dt { color: $muted; font-size: 10px; }
+      dd { margin: 6px 0 0; font-size: 17px; font-weight: 700; }
+    }
+    &__action {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 0;
+      border-radius: 10px; background: $accent; color: #fff; font-size: 12px; text-decoration: none; cursor: pointer;
+    }
+    &__refresh { min-height: 44px; margin-top: 12px; padding: 8px 0; border: 0; background: transparent; color: $accent; font-size: 12px; cursor: pointer; }
+  }
+  @media (min-width: 600px) {
+    .mobile-day-plan__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

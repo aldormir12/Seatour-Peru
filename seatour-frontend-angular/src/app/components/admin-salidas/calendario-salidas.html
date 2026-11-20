@@ -1,0 +1,181 @@
+<section class="calendario" aria-label="Calendario semanal de salidas" [attr.aria-busy]="cargando()">
+  <div class="calendario-cabecera">
+    <div>
+      <h2 aria-live="polite">{{ rango() }}</h2>
+      <p>Hora de Perú (UTC−5) · Ubicadas por hora de salida</p>
+    </div>
+  </div>
+  <div class="calendario-barra">
+    <div class="calendario-navegacion" aria-label="Navegación entre semanas">
+      <button type="button" (click)="moverSemana(-1)" aria-label="Semana anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+      </button>
+      <button type="button" (click)="hoy()">Hoy</button>
+      <button type="button" (click)="moverSemana(1)" aria-label="Semana siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+    <div class="calendario-filtros">
+      <ng-container [ngTemplateOutlet]="filtros()"
+        [ngTemplateOutletContext]="{ calendario: true, fecha: seleccion(), elegirFecha: elegirFecha }" />
+    </div>
+  </div>
+  <div class="calendario-leyenda" aria-label="Estados de las salidas">
+    @for (item of estados; track item.valor) {
+      <span class="calendario-badge" [attr.data-estado]="item.valor">{{ item.nombre }}</span>
+    }
+  </div>
+  <p class="calendario-resumen" role="status">
+    @if (cargando()) { Cargando salidas… }
+    @else if (total() === 0) {
+      {{ hayFiltros() ? 'No hay coincidencias con los filtros para esta semana.' : 'No hay salidas registradas para esta semana.' }}
+    }
+    @else { {{ total() }} salidas en esta semana. }
+  </p>
+  <div class="calendario-agenda-movil" role="group" aria-label="Seleccionar día de la semana">
+    @for (dia of dias(); track dia.fecha) {
+      <button type="button" [class.es-hoy]="esHoy(dia.fecha)" [class.seleccionado]="seleccion() === dia.fecha"
+        [attr.aria-label]="dia.etiqueta + ', ' + dia.entradas.length + ' salidas'"
+        [attr.aria-pressed]="seleccion() === dia.fecha" [attr.aria-current]="esHoy(dia.fecha) ? 'date' : null"
+        (click)="seleccionarDia(dia.fecha)">
+        <span>{{ dia.nombre.slice(0, 3) }}</span><strong>{{ dia.numero }}</strong>
+        <small>{{ dia.entradas.length }}</small>
+      </button>
+    }
+  </div>
+  <div class="calendario-distribucion">
+  <div #scroll class="calendario-scroll" tabindex="0" role="region" aria-label="Agenda semanal. Desplaza para consultar todas las horas y días.">
+    <div class="calendario-grilla" [style.grid-template-columns]="columnas()">
+      <div class="calendario-esquina">Hora</div>
+      @for (dia of dias(); track dia.fecha) {
+        <button type="button" class="calendario-dia" [class.es-hoy]="esHoy(dia.fecha)"
+          [class.seleccionado]="seleccion() === dia.fecha" [attr.aria-label]="dia.etiqueta"
+          [attr.aria-pressed]="seleccion() === dia.fecha" [attr.aria-current]="esHoy(dia.fecha) ? 'date' : null"
+          (click)="seleccionarDia(dia.fecha)">
+          <span>{{ dia.nombre }}</span><strong>{{ dia.numero }}</strong>
+          <small>{{ esHoy(dia.fecha) ? 'Hoy' : dia.entradas.length + ' salidas' }}</small>
+        </button>
+      }
+      <div class="calendario-horas" [style.height.px]="altoAgenda()" aria-hidden="true">
+        @for (hora of horas; track hora; let indice = $index) {
+          <span [style.top.px]="indice * altoHora">{{ hora }}</span>
+        }
+      </div>
+      @for (dia of dias(); track dia.fecha) {
+        <div class="calendario-columna" [style.height.px]="altoAgenda()"
+          [class.seleccionada]="seleccion() === dia.fecha" [class.es-hoy]="esHoy(dia.fecha)"
+          role="group" [attr.aria-label]="dia.etiqueta">
+          @if (!cargando()) {
+            @for (entrada of dia.entradas; track entrada.salida.id) {
+              <article #tarjetaCalendario class="calendario-salida" [attr.data-salida-id]="entrada.salida.id" [attr.data-estado]="entrada.salida.estado" tabindex="0" role="button"
+                aria-haspopup="dialog" aria-controls="salida-offcanvas"
+                [title]="entrada.salida.tourNombre + ' · ' + entrada.salida.embarcacionNombre"
+                [attr.aria-label]="hora(entrada.salida.horaSalida) + ', ' + entrada.salida.tourNombre + ', ' + entrada.salida.embarcacionNombre + ', ' + estado(entrada.salida.estado) + '. Ver detalle y acciones.'"
+                [attr.aria-pressed]="salidaSeleccionadaId() === entrada.salida.id"
+                (click)="seleccionarSalida(entrada.salida, $event)" (keydown.enter)="seleccionarSalida(entrada.salida, $event)"
+                (keydown.space)="$event.preventDefault(); seleccionarSalida(entrada.salida, $event)"
+                [style.top.px]="entrada.minuto / 60 * altoHora" [style.min-height.px]="altoTarjeta"
+                [style.left]="'calc(' + entrada.carril * 100 / dia.carriles + '% + 6px)'"
+                [style.width]="'calc(' + 100 / dia.carriles + '% - 12px)'">
+                <div class="calendario-salida-hora">{{ hora(entrada.salida.horaSalida) }}</div>
+                <span class="calendario-badge" [attr.data-estado]="entrada.salida.estado">{{ estado(entrada.salida.estado) }}</span>
+                <h3>{{ entrada.salida.tourNombre }}</h3>
+                <p>{{ entrada.salida.embarcacionNombre }}</p>
+              </article>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <section class="calendario-panel-dia" aria-labelledby="salidas-dia-titulo">
+    <header class="panel-dia-cabecera">
+      <h2 id="salidas-dia-titulo">Salidas del día</h2>
+      <p aria-live="polite">{{ fechaSeleccionada() }}</p>
+    </header>
+    @if (cargando()) {
+      <p class="panel-dia-vacio" role="status">Cargando salidas…</p>
+    } @else if (salidasDelDia().length === 0) {
+      <div class="panel-dia-vacio" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4M17 3v4M3 11h18M9 16h6" /></svg>
+        <strong>{{ hayFiltros() ? 'No hay coincidencias para este día' : 'No hay salidas para este día' }}</strong>
+        <p>{{ hayFiltros() ? 'Ajusta los filtros o selecciona otro día.' : 'Selecciona otro día en el calendario.' }}</p>
+      </div>
+    } @else {
+      <p class="panel-dia-conteo">{{ salidasDelDia().length }} {{ salidasDelDia().length === 1 ? 'salida' : 'salidas' }} · Hora de Perú</p>
+      <ul class="panel-dia-lista">
+        @for (salida of salidasDelDia(); track salida.id) {
+          <li class="panel-dia-salida" [class.activa]="salidaSeleccionadaId() === salida.id">
+            <button type="button" class="panel-dia-seleccionar" (click)="seleccionarSalida(salida, $event)"
+              aria-haspopup="dialog" aria-controls="salida-offcanvas">
+              <span class="panel-dia-hora-estado">
+                <strong>{{ hora(salida.horaSalida) }}</strong>
+                <span class="calendario-badge" [attr.data-estado]="salida.estado">{{ estado(salida.estado) }}</span>
+              </span>
+              <span class="panel-dia-tour">{{ salida.tourNombre }}</span>
+              <span class="panel-dia-embarcacion">{{ salida.embarcacionNombre }}</span>
+              <span class="panel-dia-ocupacion">Ocupación: <strong>{{ salida.pasajerosReservados }}/{{ capacidad(salida) }}</strong> pasajeros</span>
+              @if (operador(salida)) {
+                <span class="panel-dia-secundario">Operador: {{ operador(salida) }}</span>
+              }
+              @if (salida.precioPorPasajero != null) {
+                <span class="panel-dia-secundario">S/ {{ salida.precioPorPasajero | number: '1.2-2' }} por pasajero</span>
+              }
+              <span class="panel-dia-indicacion">{{ salidaSeleccionadaId() === salida.id ? 'Salida seleccionada' : 'Ver detalle y acciones' }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+  </div>
+</section>
+
+<!-- Capa superior nativa: no queda contenida por overflow, transform o container-type. -->
+<dialog #detalle id="salida-offcanvas" class="salida-offcanvas" aria-labelledby="salida-offcanvas-titulo"
+  (cancel)="$event.preventDefault(); cerrarDetalle()" (click)="cerrarDesdeOverlay($event)">
+  <div class="salida-offcanvas-overlay" aria-hidden="true"></div>
+  <section class="salida-offcanvas-panel" [inert]="cerrando()">
+    <header class="salida-offcanvas-cabecera">
+      <div class="salida-offcanvas-identidad">
+        <p class="salida-offcanvas-etiqueta">Detalle de salida</p>
+        <h2 id="salida-offcanvas-titulo">{{ salidaDetalle()?.tourNombre || 'Salida no disponible' }}</h2>
+        @if (salidaDetalle(); as salida) {
+          <p class="salida-offcanvas-embarcacion">{{ salida.embarcacionNombre }}</p>
+          <span class="calendario-badge" [attr.data-estado]="salida.estado">{{ estado(salida.estado) }}</span>
+        }
+      </div>
+      <button type="button" autofocus (click)="cerrarDetalle()" aria-label="Cerrar detalle de salida" class="salida-offcanvas-cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+    <div class="salida-offcanvas-cuerpo">
+      @if (salidaDetalle(); as salida) {
+        <article class="salida-offcanvas-datos">
+          <div class="salida-offcanvas-fecha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4M17 3v4M3 11h18" /></svg>
+            <div><span>Fecha de salida</span><p>{{ fechaSeleccionada() }}</p></div>
+          </div>
+          <dl class="salida-offcanvas-metricas">
+            <div><dt>Hora</dt><dd>{{ hora(salida.horaSalida) }}<small>Hora de Perú</small></dd></div>
+            <div><dt>Ocupación</dt><dd>{{ salida.pasajerosReservados }}<span>/{{ capacidad(salida) }}</span><small>Reservados / capacidad</small></dd></div>
+            <div><dt>Operador</dt><dd>{{ operador(salida) || 'Sin operador asignado' }}</dd></div>
+            <div><dt>Precio por pasajero</dt><dd>
+              @if (salida.precioPorPasajero != null) { S/ {{ salida.precioPorPasajero | number: '1.2-2' }} }
+              @else { No disponible }
+            </dd></div>
+          </dl>
+        </article>
+      } @else {
+        <p class="panel-dia-vacio">La salida ya no está disponible en los datos actuales.</p>
+      }
+    </div>
+    @if (salidaDetalle(); as salida) {
+      <footer class="salida-offcanvas-acciones" aria-label="Acciones de la salida">
+        <h3>Acciones</h3>
+        <ng-container [ngTemplateOutlet]="acciones()"
+          [ngTemplateOutletContext]="{ $implicit: salida, antesDeAccion: antesDeAccion, destacado: true }" />
+      </footer>
+    }
+  </section>
+</dialog>

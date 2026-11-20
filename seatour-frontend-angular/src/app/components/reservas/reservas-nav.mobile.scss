@@ -1,0 +1,139 @@
+// El dashboard conserva su cabecera externa. Las demas vistas CLIENTE
+// reutilizan esta misma instancia, enlaces, perfil y notificaciones.
+// Estos controles exclusivos del CLIENTE no se presentan en escritorio.
+// No usar hidden: el preflight de Tailwind impide sobreescribirlo en móvil.
+:host {
+  .cliente-menu-toggle, .cliente-menu-logout { display: none; }
+}
+
+@media (width < 1024px) {
+  :host.navegacion-cliente:not(.cabecera-externa),
+  :host(#experiencias-navbar).navegacion-cliente:not(.cabecera-externa) {
+    // Experiencias ya reserva la altura de su cabecera fija mediante su layout.
+    // Las paginas de PrivateLayout necesitan que la cabecera ocupe espacio real.
+    &:not(.nav-solido) {
+      position: relative;
+      inset: auto;
+      z-index: 40;
+      background: #07354d;
+    }
+
+    .nav-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      min-height: 0;
+      gap: 4px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    .nav-left { display: contents; }
+    .brand { grid-column: 1; grid-row: 1; gap: 6px; min-width: 0; }
+
+    .nav-right {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto;
+      min-width: 0;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    .user-actions { gap: 4px; }
+    .user-chip { box-sizing: border-box; width: 44px; padding: 5px; justify-content: center; }
+    .user-copy, .profile-arrow { display: none; }
+
+    .cliente-menu-toggle {
+      display: inline-flex;
+      order: 1;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid rgb(255 255 255 / .18);
+      border-radius: 10px;
+      color: var(--nav-texto, white);
+      background: transparent;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+
+      &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    }
+
+    .nav-links {
+      display: none;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      min-width: 0;
+      gap: 4px;
+      max-height: 60dvh;
+      overflow-y: auto;
+
+      a {
+        min-width: 0;
+        padding: 12px 8px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &.menu-cliente-abierto .nav-links { display: grid; }
+
+    .cliente-menu-logout {
+      display: block;
+      min-height: 44px;
+      padding: 12px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--nav-texto, white);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    }
+
+    .notifications-anchor { position: static; }
+    .notifications-panel {
+      position: absolute;
+      inset: calc(100% + 8px) 12px auto;
+      width: auto;
+      max-height: max(80px, calc(100dvh - 100px - env(safe-area-inset-top, 0px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  :host.cabecera-externa {
+    .nav-shell, .nav-right, .notifications-anchor { display: contents; }
+    .nav-left, .user-actions, .notification-btn { display: none; }
+
+    .notifications-panel {
+      --panel-top: clamp(8px, var(--notificaciones-externas-top, 88px), calc(100dvh - 100px));
+      position: fixed;
+      inset: var(--panel-top) 16px auto auto;
+      width: min(390px, calc(100vw - 32px));
+      max-height: max(80px, calc(100dvh - var(--panel-top) - 12px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  // Conserva espacio en el flujo y permanece visible al desplazarse.
+  // Experiencias mantiene su posición fija y su medición de altura existentes.
+  :host.navegacion-cliente.cabecera-externa {
+    position: sticky;
+    inset: 0 0 auto;
+    z-index: 40;
+    display: block;
+    background: white;
+    box-shadow: none;
+  }
+
+  :host(#experiencias-navbar).navegacion-cliente.cabecera-externa::before { display: none; }
+}

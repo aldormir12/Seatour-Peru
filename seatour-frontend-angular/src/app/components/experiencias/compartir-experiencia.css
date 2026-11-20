@@ -1,0 +1,13 @@
+.compartir-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 328px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.accion-compartir { cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
+.accion-compartir:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .accion-compartir { transition: none; } }

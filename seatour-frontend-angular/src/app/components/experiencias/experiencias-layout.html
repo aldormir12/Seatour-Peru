@@ -1,0 +1,9 @@
+<app-reservas-nav id="experiencias-navbar" #navbar variante="solido" />
+<router-outlet appEntradaSeccion />
+
+<app-recomendaciones [soloDetalle]="true" [modoConsulta]="true" (detalleCerrado)="consultaTour.cerrar()" />
+@if (consultaTour.cargando()) {
+  <p role="status" class="fixed bottom-5 left-1/2 z-[110] -translate-x-1/2 rounded-xl bg-white px-5 py-3 text-sm text-slate-700 shadow-lg">Cargando tour...</p>
+}
+
+<app-compartir-experiencia />

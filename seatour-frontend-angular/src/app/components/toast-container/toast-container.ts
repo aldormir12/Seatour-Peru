@@ -1,28 +1,46 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, inject } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, viewChild } from '@angular/core';
 import { ToastService, ToastType } from '../../services/toast.service';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './toast-container.css',
   template: `
-    <div class="pointer-events-none fixed right-4 top-4 z-[100] flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm flex-col gap-3 overflow-y-auto"
-         aria-label="Notificaciones">
+    <div #stack popover="manual" class="toast-stack" aria-label="Notificaciones">
       @for (toast of service.toasts(); track toast.id) {
-        <div class="pointer-events-auto flex items-start gap-3 rounded-xl border border-l-4 p-4 shadow-lg"
-             [ngClass]="styles[toast.type]"
+        <div class="toast" [class.toast-leaving]="toast.leaving"
              [attr.role]="toast.type === 'error' ? 'alert' : 'status'" aria-atomic="true">
-          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 font-bold" aria-hidden="true">{{ icons[toast.type] }}</span>
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold">{{ labels[toast.type] }}</p>
-            <p class="mt-1 whitespace-pre-wrap break-words text-sm">{{ toast.message }}</p>
+          <span [class]="'toast-icon toast-icon-' + toast.type" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              @switch (toast.type) {
+                @case ('success') {
+                  <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+                }
+                @case ('error') {
+                  <circle cx="12" cy="12" r="10" /><path d="m15 9-6 6m0-6 6 6" />
+                }
+                @case ('warning') {
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                  <path d="M12 9v4m0 4h.01" />
+                }
+                @case ('info') {
+                  <circle cx="12" cy="12" r="10" /><path d="M12 16v-4m0-4h.01" />
+                }
+              }
+            </svg>
+          </span>
+          <div class="toast-content">
+            <p class="toast-title">{{ toast.title || labels[toast.type] }}</p>
+            <p class="toast-description">{{ toast.message }}</p>
           </div>
-          <button type="button" (click)="service.dismiss(toast.id)"
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+          <button type="button" class="toast-close" (click)="service.dismiss(toast.id)"
                   aria-label="Cerrar notificación">
-            <span aria-hidden="true">✕</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
           </button>
         </div>
       }
@@ -31,17 +49,22 @@ import { ToastService, ToastType } from '../../services/toast.service';
 })
 export class ToastContainer implements OnDestroy {
   readonly service = inject(ToastService);
-  readonly icons: Record<ToastType, string> = {
-    success: '✓', error: '!', warning: '!', info: 'i'
-  };
+  private readonly stack = viewChild<ElementRef<HTMLElement>>('stack');
+  private ultimoToast = 0;
+  private readonly mostrarSobreDialogos = effect(() => {
+    const elemento = this.stack()?.nativeElement;
+    const toasts = this.service.toasts();
+    if (!elemento || typeof elemento.showPopover !== 'function') return;
+    if (!toasts.length) { elemento.hidePopover(); this.ultimoToast = 0; return; }
+    const ultimo = toasts[toasts.length - 1].id;
+    if (ultimo === this.ultimoToast) return;
+    this.ultimoToast = ultimo;
+    // La capa superior permite ver y cerrar los avisos incluso sobre showModal().
+    elemento.hidePopover();
+    elemento.showPopover();
+  });
   readonly labels: Record<ToastType, string> = {
     success: 'Éxito', error: 'Error', warning: 'Aviso', info: 'Información'
-  };
-  readonly styles: Record<ToastType, string> = {
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    error: 'border-red-200 bg-red-50 text-red-900',
-    warning: 'border-yellow-300 bg-yellow-50 text-yellow-900',
-    info: 'border-sky-200 bg-sky-50 text-sky-900'
   };
   ngOnDestroy(): void { this.service.clear(); }
 }

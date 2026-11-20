@@ -1,0 +1,9 @@
+@use '../login/login.responsive';
+
+@media (width < 1024px) {
+  :host form > .auth-password-fields {
+    // La tarjeta tiene como máximo 460 px: dos contraseñas quedan comprimidas
+    // incluso cuando sm:grid-cols-2 se activa por el ancho de la ventana.
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

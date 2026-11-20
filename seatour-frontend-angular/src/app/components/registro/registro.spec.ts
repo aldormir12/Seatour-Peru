@@ -1,3 +1,4 @@
+import { finalizarPruebaHttp } from '../../../testing/fixtures-http';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -6,9 +7,18 @@ import { RegistroComponent } from './registro';
 import { API_URL, AuthService } from '../../services/auth.service';
 
 describe('Registro', () => {
-  beforeEach(() => TestBed.configureTestingModule({ imports: [RegistroComponent],
-    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] }));
-  afterEach(() => { TestBed.inject(HttpTestingController).verify(); TestBed.inject(AuthService).limpiarSesionLocal(); });
+  let http: HttpTestingController;
+  let auth: AuthService;
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    localStorage.removeItem('seatour_token');
+    localStorage.removeItem('seatour_usuario');
+    TestBed.configureTestingModule({ imports: [RegistroComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
+  });
+  afterEach(() => finalizarPruebaHttp(http, auth));
 
   it('valida campos vacios y confirmacion antes de enviar', () => {
     const fixture = TestBed.createComponent(RegistroComponent);
@@ -26,7 +36,7 @@ describe('Registro', () => {
   it('muestra correo duplicado y permite corregir sin envios simultaneos', () => {
     const component = TestBed.createComponent(RegistroComponent).componentInstance;
     component.formulario.setValue({ nombre: 'Ana', apellido: 'Perez', correo: 'ana@example.com',
-      password: 'secreto', confirmacion: 'secreto' });
+      password: 'Secreto123', confirmacion: 'Secreto123' });
     component.registrar();
     component.registrar();
     TestBed.inject(HttpTestingController).expectOne(`${API_URL}/usuarios`)

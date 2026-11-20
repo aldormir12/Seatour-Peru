@@ -707,6 +707,7 @@
 
 /* =========================================================
    RESPONSIVE
+   El layout movil se define con Tailwind en inicio.html.
    ========================================================= */
 
 @media (max-width: 1200px) {
@@ -738,10 +739,6 @@
 }
 
 @media (max-width: 700px) {
-  .landing-navbar {
-    height: 74px;
-    padding: 0 18px;
-  }
 
   .brand-symbol {
     width: 38px;
@@ -756,41 +753,4 @@
     font-size: 7px;
   }
 
-  .navbar-login {
-    display: none;
-  }
-
-  .navbar-register {
-    height: 40px;
-    padding: 0 16px;
-    font-size: 11px;
-  }
-
-  .hero-layout {
-    align-items: center;
-    padding: 68px 20px 0;
-  }
-
-  .hero-content {
-    transform: none;
-  }
-
-  .hero-title {
-    font-size: clamp(42px, 13vw, 56px);
-  }
-
-  .hero-description {
-    font-size: 13px;
-    line-height: 1.65;
-  }
-
-  .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 13px;
-  }
-
-  .hero-proof {
-    display: none;
-  }
 }

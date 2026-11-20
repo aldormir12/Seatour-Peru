@@ -1,0 +1,159 @@
+@if (modoOperador()) {
+  <section class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600"
+    aria-label="Condiciones meteorológicas de la salida" [attr.aria-busy]="estado() === 'CARGANDO'">
+    <div role="status" aria-live="polite">
+      @if (estado() === 'CARGANDO') {
+        <p class="flex items-center gap-2 text-slate-500">
+          <span aria-hidden="true" class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-teal-600"></span>
+          Consultando pronóstico…
+        </p>
+      } @else {
+        <p class="flex items-center gap-2 font-semibold"
+          [class.text-emerald-700]="indicadorOperador() === 'FAVORABLE'"
+          [class.text-amber-800]="indicadorOperador() === 'DESFAVORABLE'">
+          <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-current"></span>
+          {{ etiquetaOperador() }}
+        </p>
+        @if (indicadorOperador() !== 'FAVORABLE') {
+          <p class="mt-1 text-xs leading-5">{{ explicacionOperador() }}</p>
+        }
+        @if (esSimulada(resultado())) {
+          <p class="mt-1 text-xs font-semibold text-violet-800">SIMULACIÓN · Condiciones ficticias del modo demo.</p>
+        }
+      }
+    </div>
+    <p class="mt-1 text-[10px] text-slate-500">Información orientativa; no autoriza navegación.</p>
+  </section>
+} @else {
+@if (!compacta || estado() !== 'SIN_DATOS') {
+<section class="mt-3 min-w-0 rounded-xl border p-3 text-xs text-slate-600"
+  [class.bg-white]="compacta" [class.bg-slate-50]="!compacta"
+  [class.border-amber-200]="compacta && estado() === 'DISPONIBLE' && !insuficiente() && resultado()?.clasificacion === 'MENOS_FAVORABLE'"
+  [class.border-slate-200]="!compacta || estado() !== 'DISPONIBLE' || insuficiente() || resultado()?.clasificacion !== 'MENOS_FAVORABLE'"
+  aria-label="Evaluación meteorológica orientativa" [attr.aria-busy]="estado() === 'CARGANDO' || emitiendoAvisos() || preparandoAvisos()">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    @if (compacta && estado() === 'DISPONIBLE') {
+      <p class="flex min-w-0 items-center gap-2 text-sm font-semibold"
+        [class.text-amber-800]="!insuficiente() && resultado()?.clasificacion === 'MENOS_FAVORABLE'"
+        [class.text-emerald-700]="!insuficiente() && resultado()?.clasificacion !== 'MENOS_FAVORABLE'"
+        [class.text-slate-700]="insuficiente()">
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 15a4 4 0 1 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 1 9M4 18h12M6 21h8M18 18h2" /></svg>
+        {{ etiquetaSencilla() }}
+      </p>
+    } @else {
+      <p class="font-semibold text-slate-700">{{ compacta ? 'Condiciones del recorrido' : 'Evaluación meteorológica · informativa' }}</p>
+    }
+    @if (estado() !== 'CARGANDO' && estado() !== 'SIN_DATOS' && !emitiendoAvisos()) {
+      <button type="button" (click)="cargar(true)"
+        [class]="compacta ? 'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600' : 'min-h-11 rounded-lg px-3 font-semibold text-sky-700 underline'">
+        @if (compacta) {
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 3M4 15l2 3a7 7 0 0 0 12-2" /></svg>
+        }
+        {{ resultado() ? 'Actualizar evaluación' : estado() === 'ERROR' ? 'Reintentar evaluación' : 'Consultar evaluación' }}
+      </button>
+    }
+  </div>
+  <div aria-live="polite">
+    @switch (estado()) {
+      @case ('SIN_DATOS') { <p class="mt-2">Selecciona tour, fecha y hora para previsualizar las condiciones del recorrido.</p> }
+      @case ('SIN_CONSULTAR') { <p class="mt-2">Consulta el pronóstico de esta salida cuando lo necesites.</p> }
+      @case ('CARGANDO') { <p class="mt-2">Consultando evaluación del recorrido…</p> }
+      @case ('ERROR') { <p class="mt-2 text-amber-800">{{ error() }}</p> }
+      @case ('DISPONIBLE') {
+        @if (resultado(); as e) {
+          @if (!compacta) {
+            <div class="mt-2 flex min-w-0 items-center gap-2 rounded-lg px-3 py-2"
+              [class.bg-amber-50]="!insuficiente() && e.clasificacion === 'MENOS_FAVORABLE'"
+              [class.text-amber-800]="!insuficiente() && e.clasificacion === 'MENOS_FAVORABLE'"
+              [class.bg-white]="insuficiente() || e.clasificacion !== 'MENOS_FAVORABLE'">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 15a4 4 0 1 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 1 9M4 18h12M6 21h8M18 18h2" /></svg>
+              <p class="text-sm font-semibold">{{ etiquetaSencilla() }}</p>
+            </div>
+            <p class="mt-2 leading-5">{{ resumenSencillo() }}</p>
+            @if (esSimulada(e)) { <p class="mt-1 text-[10px] text-slate-500">Modo demo · Datos ficticios</p> }
+            <details class="mt-2 border-t border-slate-200">
+              <summary class="min-h-11 cursor-pointer py-3 font-medium text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600">Ver detalles meteorológicos</summary>
+              <dl class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="min-w-0">
+                  <dt class="text-[11px] text-slate-500">Viento máximo</dt>
+                  <dd class="mt-1 break-words text-base font-semibold text-slate-800">{{ valor(e.datos.vientoMaximoKmh, 'km/h') }}</dd>
+                  <dd class="mt-1 text-[11px] leading-5">{{ descripcionMedicion('VIENTO_MAXIMO') }}</dd>
+                </div>
+                <div class="min-w-0">
+                  <dt class="text-[11px] text-slate-500">Oleaje máximo</dt>
+                  <dd class="mt-1 break-words text-base font-semibold text-slate-800">{{ valor(e.datos.oleajeMaximoMetros, 'm') }}</dd>
+                  <dd class="mt-1 text-[11px] leading-5">{{ descripcionMedicion('OLEAJE_MAXIMO') }}</dd>
+                </div>
+                <div class="min-w-0">
+                  <dt class="text-[11px] text-slate-500">Visibilidad mínima</dt>
+                  <dd class="mt-1 break-words text-base font-semibold text-slate-800">{{ valor(e.datos.visibilidadMinimaMetros, 'm') }}</dd>
+                  <dd class="mt-1 text-[11px] leading-5">{{ descripcionMedicion('VISIBILIDAD_MINIMA') }}</dd>
+                </div>
+              </dl>
+              <p class="mt-3 border-t border-slate-200 pt-3 text-[11px] leading-5">{{ coberturaLegible() }}</p>
+              <p class="mt-1 break-words text-[10px] leading-5 text-slate-500">
+                @if (!esSimulada(e) && e.datos.fuentes.length) { Fuente: {{ e.datos.fuentes.join(' / ') }} · }
+                Actualizado: {{ ocean.fechaConsulta(e.datos.consultadoEn) }} (Lima).
+              </p>
+            </details>
+          } @else {
+          @if (compacta) { <p class="mt-1 leading-5">{{ resumenSencillo() }}</p> }
+          @if (compacta && esSimulada(e)) { <p class="mt-1 text-[10px] text-slate-500">Modo demo · Datos ficticios</p> }
+          <details class="mt-2" [open]="!compacta">
+            <summary class="min-h-11 cursor-pointer py-3 font-medium text-sky-700">{{ compacta ? 'Ver detalles meteorológicos' : 'Ver datos y motivos del pronóstico' }}</summary>
+          <p class="mt-1">{{ esSimulada(e) ? 'Cobertura ficticia · ' + cobertura() : ocean.etiquetaEstado(cobertura()) }} · {{ e.datos.horasCompletas }}/{{ e.datos.horasEsperadas }} horas completas.</p>
+          <dl class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div><dt>Viento máximo</dt><dd class="font-semibold text-slate-700">{{ valor(e.datos.vientoMaximoKmh, 'km/h') }}</dd></div>
+            <div><dt>Oleaje máximo</dt><dd class="font-semibold text-slate-700">{{ valor(e.datos.oleajeMaximoMetros, 'm') }}</dd></div>
+            <div><dt>Visibilidad mínima</dt><dd class="font-semibold text-slate-700">{{ valor(e.datos.visibilidadMinimaMetros, 'm') }}</dd></div>
+          </dl>
+          <p class="mt-3 break-words">{{ presentarMotivo(motivoPrincipal(e)) }}</p>
+            <ul class="list-disc space-y-2 break-words pl-4">
+              @for (motivo of e.motivos; track $index) { <li>{{ presentarMotivo(motivo) }}</li> }
+            </ul>
+            <p class="mt-2">Actividad: {{ e.actividadMaritima?.nombre || 'Sin clasificar' }} · {{ e.perfil.fundamento }}</p>
+          <p class="mt-2 text-[10px] text-slate-500">
+            {{ esSimulada(e) ? 'SIMULACIÓN · Fuente ficticia local' : e.datos.fuentes.join(' / ') }} · Consulta: {{ ocean.fechaConsulta(e.datos.consultadoEn) }} (Lima).
+            @if (e.ventana; as ventana) {
+              Recorrido previsto: {{ ventana.inicio.replace('T', ' ') }} – {{ ventana.fin.replace('T', ' ') }} (Lima).
+            }
+          </p>
+          @if (compacta) { <p class="mt-2 text-[10px] text-slate-500">Información orientativa; no autoriza navegación ni impide programar la salida.</p> }
+          </details>
+          }
+        }
+      }
+    }
+  </div>
+  @if (salidaId !== null && !esSimulada(resultado())) {
+    <details class="mt-3 border-t border-slate-200 pt-2">
+      <summary class="min-h-11 cursor-pointer py-3 font-semibold text-sky-700">Actualización con avisos internos (opcional)</summary>
+      <p>Solo esta acción puede generar avisos para el administrador responsable y el operador asignado. Las consultas ordinarias no notifican.</p>
+      @if (!destinatarios()) {
+        <button type="button" (click)="prepararAvisos()" [disabled]="preparandoAvisos() || emitiendoAvisos()"
+          class="mt-2 min-h-11 rounded-lg px-3 font-semibold text-sky-700 underline disabled:opacity-50">
+          {{ preparandoAvisos() ? 'Consultando destinatarios…' : 'Elegir destinatarios autorizados' }}
+        </button>
+      }
+      @if (destinatarios(); as d) {
+        <label class="mt-3 block font-semibold">Administrador responsable de este aviso
+          <select #responsable [value]="administradorResponsableId ?? ''" (change)="seleccionarAdministrador(responsable.value)"
+            [disabled]="emitiendoAvisos()" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-700">
+            <option value="">Selecciona un administrador activo</option>
+            @for (admin of d.administradores; track admin.id) { <option [value]="admin.id">{{ admin.nombre }}</option> }
+          </select>
+        </label>
+        <p class="mt-2">Operador destinatario: {{ d.operador?.nombre || 'Sin operador activo asignado' }}.</p>
+        <button type="button" (click)="actualizarConAvisos()"
+          [disabled]="!administradorResponsableId || emitiendoAvisos() || estado() === 'CARGANDO'"
+          class="mt-2 min-h-11 rounded-lg bg-sky-700 px-3 py-2 font-semibold text-white disabled:opacity-50">
+          {{ emitiendoAvisos() ? 'Actualizando evaluación y avisos…' : 'Actualizar y generar avisos internos' }}
+        </button>
+      }
+      @if (mensajeAvisos()) { <p role="status" class="mt-2">{{ mensajeAvisos() }}</p> }
+    </details>
+  }
+  @if (!compacta) { <p class="mt-2 text-[10px] text-slate-500">No autoriza navegación. Esta información no impide guardar, iniciar ni completar salidas.</p> }
+</section>
+}
+}

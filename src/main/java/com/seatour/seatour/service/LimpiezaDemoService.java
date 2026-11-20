@@ -14,15 +14,19 @@ public class LimpiezaDemoService {
     private final SalidaProgramadaRepository salidas;
     // Resolución diferida: LiveService consulta el mismo ModoDemoService.
     private final ObjectProvider<LiveService> live;
+    private final ObjectProvider<SimulacionMeteorologicaService> simulacion;
 
-    public LimpiezaDemoService(SalidaProgramadaRepository salidas, ObjectProvider<LiveService> live) {
+    public LimpiezaDemoService(SalidaProgramadaRepository salidas, ObjectProvider<LiveService> live,
+            ObjectProvider<SimulacionMeteorologicaService> simulacion) {
         this.salidas = salidas;
         this.live = live;
+        this.simulacion = simulacion;
     }
 
     /** Se ejecuta con el bloqueo exclusivo de ModoDemoService. Solo selecciona esDemo=true. */
     @Transactional
     public void eliminarSalidasDemo() {
+        simulacion.getObject().limpiarConModoDemo();
         var demos = salidas.listarDemo();
         for (var salida : demos) {
             if (salida.getEstado() == EstadoSalida.EN_CURSO) {

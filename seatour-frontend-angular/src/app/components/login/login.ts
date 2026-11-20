@@ -18,7 +18,7 @@ import { AuthService } from '../../services/auth.service';
     ReactiveFormsModule, RouterLink
   ],
   templateUrl: './login.html',
-  styleUrl: './login.css'
+  styleUrls: ['./login.css', './login.responsive.scss']
 })
 export class LoginComponent {
 

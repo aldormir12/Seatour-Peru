@@ -4,10 +4,19 @@ import { forkJoin, map } from 'rxjs';
 
 import { API_URL } from './auth.service';
 import { CategoriaTour, CategoriasService } from './categorias.service';
+import { CodigoZonaMaritima } from '../components/dashboard-cliente/zonas-maritimas';
 
-export type ZonaMaritimaTour = 'MANCORA' | 'LOS_ORGANOS' | 'CABO_BLANCO' | 'TALARA';
+export type ZonaMaritimaTour = CodigoZonaMaritima;
+
+export interface ActividadMaritima {
+  codigo: string;
+  nombre: string;
+  activo: boolean;
+}
 
 export interface Tour {
+  // Ausente/null en tours anteriores. No implica condiciones meteorológicas favorables.
+  actividadMaritima?: ActividadMaritima | null;
   promedioEstrellas?: number | null;
   cantidadResenas?: number;
   zonaMaritima: ZonaMaritimaTour | null;
@@ -26,6 +35,7 @@ export interface TourDestacado extends Tour {
 }
 
 export interface TourCreacion {
+  actividadMaritimaCodigo?: string | null;
   zonaMaritima: ZonaMaritimaTour;
   nombre: string;
   descripcion: string;
@@ -37,6 +47,7 @@ export interface TourCreacion {
 }
 
 export interface TourActualizacion {
+  actividadMaritimaCodigo?: string | null;
   zonaMaritima: ZonaMaritimaTour;
   nombre: string;
   descripcion: string;
@@ -89,6 +100,10 @@ export class Tours {
     return this.http.get<Tour[]>(
       `${API_URL}/admin/tours`
     );
+  }
+
+  listarActividadesMaritimas() {
+    return this.http.get<ActividadMaritima[]>(`${API_URL}/admin/tours/actividades-maritimas`);
   }
 
   crear(datos: TourCreacion) {

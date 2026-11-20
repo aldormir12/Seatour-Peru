@@ -1,3 +1,4 @@
+import { finalizarPruebaHttp } from '../../../testing/fixtures-http';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -6,9 +7,18 @@ import { LoginComponent } from './login';
 import { API_URL, AuthService } from '../../services/auth.service';
 
 describe('Login', () => {
-  beforeEach(() => TestBed.configureTestingModule({ imports: [LoginComponent],
-    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] }));
-  afterEach(() => { TestBed.inject(HttpTestingController).verify(); TestBed.inject(AuthService).limpiarSesionLocal(); });
+  let http: HttpTestingController;
+  let auth: AuthService;
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    localStorage.removeItem('seatour_token');
+    localStorage.removeItem('seatour_usuario');
+    TestBed.configureTestingModule({ imports: [LoginComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
+  });
+  afterEach(() => finalizarPruebaHttp(http, auth));
 
   it.each([
     ['CLIENTE', '/app/dashboard'], ['OPERADOR', '/app/operador'], ['ADMIN', '/app/admin']

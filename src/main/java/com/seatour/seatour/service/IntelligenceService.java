@@ -41,7 +41,7 @@ public class IntelligenceService {
                     new MejorOpcionRespuesta.Condiciones("NO_DISPONIBLE", null, null, null),
                     new MejorOpcionRespuesta.Disponibilidad(false, 0),
                     buscarProximas ? "No hay salidas disponibles hoy ni en los próximos 7 días."
-                            : "No hay salidas disponibles en las cuatro zonas para esta fecha.");
+                            : "No hay salidas disponibles en las zonas marítimas para esta fecha.");
         }
         return elegirMejor(fecha, opciones);
     }
@@ -61,8 +61,11 @@ public class IntelligenceService {
                 var inicio = salida.getFecha().atTime(salida.getHoraSalida());
                 if (!inicio.isAfter(ahora)) continue;
                 var fin = inicio.plusMinutes(tour.getDuracionMinutos());
-                var datos = climaPorZonaFecha.computeIfAbsent(new ZonaFecha(tour.getZonaMaritima(), salida.getFecha()),
-                        clave -> pronostico.consultar(clave.zona(), clave.fecha()));
+                // El fin es exclusivo: terminar exactamente a medianoche no ocupa el día siguiente.
+                var hastaPronostico = fin.minusNanos(1).toLocalDate();
+                var datos = climaPorZonaFecha.computeIfAbsent(
+                        new ZonaFecha(tour.getZonaMaritima(), salida.getFecha(), hastaPronostico),
+                        clave -> pronostico.consultar(clave.zona(), clave.fecha(), clave.hasta()));
                 opciones.add(new Opcion(tour, salida, evaluar(tour, salida, perfil).score(),
                         inicio, fin, pronostico.condiciones(datos, inicio, fin)));
             }
@@ -70,7 +73,7 @@ public class IntelligenceService {
         return opciones;
     }
 
-    private record ZonaFecha(ZonaMaritima zona, LocalDate fecha) {}
+    private record ZonaFecha(ZonaMaritima zona, LocalDate fecha, LocalDate hasta) {}
 
     private MejorOpcionRespuesta elegirMejor(LocalDate fecha, List<Opcion> opciones) {
         // El score existente no se modifica. El clima solo desempata afinidades iguales.
@@ -101,9 +104,7 @@ public class IntelligenceService {
     private int nivelMarino(Opcion opcion) {
         var c = opcion.condiciones();
         // Mismos umbrales orientativos que las etiquetas marinas existentes; no autorizan navegación.
-        if (c.oleajeMaximoMetros() <= 1 && c.vientoMaximoKmh() <= 20 && c.visibilidadMinimaMetros() >= 8000) return 0;
-        if (c.oleajeMaximoMetros() <= 1.5 && c.vientoMaximoKmh() <= 28 && c.visibilidadMinimaMetros() >= 5000) return 1;
-        return 2;
+        return CriteriosMarinos.GENERALES.nivel(c);
     }
 
     public List<RecomendacionRespuesta> recomendar(LoginRespuesta actor) {

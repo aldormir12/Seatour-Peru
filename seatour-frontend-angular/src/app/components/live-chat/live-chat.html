@@ -1,0 +1,54 @@
+<section class="chat" aria-label="Comentarios de SeaTour Live">
+  <header class="chat-cabecera">
+    <div><h3>Conversación en vivo</h3><p>Comparte el momento con el operador</p></div>
+    <span class="chat-estado" [class.chat-conectado]="servicio().estado() === 'CONECTADA'" role="status">
+      {{ servicio().estado() === 'CONECTADA' ? 'Conectado' : servicio().estado() === 'RECONECTANDO' ? 'Reconectando…' : 'Sin conexión' }}
+    </span>
+  </header>
+  <ul #lista class="chat-lista" (scroll)="revisarScroll()" aria-label="Comentarios recientes" tabindex="0">
+    @for (mensaje of servicio().mensajes(); track mensaje.autor.identidadConexion + ':' + mensaje.id) {
+      <li class="chat-mensaje" [class.chat-propio]="mensaje.propio">
+        <div class="chat-autor">
+          <strong>{{ mensaje.autor.nombrePublico }}</strong>
+          @if (mensaje.autor.rol === 'OPERADOR') { <span class="chat-operador">Operador</span> }
+          @if (mensaje.propio) { <span class="chat-tu">Tú</span> }
+          @if (servicio().esOperadorAsignado()) {
+            <button type="button" class="chat-eliminar" [disabled]="!servicio().puedeEliminar()"
+              (click)="servicio().eliminar(mensaje)" [attr.aria-label]="'Eliminar comentario de ' + mensaje.autor.nombrePublico"
+              title="Eliminar para todos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7" />
+              </svg>
+            </button>
+          }
+        </div>
+        <p>{{ mensaje.texto }}</p>
+      </li>
+    } @empty {
+      <li class="chat-vacio">Aún no hay comentarios en esta sesión. Sé parte de la conversación.</li>
+    }
+  </ul>
+  @if (!seguirFinal()) {
+    <button class="chat-recientes" type="button" (click)="seguirFinal.set(true)">Ir a los comentarios recientes ↓</button>
+  }
+  <form class="chat-formulario" (ngSubmit)="enviar()">
+    <label>Tu comentario
+      <textarea name="comentarioLive" [(ngModel)]="borrador" rows="2" [maxlength]="servicio().longitudMaxima * 2"
+        placeholder="Escribe un comentario…" [disabled]="!servicio().puedeEnviar()"
+        aria-label="Escribe tu comentario"></textarea>
+    </label>
+    <div class="chat-acciones">
+      <span [class.chat-exceso]="longitud > servicio().longitudMaxima">{{ longitud }}/{{ servicio().longitudMaxima }}</span>
+      <button type="submit" [disabled]="!servicio().puedeEnviar() || !longitud || longitud > servicio().longitudMaxima">
+        {{ servicio().enviando() ? 'Procesando…' : 'Enviar' }}
+      </button>
+    </div>
+    @if (servicio().error()) { <p class="chat-error" role="alert">{{ servicio().error() }}</p> }
+    @if (servicio().estado() === 'RECONECTANDO') { <p role="status">Espera a recuperar la conexión para enviar o eliminar comentarios.</p> }
+    @if (servicio().estado() === 'CONECTADA' && !servicio().puedeEnviar() && !servicio().enviando()) {
+      <p role="status">Tu sesión no dispone de los permisos o metadatos necesarios para comentar. Vuelve a conectar a la sala.</p>
+    }
+    <p class="chat-nota">Comentarios temporales · No se guardan al salir. Conectarse a la sala no implica que haya video activo.</p>
+    <span class="chat-anuncio" aria-live="polite" aria-atomic="true">{{ servicio().mensajes().length }} comentarios en esta sesión.</span>
+  </form>
+</section>

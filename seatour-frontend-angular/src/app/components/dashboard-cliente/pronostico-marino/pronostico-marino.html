@@ -118,12 +118,15 @@
        ========================================================= -->
 
   @else if (horas().length) {
-    @if (parcial()) {
+    @if (informacion(); as info) {
       <div
-        class="mx-5 mt-4 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-[10px] text-amber-700"
+        class="mx-5 mt-4 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[10px] text-slate-600"
         role="status"
       >
-        Algunos datos no están disponibles para esta fecha. Mostramos la mejor información recibida.
+        {{ ocean.etiquetaEstado(ocean.estado(info)) }} · {{ info.horasCompletas }}/{{ info.horasEsperadas }} horas completas.
+        @if (info.cobertura === 'PARCIAL') { Faltan horas o mediciones; los valores recibidos no describen todo el día. }
+        @if (ocean.estado(info) === 'DESACTUALIZADO') { Vuelve a consultar para actualizar los datos. }
+        <button type="button" (click)="cargar()" class="ml-2 underline">Actualizar</button>
       </div>
     }
 
@@ -146,8 +149,8 @@
             [class.to-white]="hora.hora.slice(11, 16) === '12:00'"
             [class.from-blue-50]="hora.hora.slice(11, 16) === '15:00'"
             [class.to-white]="hora.hora.slice(11, 16) === '15:00'"
-            [class.from-indigo-50]="hora.hora.slice(11, 16) === '18:00'"
-            [class.to-slate-50]="hora.hora.slice(11, 16) === '18:00'"
+            [class.from-indigo-50]="hora.esDia === false"
+            [class.to-slate-50]="hora.esDia === false"
           >
             <strong class="block text-[11px] font-bold text-[#102d41]">
               {{ hora.hora.slice(11, 16) }}
@@ -157,58 +160,15 @@
 
             <div
               class="mx-auto mt-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 shadow-md"
-              [class.bg-amber-100]="hora.hora.slice(11, 16) !== '18:00'"
-              [class.text-amber-500]="hora.hora.slice(11, 16) !== '18:00'"
-              [class.shadow-[0_0_24px_rgba(245,158,11,0.30)]]="hora.hora.slice(11, 16) !== '18:00'"
-              [class.bg-indigo-100]="hora.hora.slice(11, 16) === '18:00'"
-              [class.text-indigo-500]="hora.hora.slice(11, 16) === '18:00'"
-              [class.shadow-[0_0_24px_rgba(99,102,241,0.24)]]="hora.hora.slice(11, 16) === '18:00'"
+              [style.background-color]="paletaTiempo(hora.codigoClima, hora.esDia).fondo"
             >
-              @if (hora.hora.slice(11, 16) === '18:00') {
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  class="h-6 w-6"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M20 15.5A7 7 0 1 1 12.5 4 5.5 5.5 0 0 0 20 15.5Z"
-                  />
-                </svg>
-              } @else {
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  class="h-6 w-6"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path
-                    stroke-linecap="round"
-                    d="
-                      M12 2.5v2.2
-                      M12 19.3v2.2
-                      M21.5 12h-2.2
-                      M4.7 12H2.5
-                      M18.7 5.3l-1.6 1.6
-                      M6.9 17.1l-1.6 1.6
-                      M18.7 18.7l-1.6-1.6
-                      M6.9 6.9 5.3 5.3
-                    "
-                  />
-                </svg>
-              }
+              <app-icono-tiempo class="h-6 w-6" [codigo]="hora.codigoClima ?? null" [esDia]="hora.esDia ?? null" />
             </div>
 
-            <!-- OLEAJE -->
+            <!-- ALTURA DE OLAS -->
 
-            <strong class="mt-2 block text-[13px] font-bold text-[#102d41]">
+            <span class="mt-2 block text-[9px] text-[#718594]">Altura de olas</span>
+            <strong class="block text-[13px] font-bold text-[#102d41]">
               {{ valor(hora.oleaje, 'm') }}
             </strong>
 
@@ -267,48 +227,9 @@
               <div class="flex w-12 justify-center">
                 <div
                   class="flex h-9 w-9 items-center justify-center rounded-full border border-white/80 bg-white/95 shadow-[0_8px_18px_rgba(16,45,65,0.12)] backdrop-blur-sm"
+                  [style.background-color]="paletaTiempo(hora.codigoClima, hora.esDia).fondo"
                 >
-                  @if (hora.hora.slice(11, 16) === '18:00') {
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      class="h-5 w-5 text-indigo-500"
-                      aria-hidden="true"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M20 15.5A7 7 0 1 1 12.5 4 5.5 5.5 0 0 0 20 15.5Z"
-                      />
-                    </svg>
-                  } @else {
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      class="h-5 w-5 text-amber-500"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="4" />
-
-                      <path
-                        stroke-linecap="round"
-                        d="
-                          M12 2.5v2.2
-                          M12 19.3v2.2
-                          M21.5 12h-2.2
-                          M4.7 12H2.5
-                          M18.7 5.3l-1.6 1.6
-                          M6.9 17.1l-1.6 1.6
-                          M18.7 18.7l-1.6-1.6
-                          M6.9 6.9 5.3 5.3
-                        "
-                      />
-                    </svg>
-                  }
+                  <app-icono-tiempo class="h-5 w-5" [codigo]="hora.codigoClima ?? null" [esDia]="hora.esDia ?? null" />
                 </div>
               </div>
             }
@@ -325,7 +246,7 @@
               </span>
 
               <span class="block text-[9px] font-medium text-[#718594]">
-                {{ valor(hora.oleaje, 'm') }}
+                Altura de olas: {{ valor(hora.oleaje, 'm') }}
               </span>
             </div>
           }
@@ -339,7 +260,7 @@
       @for (hora of horasDestacadas(); track hora.hora) {
         @if ($index === 2 || (horasDestacadas().length < 3 && $index === 0)) {
           <div class="mt-4 grid grid-cols-4 gap-2.5 max-[760px]:grid-cols-2">
-            <!-- OLEAJE -->
+            <!-- ALTURA DE OLAS -->
 
             <div
               class="rounded-[16px] border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 shadow-[0_7px_18px_rgba(8,125,171,0.06)]"
@@ -361,7 +282,7 @@
                 </div>
 
                 <div class="min-w-0">
-                  <span class="block text-[9px] font-medium text-[#718594]"> Oleaje </span>
+                  <span class="block text-[9px] font-medium text-[#718594]"> Altura de olas </span>
 
                   <strong class="mt-0.5 block text-[13px] font-bold text-[#102d41]">
                     {{ valor(hora.oleaje, 'm') }}
@@ -517,9 +438,12 @@
       rel="noopener noreferrer"
       class="font-medium underline"
     >
-      Open-Meteo
+      Open-Meteo / Open-Meteo Marine
     </a>
 
-    · Hora de Perú
+    · Hora de Perú · Oleaje: m; viento: km/h; visibilidad: km; temperatura: °C.
+    @if (informacion(); as info) {
+      · Consulta a proveedores: {{ ocean.fechaConsulta(info.consultadoEn) }} (Lima).
+    }
   </footer>
 </section>

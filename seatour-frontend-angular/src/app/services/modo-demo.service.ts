@@ -3,7 +3,15 @@ import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { API_URL } from './auth.service';
 
-interface EstadoDemo { activo: boolean; }
+export interface EstadoSimulacionMeteorologica {
+  activa: boolean;
+  escenarioId: string | null;
+  fechaInicio: string | null;
+  fechaFin: string | null;
+  zonaHoraria: string;
+  salidasComprendidas: number;
+}
+interface EstadoDemo { activo: boolean; simulacionMeteorologica: EstadoSimulacionMeteorologica; }
 
 @Injectable({ providedIn: 'root' })
 export class ModoDemoService {
@@ -12,6 +20,7 @@ export class ModoDemoService {
   readonly activo = this.estado.asReadonly();
   readonly disponible = signal(false);
   readonly cambiando = signal(false);
+  readonly simulacionMeteorologica = signal<EstadoSimulacionMeteorologica | null>(null);
   private revision = 0;
 
   consultar(): void {
@@ -20,7 +29,7 @@ export class ModoDemoService {
     this.http.get<EstadoDemo>(`${API_URL}/admin/modo-demo`).subscribe({
       next: estado => {
         if (revision !== this.revision || this.cambiando()) return;
-        this.estado.set(estado.activo);
+        this.aplicar(estado);
         this.disponible.set(true);
       },
       error: () => {
@@ -33,7 +42,20 @@ export class ModoDemoService {
   cambiar(activo: boolean) {
     ++this.revision;
     return this.http.put<EstadoDemo>(`${API_URL}/admin/modo-demo`, { activo }).pipe(
-      tap(estado => this.estado.set(estado.activo))
+      tap(estado => this.aplicar(estado))
     );
   }
+
+  cambiarSimulacion(activo: boolean) {
+    ++this.revision;
+    return this.http.put<EstadoDemo>(`${API_URL}/admin/modo-demo/meteorologia`, { activo }).pipe(
+      tap(estado => this.aplicar(estado))
+    );
+  }
+
+  private aplicar(estado: EstadoDemo): void {
+    this.estado.set(estado.activo);
+    this.simulacionMeteorologica.set(estado.simulacionMeteorologica ?? null);
+  }
+
 }

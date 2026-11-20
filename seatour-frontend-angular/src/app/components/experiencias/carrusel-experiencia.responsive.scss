@@ -1,0 +1,42 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    .group, .carrusel-ventana, .carrusel-indicadores { background: transparent; }
+
+    // Suprimir solo la copia decorativa desenfocada, nunca la fotografía real.
+    .carrusel-diapositiva > img[aria-hidden='true'] { display: none; }
+
+    // Las fotos inactivas conservan su posicion en la pista, pero no imponen
+    // su altura intrinseca a la fotografia visible. Se reutiliza aria-hidden.
+    .carrusel-diapositiva[aria-hidden='true'] {
+      contain: size;
+    }
+
+    .carrusel-fotografia {
+      max-height: var(--experiencia-foto-altura, min(380px, 48svh));
+    }
+
+    .carrusel-indicador {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .carrusel-indicadores {
+      // Puntos pequeños en una fila centrada, sin panel ni fondo adicional.
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      width: fit-content;
+      max-width: 100%;
+      min-height: 24px;
+      margin-inline: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+
+    .carrusel-ventana > button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}

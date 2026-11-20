@@ -1,0 +1,59 @@
+<div class="public-mobile">
+  <a class="public-skip" href="#portada-contenido">Ir al contenido</a>
+  <header class="public-header">
+    <a class="public-brand" routerLink="/" aria-label="SeaTour Perú, inicio">
+      <span class="public-brand__symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 15c2.5-2 5-2 7.5 0s5 2 7.5 0 3-2 3-2M3 10c2.5-2 5-2 7.5 0s5 2 7.5 0 3-2 3-2" /></svg>
+      </span>
+      <span>SeaTour<small>PERÚ · VIVE EL MAR</small></span>
+    </a>
+    <details #menu class="public-menu" [open]="menuAbierto()" (focusout)="alSalirDelMenu($event)"
+      (keydown.escape)="cerrarMenu(true); $event.stopPropagation()">
+      <summary #botonMenu aria-label="Menú de SeaTour" aria-controls="public-mobile-navigation"
+        [attr.aria-expanded]="menuAbierto()" (click)="alternarMenu($event)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </summary>
+      <nav #enlaces id="public-mobile-navigation" aria-label="Navegación principal">
+        <a routerLink="/app/tours" (click)="cerrarMenu()">Tours</a>
+        <a href="#naturaleza" (click)="cerrarMenu(true)">Naturaleza</a>
+        <a routerLink="/experiencias" (click)="cerrarMenu()">Experiencias</a>
+        <a routerLink="/login" (click)="cerrarMenu()">Iniciar sesión</a>
+        <a routerLink="/registro" (click)="cerrarMenu()">Registrarse</a>
+      </nav>
+    </details>
+  </header>
+
+  <main id="portada-contenido" tabindex="-1">
+    <section class="public-hero" aria-labelledby="public-mobile-title">
+      <p class="public-eyebrow">Tu próxima historia empieza en el mar</p>
+      <h1 id="public-mobile-title">Descubre la costa.<br /><em>Vive SeaTour.</em></h1>
+      <p class="public-intro">Tours marítimos, naturaleza y recuerdos para llevar contigo. Encuentra otra forma de vivir el Perú.</p>
+      <a class="public-primary" routerLink="/login">Explorar experiencias
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+      </a>
+      <figure class="public-photo">
+        <img src="/images/tours/ruta-costera.jpg" alt="Acantilados y una playa junto al mar turquesa de la costa peruana"
+          width="678" height="452" fetchpriority="high" />
+        <figcaption>Más cerca del mar.<span>Más lejos de la rutina.</span></figcaption>
+      </figure>
+    </section>
+
+    <nav class="public-discover" aria-label="Descubre SeaTour">
+      <a routerLink="/app/tours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M6 17l2-6h8l2 6M10 11V7h4v4M3 20h18" /></svg><span>Tours</span></a>
+      <a href="#naturaleza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-7 0-12 3-14 9M6 13c3 0 6 1 8 4M20 4c0 7-3 12-9 14" /></svg><span>Naturaleza</span></a>
+      <a routerLink="/experiencias"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m14 8-2 4-4 2 2-4 4-2Z" /></svg><span>Experiencias</span></a>
+    </nav>
+
+    <section id="naturaleza" class="public-nature" tabindex="-1" aria-labelledby="public-nature-title">
+      <p class="public-eyebrow">Una costa para descubrir</p>
+      <h2 id="public-nature-title">Naturaleza que inspira</h2>
+      <p>El océano, sus paisajes y la vida marina son parte de cada nueva historia. Descubre las experiencias de SeaTour y elige cómo quieres vivir el mar.</p>
+      <a routerLink="/app/tours">Conocer los tours <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <span>SeaTour Perú</span>
+    <div><a routerLink="/login">Iniciar sesión</a><a routerLink="/registro">Registrarse</a></div>
+  </footer>
+</div>

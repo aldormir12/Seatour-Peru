@@ -1,0 +1,20 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    .comentarios-desplazables {
+      // Las respuestas anidadas dejan menos ancho para contador y acciones.
+      form > .flex {
+        flex-wrap: wrap;
+      }
+
+      p,
+      span {
+        overflow-wrap: anywhere;
+      }
+    }
+
+    textarea {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}

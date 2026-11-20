@@ -9,7 +9,10 @@ public interface TourRepository extends JpaRepository<Tour, Long> {
     java.util.Optional<Tour> bloquearPorId(@org.springframework.data.repository.query.Param("id") Long id);
     boolean existsByCategoriaTour_Id(Long categoriaId);
     java.util.List<Tour> findByActivoTrueOrderByNombreAsc();
-    java.util.List<Tour> findAllByOrderByNombreAsc();
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "actividadMaritima")
+    java.util.List<Tour> findByActivoTrueOrderByNombreAscIdAsc();
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "actividadMaritima")
+    java.util.List<Tour> findAllByOrderByNombreAscIdAsc();
     boolean existsByNombreIgnoreCase(String nombre);
     boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
 }

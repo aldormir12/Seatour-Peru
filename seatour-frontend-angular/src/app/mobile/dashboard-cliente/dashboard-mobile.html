@@ -1,0 +1,183 @@
+<div class="mobile-dashboard">
+  @if (esPreview) { <app-cabecera-cliente-mobile [inactiva]="true" /> }
+
+  <main>
+    <section class="mobile-discovery" aria-labelledby="mobile-welcome">
+      <p class="mobile-eyebrow">La costa tiene mucho que contar</p>
+      <h1 id="mobile-welcome">Bienvenido a tu<br />próxima <em>aventura.</em></h1>
+      <p class="mobile-discovery__intro">Descubre otra forma de vivir el mar del Perú.</p>
+      <form class="mobile-search" role="search" aria-label="Buscar tours" (submit)="$event.preventDefault(); !esPreview && busqueda.set(busquedaInput.value)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+        <label>
+          <span>¿Qué te gustaría descubrir?</span>
+          <input #busquedaInput type="search" placeholder="Tours y experiencias en el mar" [readOnly]="esPreview"
+            [value]="busqueda()" (input)="!esPreview && busqueda.set(busquedaInput.value)"
+            aria-describedby="mobile-search-help" aria-controls="mobile-tours-results" />
+        </label>
+        <button type="submit" aria-label="Buscar tours" [disabled]="esPreview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </form>
+      <p id="mobile-search-help" class="mobile-demo-note"><span aria-hidden="true"></span>
+        {{ esPreview ? 'Vista de diseño · búsqueda y contenido de ejemplo' : 'Encuentra hasta 3 ideas por nombre, descripción o categoría. Explora el catálogo para ver todos los tours.' }}
+      </p>
+      <ul class="mobile-categories" aria-label="Ideas para explorar, de ejemplo">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18l-3 4H6Zm4 0V8h10v8M12 3v5M9 4h6" /></svg>Paseos en el mar</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s4-6 10-4l5-4v16l-5-4C7 18 3 12 3 12Z" /><circle cx="8" cy="11" r=".5" /></svg>Vida marina</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 7-12 4 7 3-4 4 9ZM3 21h18" /></svg>Paisajes costeros</li>
+      </ul>
+    </section>
+
+    <section class="mobile-hero" aria-labelledby="mobile-hero-title">
+      <img src="/images/tours/ruta-costera.jpg" alt="Imagen ilustrativa de acantilados junto al mar turquesa" width="678" height="452" fetchpriority="high" />
+      <div class="mobile-hero__content">
+        <span class="mobile-hero__label">{{ esPreview ? 'INSPIRACIÓN · DEMO' : 'INSPIRACIÓN' }}</span>
+        <h2 id="mobile-hero-title">Más cerca del mar.<br />Más lejos de la rutina.</h2>
+        <p>Una costa llena de historias por descubrir.</p>
+      </div>
+      <span class="mobile-hero__arrow" aria-hidden="true"><svg class="mobile-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+    </section>
+
+    <section class="mobile-tours" aria-labelledby="mobile-tours-title">
+      <div class="mobile-section-heading">
+        <div><p class="mobile-eyebrow">Encuentra tu inspiración</p><h2 id="mobile-tours-title">Experiencias destacadas</h2></div>
+        @if (esPreview) { <span class="mobile-demo-badge">Tours de ejemplo</span> }
+      </div>
+      <div id="mobile-tours-results" [attr.aria-busy]="cargando()">
+        @if (esPreview) {
+          <div class="mobile-tours__grid">
+            @for (tour of toursDemo; track tour.imagen) {
+              <article class="mobile-tour">
+                <div class="mobile-tour__photo">
+                  <img [src]="tour.imagen" [alt]="tour.alternativa" width="600" height="450" loading="lazy" />
+                  <span>DEMO</span>
+                </div>
+                <div class="mobile-tour__body">
+                  <p>{{ tour.categoria }}</p><h3>{{ tour.titulo }}</h3>
+                  <span class="mobile-tour__caption">Imagen y título ilustrativos</span>
+                </div>
+              </article>
+            }
+          </div>
+          <p class="mobile-tours__note">Una muestra visual para explorar el diseño. No representa tours disponibles ni ofertas reales.</p>
+        } @else if (cargando()) {
+          <div class="mobile-tours__state" role="status">Cargando experiencias del catálogo...</div>
+        } @else if (error()) {
+          <div class="mobile-tours__state" role="alert">
+            <p>{{ error() }}</p>
+            <button type="button" (click)="cargarTours()">Reintentar</button>
+          </div>
+        } @else {
+          <p class="mobile-tours__note" role="status" aria-live="polite">
+            {{ busqueda() ? 'Ideas para tu búsqueda' : 'Una selección para empezar a descubrir' }} · {{ toursDestacados().length }} {{ toursDestacados().length === 1 ? 'experiencia' : 'experiencias' }}
+          </p>
+          <div class="mobile-tours__grid">
+            @for (tour of toursDestacados(); track tour.id) {
+              <article class="mobile-tour">
+                <a class="mobile-tour__link" routerLink="/app/tours" [queryParams]="{ tour: tour.id }" [attr.aria-label]="'Ver detalle de ' + tour.nombre">
+                  <div class="mobile-tour__photo">
+                    @if (imagenTour(tour); as imagen) {
+                      <img [src]="imagen" [alt]="tour.nombre" width="600" height="450" loading="lazy" (error)="imagenFallida(tour.id)" />
+                    } @else {
+                      <div class="mobile-tour__no-photo">Imagen no disponible</div>
+                    }
+                  </div>
+                  <div class="mobile-tour__body">
+                    @if (categorias()[tour.categoriaId]; as categoria) { <p>{{ categoria }}</p> }
+                    <h3>{{ tour.nombre }}</h3>
+                    <span class="mobile-tour__availability" role="status" [attr.aria-busy]="cargandoDisponibilidad()">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                      @if (cargandoDisponibilidad()) {
+                        Consultando salidas…
+                      } @else if (errorDisponibilidad()) {
+                        {{ errorDisponibilidad() }}
+                      } @else if (salidasPorTour().get(tour.id); as cantidad) {
+                        {{ cantidad }} salidas disponibles
+                      } @else {
+                        Sin salidas disponibles
+                      }
+                    </span>
+                    <span class="mobile-tour__caption">{{ tour.duracionMinutos }} min · Precio base</span>
+                    <strong class="mobile-tour__price">{{ tour.precioBase | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+                    <span class="mobile-tour__caption mobile-tour__detail">Ver detalle <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+                  </div>
+                </a>
+              </article>
+            } @empty {
+              <div class="mobile-tours__state mobile-tours__state--wide" role="status">
+                @if (tours().length === 0) {
+                  <p>No hay tours activos en el catálogo por el momento.</p>
+                } @else {
+                  <p>No encontramos tours para «{{ busqueda() }}».</p>
+                  <button type="button" (click)="busqueda.set('')">Volver a los destacados</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      @if (esPreview) {
+        <button class="mobile-tours__explore" type="button" disabled>Explorar todos los tours <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+      } @else {
+        <a class="mobile-tours__explore" routerLink="/app/tours">Explorar todos los tours <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+      }
+    </section>
+
+    <section class="mobile-planning" aria-labelledby="mobile-planning-title">
+      <div class="mobile-section-heading">
+        <div><p class="mobile-eyebrow">Dale forma a tu aventura</p><h2 id="mobile-planning-title">Un poco de inspiración</h2></div>
+      </div>
+      <div class="mobile-planning__links">
+        <button class="mobile-planning-link" type="button" [disabled]="esPreview"
+          [attr.aria-expanded]="mejorOpcionAbierta()" aria-controls="mobile-mejor-opcion"
+          (click)="alternarMejorOpcion()">
+          <span class="mobile-planning-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 5.5 6 .8-4.4 4.2 1 6-5.1-2.9-5.1 2.9 1-6-4.4-4.2 6-.8Z" /></svg></span>
+          <span><strong>Tu mejor opción hoy</strong><small>{{ esPreview ? 'Un espacio para descubrir tu próxima experiencia' : 'Consulta una experiencia recomendada para ti' }}</small></span>
+          <span class="mobile-planning-link__arrow" aria-hidden="true"><svg class="mobile-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+        </button>
+        <button class="mobile-planning-link" type="button" [disabled]="esPreview"
+          [attr.aria-expanded]="planDiaAbierto()" aria-controls="mobile-plan-dia" (click)="alternarPlanDia()">
+          <span class="mobile-planning-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4M16 3v4M4 11h16m-12 5 2 2 5-4" /></svg></span>
+          <span><strong>Tu plan del día</strong><small>{{ esPreview ? 'Un lugar para imaginar cómo quieres vivir el mar' : 'Elige una zona y fecha para organizar tus experiencias' }}</small></span>
+          <span class="mobile-planning-link__arrow" aria-hidden="true"><svg class="mobile-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+        </button>
+      </div>
+      @if (!esPreview && mejorOpcionAbierta()) {
+        <section id="mobile-mejor-opcion" class="mobile-best-option" aria-labelledby="mobile-mejor-opcion-title"
+          [attr.aria-busy]="cargandoMejorOpcion()">
+          <h3 id="mobile-mejor-opcion-title">{{ mejorOpcion()?.esProximaRecomendacion ? 'Tu próxima mejor opción' : 'Tu mejor opción hoy' }}</h3>
+          @if (cargandoMejorOpcion()) {
+            <p role="status">Buscando una experiencia recomendada para ti...</p>
+          } @else if (errorMejorOpcion()) {
+            <div role="alert"><p>{{ errorMejorOpcion() }}</p></div>
+            <button type="button" (click)="cargarMejorOpcion()">Reintentar</button>
+          } @else if (mejorOpcion(); as opcion) {
+            @if (opcion.estado === 'RECOMENDACION_DISPONIBLE' && opcion.mejorTourSalida; as recomendada) {
+              <div class="mobile-best-option__photo">
+                @if (imagenRecomendada(); as imagen) {
+                  <img [src]="imagen" [alt]="recomendada.nombre" width="600" height="400" loading="lazy"
+                    (error)="imagenMejorOpcionFallida.set(true)" />
+                } @else { <span>Imagen no disponible</span> }
+              </div>
+              <h4>{{ recomendada.nombre }}</h4>
+              <p>Fecha de la salida: {{ (opcion.fechaSalida ?? opcion.fecha) | date:'dd/MM/yyyy' }}.</p>
+              <p>Consulta el detalle para revisar las salidas y su disponibilidad actual.</p>
+              <a routerLink="/app/tours" [queryParams]="{ tour: recomendada.tourId }">Ver detalle del tour <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+            } @else {
+              <p role="status">No encontramos una salida recomendada para esta consulta.</p>
+              <a routerLink="/app/tours">Explorar el catálogo</a>
+            }
+            <button class="mobile-best-option__refresh" type="button" (click)="cargarMejorOpcion()">Volver a consultar</button>
+          }
+        </section>
+      }
+      @if (!esPreview && planDiaAbierto()) {
+        <app-plan-dia-mobile id="mobile-plan-dia" />
+      }
+      @if (esPreview) {
+        <p class="mobile-planning__note">Accesos de demostración · sin recomendaciones ni planificación conectadas.</p>
+      }
+    </section>
+    <footer class="mobile-footer"><span aria-hidden="true">≈</span> SeaTour Perú <span>Hecho para vivir el mar.</span></footer>
+  </main>
+</div>

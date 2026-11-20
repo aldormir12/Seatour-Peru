@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
@@ -27,6 +28,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,6 +40,7 @@ public class LiveService {
     private final String apiKey;
     private final NimbusJwtEncoder encoder;
     private final RestClient roomService;
+    private final JsonMapper json = JsonMapper.builder().build();
 
     public LiveService(SalidaProgramadaRepository salidas, ModoDemoService modoDemo,
             @Value("${seatour.livekit.url}") String url,
@@ -73,7 +77,7 @@ public class LiveService {
 
     private boolean videoActivo(Long salidaId, Long operadorId) {
         if (encoder == null || apiKey.isBlank() || !urlValida()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está configurado");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está disponible temporalmente");
         }
         String room = "seatour-salida-" + salidaId;
         String identity = "usuario-" + operadorId + "-salida-" + salidaId;
@@ -140,13 +144,13 @@ public class LiveService {
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
             if (respuesta == null || !(respuesta.get("participants") instanceof List<?> participantes)) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "No se pudo verificar el cierre de la transmisión demo");
+                        "No se pudo verificar el cierre de la transmisión.");
             }
             for (var dato : participantes) {
                 if (!(dato instanceof Map<?, ?> participante)
                         || !(participante.get("identity") instanceof String identity) || identity.isBlank()) {
                     throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                            "No se pudo verificar el cierre de la transmisión demo");
+                            "No se pudo verificar el cierre de la transmisión.");
                 }
                 try {
                     roomService.post()
@@ -163,10 +167,10 @@ public class LiveService {
             // Room ausente: no hay participantes que desconectar.
             if (ex.getStatusCode().value() == 404) return;
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "No se pudo desconectar la transmisión demo; vuelve a intentar desactivar Modo Demo");
+                    "No se pudo cerrar la transmisión. Vuelve a intentar desactivar el Modo Demo.");
         } catch (RestClientException ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "No se pudo desconectar la transmisión demo; vuelve a intentar desactivar Modo Demo");
+                    "No se pudo cerrar la transmisión. Vuelve a intentar desactivar el Modo Demo.");
         }
     }
 
@@ -192,16 +196,28 @@ public class LiveService {
                 || !videoActivo(salida.getId(), salida.getOperador().getId())))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La transmisión no está activa");
         if (encoder == null || apiKey.isBlank() || !urlValida()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está configurado");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SeaTour Live no está disponible temporalmente");
         }
         String room = "seatour-salida-" + salida.getId();
         String identity = "usuario-" + actor.id() + "-salida-" + salida.getId();
+        // El operador conserva su identidad: el listado y el reproductor la usan para verificar su video.
+        // Cada acceso de espectador obtiene una conexión independiente, incluso entre pestañas del mismo usuario.
+        if (!operador) identity += "-conexion-" + UUID.randomUUID();
+        String nombrePublico = actor.nombre() == null || actor.nombre().isBlank() ? "Usuario" : actor.nombre();
+        String metadata = json.writeValueAsString(Map.of(
+                "usuarioId", actor.id(), "nombrePublico", nombrePublico, "rol", actor.rol()));
+        Map<String, Object> permisos = new HashMap<>(Map.of(
+                "room", room, "roomJoin", true, "canPublish", operador,
+                "canSubscribe", true, "canPublishData", true));
+        // El cliente puede comentar, pero no publicar pistas ni modificar su identificación pública.
+        if (!operador) permisos.put("canUpdateOwnMetadata", false);
         Instant ahora = Instant.now();
         Instant expiracion = ahora.plusSeconds(600);
         var claims = JwtClaimsSet.builder().issuer(apiKey).subject(identity)
                 .issuedAt(ahora).notBefore(ahora).expiresAt(expiracion)
-                .claim("video", Map.of("room", room, "roomJoin", true,
-                        "canPublish", operador, "canSubscribe", true, "canPublishData", operador))
+                .claim("name", nombrePublico)
+                .claim("metadata", metadata)
+                .claim("video", permisos)
                 .build();
         String token = encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).type("JWT").build(), claims)).getTokenValue();

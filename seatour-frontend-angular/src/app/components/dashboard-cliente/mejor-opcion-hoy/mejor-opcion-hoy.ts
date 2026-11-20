@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../../services/preferencias.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, effect, inject, input, output, PLATFORM_ID, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -6,6 +7,7 @@ import { finalize, forkJoin, Subscription } from 'rxjs';
 import { IntelligenceService, MejorOpcionRespuesta } from '../../../services/intelligence.service';
 import { Tour, Tours } from '../../../services/tours';
 import { SalidaProgramada, SalidasService } from '../../../services/salidas.service';
+import { OceanService, EstadoPronostico } from '../../../services/ocean.service';
 
 export interface ReservaMejorOpcion { tour: Tour; salida: SalidaProgramada; }
 
@@ -15,6 +17,7 @@ export interface ReservaMejorOpcion { tour: Tour; salida: SalidaProgramada; }
   templateUrl: './mejor-opcion-hoy.html'
 })
 export class MejorOpcionHoyComponent {
+  readonly ocean = inject(OceanService);
   readonly toursService = inject(Tours);
   readonly fecha = input.required<string>();
   readonly reservarExperiencia = output<ReservaMejorOpcion>();
@@ -27,14 +30,20 @@ export class MejorOpcionHoyComponent {
   readonly error = signal('');
 
   private readonly intelligence = inject(IntelligenceService);
+  private readonly preferencias = inject(PreferenciasService);
+  private readonly revisionPreferencias = signal(0);
   private readonly salidas = inject(SalidasService);
   private readonly destroy = inject(DestroyRef);
   private consultaDisponibilidad?: Subscription;
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor() {
+    this.preferencias.actualizadas.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.revisionPreferencias.update(revision => revision + 1);
+    });
     effect(onCleanup => {
       const fecha = this.fecha();
+      this.revisionPreferencias();
 
       this.respuesta.set(null);
       this.error.set('');
@@ -106,6 +115,7 @@ export class MejorOpcionHoyComponent {
     const nombres: Record<string, string> = {
       MANCORA: 'Máncora',
       LOS_ORGANOS: 'Los Órganos',
+      EL_NURO: 'El Ñuro',
       CABO_BLANCO: 'Cabo Blanco',
       TALARA: 'Talara'
     };
@@ -195,10 +205,8 @@ export class MejorOpcionHoyComponent {
 
   etiquetaCondiciones(opcion: MejorOpcionRespuesta): string {
     const condiciones = opcion.condicionesMaritimas;
-
-    if (condiciones.estado === 'NO_DISPONIBLE') {
-      return 'Pronóstico no disponible';
-    }
+    const estado = this.estadoCondiciones(opcion);
+    if (estado !== 'COMPLETO') return this.ocean.etiquetaEstado(estado);
 
     const oleaje = condiciones.oleajeMaximoMetros;
     const viento = condiciones.vientoMaximoKmh;
@@ -226,9 +234,13 @@ export class MejorOpcionHoyComponent {
       return 'Mar favorable';
     }
 
-    return condiciones.estado === 'PARCIAL'
-      ? 'Pronóstico parcial'
-      : 'Condiciones variables';
+    return 'Condiciones variables';
+  }
+
+  estadoCondiciones(opcion: MejorOpcionRespuesta): EstadoPronostico {
+    const c = opcion.condicionesMaritimas;
+    if (c.estado === 'DESACTUALIZADO') return c.estado;
+    return this.ocean.estado({ cobertura: c.cobertura ?? c.estado, vigenteHasta: c.vigenteHasta ?? null });
   }
 
   etiquetaDisponibilidad(cupos: number): string {

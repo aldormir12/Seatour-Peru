@@ -2,23 +2,27 @@ import { Component, DestroyRef, EventEmitter, Input, OnChanges, Output, PLATFORM
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
-import { HoraMarina, OceanService } from '../../../services/ocean.service';
+import { HoraMarina, OceanService, ResultadoPronostico } from '../../../services/ocean.service';
 import { ZONAS_MARITIMAS, ZonaMaritima } from '../zonas-maritimas';
+import { IconoTiempo, paletaTiempo } from './icono-tiempo';
 
 @Component({
   selector: 'app-pronostico-marino',
   standalone: true,
+  imports: [IconoTiempo],
   templateUrl: './pronostico-marino.html'
 })
 export class PronosticoMarino implements OnChanges {
+  readonly paletaTiempo = paletaTiempo;
   @Input({ required: true }) fecha = '';
   @Output() fechaChange = new EventEmitter<string>();
-  readonly zonas = ZONAS_MARITIMAS.filter(zona => zona.id !== 'el-nuro');
+  readonly zonas = ZONAS_MARITIMAS;
   readonly zona = signal<ZonaMaritima>(this.zonas[0]);
   readonly horas = signal<HoraMarina[]>([]);
   readonly cargando = signal(false);
   readonly parcial = signal(false);
-  private readonly ocean = inject(OceanService);
+  readonly ocean = inject(OceanService);
+  readonly informacion = signal<ResultadoPronostico | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
   private consulta?: Subscription;
@@ -36,11 +40,13 @@ export class PronosticoMarino implements OnChanges {
     if (!this.navegador || !this.fecha) return;
     this.consulta?.unsubscribe();
     this.horas.set([]);
+    this.informacion.set(null);
     this.parcial.set(false);
     this.cargando.set(true);
     this.consulta = this.ocean.pronostico(this.zona(), this.fecha)
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: resultado => {
+          this.informacion.set(resultado);
           this.horas.set(resultado.items);
           this.parcial.set(resultado.parcial);
           this.cargando.set(false);

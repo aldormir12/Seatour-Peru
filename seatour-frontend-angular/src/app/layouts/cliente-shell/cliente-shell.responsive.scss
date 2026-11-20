@@ -1,0 +1,7 @@
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    // Solo las páginas solicitadas: no interviene en el dashboard original.
+    &:has(app-reservas-lista) .cliente-hero,
+    &:has(app-cliente-live) .cliente-hero { display: none; }
+  }
+}

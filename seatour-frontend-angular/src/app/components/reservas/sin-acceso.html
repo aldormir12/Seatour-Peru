@@ -1,0 +1,80 @@
+<main
+  class="relative isolate flex min-h-dvh flex-col bg-[#F8F9F7] font-['DM_Sans'] text-[#1D2939]"
+  aria-labelledby="access-title"
+>
+  <!-- Marca -->
+  <header class="absolute inset-x-0 top-0 z-10 flex items-center px-5 pt-5 sm:px-10 sm:pt-7">
+    <a
+      routerLink="/app"
+      class="flex items-center gap-2.5 rounded-lg text-[#174B62] transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
+      aria-label="Volver a SeaTour Perú"
+    >
+      <svg class="h-9 w-9" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path
+          d="M8 19 20 7l12 12"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M5 25c5-4 10-4 15 0s10 4 15 0M5 32c5-4 10-4 15 0s10 4 15 0"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="flex flex-col leading-none">
+        <span class="text-[19px] font-bold tracking-tight">SeaTour</span>
+        <span class="mt-1.5 text-[9px] font-semibold tracking-[0.3em]">PERÚ</span>
+      </span>
+    </a>
+  </header>
+
+  <!-- Contenido -->
+  <section
+    class="relative flex min-h-dvh w-full min-w-0 flex-1 flex-col items-center justify-center px-5 py-20 text-center sm:px-8 sm:py-24"
+  >
+    <div class="w-full max-w-[740px]">
+      <div #animacion class="mx-auto mb-3 aspect-[918/634] w-[min(100%,320px,max(200px,calc(144.8dvh_-_522px)))] shrink-0 md:mb-4 md:w-[min(100%,500px,max(240px,calc(144.8dvh_-_522px)))] [&>svg]:block [&>svg]:h-full [&>svg]:w-full" aria-hidden="true"></div>
+      @if (falloAnimacion()) {
+        <p class="mb-4 text-sm text-[#667085]" role="status">No se pudo cargar la animación.</p>
+      }
+
+      <!-- Mensaje -->
+      <div class="min-w-0">
+        <h1
+          id="access-title"
+          class="mx-auto max-w-[680px] text-balance text-[27px] font-semibold leading-[1.2] tracking-[-0.04em] text-[#1D2939] sm:text-[34px] lg:text-[38px]"
+        >
+          Acceso denegado
+        </h1>
+
+        <p
+          class="mx-auto mt-3 max-w-[460px] text-balance text-[14px] leading-[1.75] text-[#667085] sm:text-[15px]"
+        >
+          Parece que encontraste una zona restringida. Regresa a tu panel para continuar navegando
+        </p>
+
+        <a
+          routerLink="/app"
+          class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 px-2 py-3 text-[14px] font-semibold text-[#164F63] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#164F63] motion-reduce:transition-none"
+        >
+          <svg
+            class="h-[18px] w-[18px] shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m12 19-7-7 7-7M5 12h14" />
+          </svg>
+          Volver a mi panel
+        </a>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,2 +1,4 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+/sql/20261116_actividades_maritimas_tours.sql text eol=lf
+/sql/20261117_zona_maritima_el_nuro.sql text eol=lf

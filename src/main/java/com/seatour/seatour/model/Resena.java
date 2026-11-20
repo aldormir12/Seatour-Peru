@@ -17,10 +17,10 @@ public class Resena {
     @JoinColumn(name = "tour_id", nullable = false, updatable = false)
     private Tour tour;
     @Min(1) @Max(5)
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private int puntuacion;
     @Size(max = 2000)
-    @Column(length = 2000, updatable = false)
+    @Column(length = 2000)
     private String comentario;
     @Column(nullable = false, updatable = false)
     private Instant creadaEn;
@@ -34,6 +34,10 @@ public class Resena {
         this.creadaEn = Instant.now();
     }
     public Long getId() { return id; }
+    public void editar(int puntuacion, String comentario) {
+        this.puntuacion = puntuacion;
+        this.comentario = comentario;
+    }
     public Reserva getReserva() { return reserva; }
     public Tour getTour() { return tour; }
     public int getPuntuacion() { return puntuacion; }

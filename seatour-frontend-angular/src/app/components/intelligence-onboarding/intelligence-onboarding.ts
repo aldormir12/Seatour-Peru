@@ -1,8 +1,9 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 
 import {
   Component,
   computed,
+  effect,
   inject,
   OnInit,
   signal
@@ -157,6 +158,26 @@ export class IntelligenceOnboarding
 
 
   readonly opcionesRestriccion = opcionesRestriccion;
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    effect(onCleanup => {
+      if (!this.visible()) return;
+
+      // El cuestionario conserva su propio scroll; la página de fondo no se mueve.
+      const elementos = [document.documentElement, document.body];
+      const anteriores = elementos.map(elemento => ({
+        valor: elemento.style.getPropertyValue('overflow'),
+        prioridad: elemento.style.getPropertyPriority('overflow')
+      }));
+      elementos.forEach(elemento => elemento.style.setProperty('overflow', 'hidden'));
+      onCleanup(() => elementos.forEach((elemento, indice) => {
+        const anterior = anteriores[indice];
+        if (anterior.valor) elemento.style.setProperty('overflow', anterior.valor, anterior.prioridad);
+        else elemento.style.removeProperty('overflow');
+      }));
+    });
+  }
 
 
   ngOnInit(): void {

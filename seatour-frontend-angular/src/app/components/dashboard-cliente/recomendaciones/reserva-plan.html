@@ -1,18 +1,48 @@
-<button type="button" class="plan-boton plan-abrir" (click)="abrir()" [disabled]="!items().length">Reservar plan</button>
+<div class="mt-3 flex justify-end">
+  <button
+    type="button"
+    class="group inline-flex min-h-11 max-w-full items-center justify-end gap-2 border-0 bg-transparent px-1 py-2 text-right text-[14px] font-semibold leading-5 text-[#087dab] shadow-none transition-colors hover:text-[#06668d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087dab] disabled:pointer-events-none motion-reduce:transition-none"
+    (click)="abrir()"
+    [disabled]="!items().length"
+  >
+    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9.937 15.5a2 2 0 0 0-1.437-1.437L3 12.5a.5.5 0 0 1 0-.962l5.5-1.563A2 2 0 0 0 9.937 8.5L11.5 3a.5.5 0 0 1 .963 0l1.562 5.5a2 2 0 0 0 1.438 1.437l5.5 1.563a.5.5 0 0 1 0 .963l-5.5 1.562a2 2 0 0 0-1.437 1.438L12.5 21a.5.5 0 0 1-.962 0z" />
+      <path d="M20 3v4M22 5h-4M4 17v2M5 18H3" />
+    </svg>
+    <span>Reservar itinerario completo</span>
+    <svg
+      class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 7h10v10M7 17 17 7" />
+    </svg>
+  </button>
+</div>
 
 <dialog #checkout class="plan-checkout" aria-labelledby="plan-checkout-titulo" (cancel)="$event.preventDefault(); cerrar()">
-  <div class="plan-contenido" [attr.inert]="procesando() ? '' : null">
-    <header class="plan-cabecera">
-      <div>
-        <p class="plan-etiqueta">SeaTour Intelligence</p>
+  <div class="plan-contenido" [attr.inert]="procesando() || enTransicionYape() || yapeRechazoVisible() ? '' : null">
+    <header class="plan-cabecera" [class.plan-cabecera-pago]="resultado()?.estadoPago !== 'APROBADO'">
+      @if (resultado()?.estadoPago !== 'APROBADO') {
+        @if (seleccionados()[0]?.imagenUrl; as imagen) {
+          <img class="plan-miniatura" [src]="toursImagenes.urlImagen(imagen)" alt="" />
+        }
+      }
+      <div class="plan-identidad">
+        <p class="plan-etiqueta">{{ resultado()?.estadoPago === 'APROBADO' ? 'SeaTour Intelligence' : 'PAGO' }}</p>
         <h2 id="plan-checkout-titulo">Reservar plan</h2>
       </div>
       <button type="button" class="plan-cerrar" aria-label="Cerrar reserva del plan" (click)="cerrar()" [disabled]="procesando() || incierto()">×</button>
     </header>
 
-    <div class="plan-cuerpo">
-      @if (resultado()?.estadoPago === 'APROBADO') {
-        <div role="status" class="plan-confirmacion">
+    <div class="plan-cuerpo" [class.plan-cuerpo-pago]="resultado()?.estadoPago !== 'APROBADO'">
+      @if (resultado()?.estadoPago === 'APROBADO' && !enTransicionYape()) {
+        <div role="status" class="plan-confirmacion" [class.reserva-confirmacion-yape-entrada]="metodo() === 'YAPE' && yapeConfirmacionVista()">
           <h3>Tu plan está confirmado</h3>
           <p>Cada experiencia tiene su propia reserva para {{ resultado()!.reservas[0].pasajeros }} pasajeros.</p>
           <p class="plan-ayuda">Adultos: {{ resultado()!.reservas[0].adultos }} · Niños: {{ resultado()!.reservas[0].ninos }} · Adultos mayores: {{ resultado()!.reservas[0].adultosMayores }}</p>
@@ -33,11 +63,34 @@
         </div>
       } @else {
         <div [attr.inert]="incierto() ? '' : null">
+          <h3 class="plan-subtitulo plan-metodo-inicio">Método de pago</h3>
+          <div class="plan-metodos">
+            <button type="button" [class.seleccionado]="metodo() === 'TARJETA'" [attr.aria-pressed]="metodo() === 'TARJETA'" (click)="metodo.set('TARJETA')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20" /></svg>
+              <span>Tarjeta</span>
+            </button>
+            <button type="button" [class.seleccionado]="metodo() === 'YAPE'" [attr.aria-pressed]="metodo() === 'YAPE'" (click)="metodo.set('YAPE')"><img src="/images/pagos/yape.png" alt="" /><span>Yape</span></button>
+          </div>
+          @if (metodo() === 'TARJETA') {
+            <div class="plan-formulario">
+              <app-tarjeta-bancaria
+                [numero]="tarjeta.controls.numero" [titular]="tarjeta.controls.titular"
+                [mes]="tarjeta.controls.mes" [anio]="tarjeta.controls.anio" [cvv]="tarjeta.controls.cvv"
+                [vencida]="tarjetaVencida()" />
+            </div>
+          } @else {
+            <div class="plan-formulario">
+              <app-pago-yape [celular]="yape.controls.celular" [codigo]="yape.controls.codigoAprobacion"
+                [importe]="resumen()?.total" [procesando]="procesando()"
+                [confirmado]="enTransicionYape()" (confirmacionMostrada)="yapeConfirmacionVista.set(true)"
+                [rechazado]="yapeRechazoVisible()" (rechazoMostrado)="yapeRechazoVisible.set(false)" />
+            </div>
+          }
+
           <section aria-labelledby="plan-pasajeros-titulo">
             <h3 id="plan-pasajeros-titulo" class="plan-subtitulo">Pasajeros para todo el plan</h3>
             @if (cargandoTarifas()) { <p class="plan-ayuda" role="status">Cargando tarifas...</p> }
             @if (errorTarifas()) {
-              <p class="plan-error" role="alert">{{ errorTarifas() }}</p>
               <button type="button" class="plan-quitar" (click)="cargarTarifas()">Reintentar</button>
             }
             @for (tarifa of tarifasPasajeros(); track tarifa.tipo) {
@@ -83,10 +136,9 @@
           <button type="button" class="plan-quitar" (click)="actualizarResumen()" [disabled]="consultando() || pasajeros.invalid || !seleccionados().length">Actualizar disponibilidad</button>
           <section aria-labelledby="plan-adicionales-titulo">
             <h3 id="plan-adicionales-titulo" class="plan-subtitulo">Adicionales opcionales</h3>
-            <p class="plan-ayuda">Elige una sola vez para todas las experiencias. Se aplica el mismo cobro de la reserva individual: por persona, por reserva o una unidad por reserva.</p>
+            <p class="plan-ayuda">Selecciona los adicionales para tu plan. Consulta el importe y la cantidad en cada opción.</p>
             @if (cargandoAdicionales()) { <p class="plan-ayuda" role="status">Cargando adicionales...</p> }
             @else if (errorAdicionales()) {
-              <p class="plan-error" role="alert">{{ errorAdicionales() }}</p>
               <button type="button" class="plan-quitar" (click)="cargarAdicionales()">Reintentar</button>
             } @else {
               @for (adicional of adicionalesDisponibles(); track adicional.id) {
@@ -108,44 +160,10 @@
             @if (detalle.adicionales.length) {
               <div class="plan-fila plan-adicional-resumen"><span>Subtotal de adicionales</span><strong>{{ detalle.subtotalAdicionales | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></div>
             }
-            <p class="plan-total">Total para {{ pasajeros.value }} pasajeros <strong>{{ detalle.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></p>
           }
 
-          <h3 class="plan-subtitulo">Método de pago</h3>
-          <div class="plan-metodos">
-            <button type="button" [class.seleccionado]="metodo() === 'TARJETA'" [attr.aria-pressed]="metodo() === 'TARJETA'" (click)="metodo.set('TARJETA')"><img src="/images/pagos/tarjeta.png" alt="" />Tarjeta</button>
-            <button type="button" [class.seleccionado]="metodo() === 'YAPE'" [attr.aria-pressed]="metodo() === 'YAPE'" (click)="metodo.set('YAPE')"><img src="/images/pagos/yape.png" alt="" />Yape</button>
-          </div>
-          @if (metodo() === 'TARJETA') {
-            <div class="plan-formulario" [formGroup]="tarjeta">
-              <h3 class="plan-metodo-titulo"><img src="/images/pagos/tarjeta.png" alt="" />Pago con tarjeta</h3>
-              <label for="plan-numero">Número de tarjeta</label>
-              <input id="plan-numero" formControlName="numero" type="text" inputmode="numeric" maxlength="23" autocomplete="cc-number" />
-              <label for="plan-titular">Titular</label>
-              <input id="plan-titular" formControlName="titular" type="text" maxlength="150" autocomplete="cc-name" />
-              <div class="plan-datos-tarjeta">
-                <div><label for="plan-mes">Mes</label><input id="plan-mes" formControlName="mes" type="text" inputmode="numeric" maxlength="2" autocomplete="cc-exp-month" /></div>
-                <div><label for="plan-anio">Año</label><input id="plan-anio" formControlName="anio" type="text" inputmode="numeric" maxlength="4" autocomplete="cc-exp-year" /></div>
-                <div><label for="plan-cvv">CVV</label><input id="plan-cvv" formControlName="cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" /></div>
-              </div>
-              @if (tarjeta.touched && (tarjeta.invalid || tarjetaVencida())) { <p class="plan-error">Revisa el número, titular, vencimiento y CVV de tu tarjeta.</p> }
-            </div>
-          } @else {
-            <div class="plan-formulario" [formGroup]="yape">
-              <h3 class="plan-metodo-titulo"><img src="/images/pagos/yape.png" alt="" />Pago con Yape</h3>
-              <p class="plan-ayuda">Ingresa el celular y el código de aprobación para simular la operación.</p>
-              <label for="plan-celular">Celular Yape</label>
-              <input id="plan-celular" formControlName="celular" type="text" inputmode="numeric" maxlength="9" />
-              <label for="plan-codigo">Código de aprobación</label>
-              <input id="plan-codigo" formControlName="codigoAprobacion" type="text" inputmode="numeric" maxlength="6" />
-              @if (yape.touched && yape.invalid) { <p class="plan-error">Ingresa un celular peruano válido y un código de seis dígitos.</p> }
-            </div>
-          }
+
         </div>
-        @if (!incierto() && !resultado() && plazoCerrado()) {
-          <p class="plan-error plan-alerta" role="alert">Una experiencia del plan alcanzó el cierre de reservas de 2 horas. Retírala y actualiza la disponibilidad.</p>
-        }
-        @if (error()) { <p class="plan-error plan-alerta" role="alert">{{ error() }}</p> }
       }
     </div>
 
@@ -155,12 +173,21 @@
       } @else {
         <button type="button" class="plan-boton" (click)="pagar()" [disabled]="!puedePagar()" [attr.aria-busy]="procesando()">
           {{ incierto() ? 'Reintentar la misma operación' : 'Pagar plan' }}
-          @if (!incierto() && resumen()) { {{ resumen()!.total | currency: 'PEN' : 'S/ ' : '1.2-2' }} }
+          @if (metodo() === 'TARJETA' && !incierto() && resumen()) { {{ resumen()!.total | currency: 'PEN' : 'S/ ' : '1.2-2' }} }
         </button>
       }
     </footer>
   </div>
-  @if (procesando()) {
+  @if (procesando() && metodo() === 'YAPE') {
+    <span class="sr-only" role="status" aria-live="polite">Procesando pago...</span>
+  }
+  @if (enTransicionYape()) {
+    <span class="sr-only" role="status" aria-live="polite">Pago confirmado</span>
+  }
+  @if (yapeRechazoVisible()) {
+    <span class="sr-only" role="status" aria-live="polite">No se pudo completar el pago. Puedes corregir los datos y reintentar.</span>
+  }
+  @if (procesando() && metodo() === 'TARJETA') {
     <div class="plan-procesando" role="status" aria-live="polite" aria-atomic="true">
       <span class="plan-spinner" aria-hidden="true"></span>
       <strong>Procesando tu pago...</strong>

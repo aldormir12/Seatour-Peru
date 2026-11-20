@@ -6,7 +6,8 @@ import { AuthService, LoginTrasRegistroError } from '../../services/auth.service
 
 @Component({
   selector: 'app-registro', standalone: true, imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './registro.html', styleUrl: '../login/login.css'
+  templateUrl: './registro.html',
+  styleUrls: ['../login/login.css', './registro.responsive.scss']
 })
 export class RegistroComponent {
   private readonly auth = inject(AuthService);

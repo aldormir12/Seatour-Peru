@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -32,6 +33,7 @@ export class LiveResumen implements OnInit, OnDestroy {
   readonly salidas = signal<LiveSalida[]>([]);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly noDisponible = signal(false);
   readonly imagenesFallidas = signal(new Set<number>());
 
   ngOnInit(): void {
@@ -52,13 +54,21 @@ export class LiveResumen implements OnInit, OnDestroy {
         next: salidas => {
           this.solicitudPendiente = false;
           this.error.set('');
+          this.noDisponible.set(false);
           this.salidas.set(salidas);
           this.cargando.set(false);
         },
-        error: () => {
+        error: error => {
           this.solicitudPendiente = false;
           this.salidas.set([]);
-          this.error.set('No se pudieron consultar las salidas en vivo.');
+          const deshabilitado = error instanceof HttpErrorResponse && error.status === 503
+            && error.error?.codigo === 'LIVE_DESHABILITADO_VALIDACION';
+          this.noDisponible.set(deshabilitado);
+          this.error.set(deshabilitado
+            ? 'SeaTour Live está deshabilitado en este entorno de validación.'
+            : 'No se pudieron consultar las salidas en vivo.');
+          // Un bloqueo deliberado no se resolverá consultando de nuevo cada cinco segundos.
+          if (deshabilitado) clearInterval(this.refresco);
           this.cargando.set(false);
         }
       });
@@ -74,6 +84,7 @@ export class LiveResumen implements OnInit, OnDestroy {
     const nombres: Record<string, string> = {
       MANCORA: 'Máncora',
       LOS_ORGANOS: 'Los Órganos',
+      EL_NURO: 'El Ñuro',
       CABO_BLANCO: 'Cabo Blanco',
       TALARA: 'Talara'
     };

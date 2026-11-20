@@ -1,5 +1,7 @@
 package com.seatour.seatour.service;
 
+import com.seatour.seatour.dto.DisponibilidadRecursosRespuesta;
+import com.seatour.seatour.dto.SalidaProgramadaLote;
 import com.seatour.seatour.model.*;
 import com.seatour.seatour.repository.*;
 import org.springframework.http.HttpStatus;
@@ -8,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.*;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 @Transactional(readOnly = true)
@@ -20,9 +23,11 @@ public class SalidaProgramadaService {
     private final UsuarioRepository usuarios;
     private final ModoDemoService modoDemo;
     private final NotificacionService notificaciones;
+    private final ApplicationEventPublisher eventos;
 
     public SalidaProgramadaService(SalidaProgramadaRepository salidas, TourRepository tours,
-            EmbarcacionRepository embarcaciones, ReservaRepository reservas, UsuarioRepository usuarios, ModoDemoService modoDemo, NotificacionService notificaciones) {
+            EmbarcacionRepository embarcaciones, ReservaRepository reservas, UsuarioRepository usuarios, ModoDemoService modoDemo,
+            NotificacionService notificaciones, ApplicationEventPublisher eventos) {
         this.salidas = salidas;
         this.tours = tours;
         this.embarcaciones = embarcaciones;
@@ -30,9 +35,22 @@ public class SalidaProgramadaService {
         this.usuarios = usuarios;
         this.modoDemo = modoDemo;
         this.notificaciones = notificaciones;
+        this.eventos = eventos;
     }
 
-    public List<SalidaProgramada> listarTodas() { return salidas.findAll(); }
+    public List<SalidaProgramada> listarTodas() { return ordenarGestion(salidas.findAll()); }
+
+    private static int prioridadListado(SalidaProgramada salida) {
+        return salida.getEstado() == EstadoSalida.EN_CURSO ? 0 : salida.getEstado() == EstadoSalida.PROGRAMADA ? 1 : 2;
+    }
+    private static List<SalidaProgramada> ordenarGestion(List<SalidaProgramada> lista) {
+        var fecha = java.util.Comparator.comparing(SalidaProgramada::getFecha)
+                .thenComparing(SalidaProgramada::getHoraSalida).thenComparing(SalidaProgramada::getId);
+        return lista.stream().sorted((a, b) -> {
+            int grupo = Integer.compare(prioridadListado(a), prioridadListado(b));
+            return grupo != 0 ? grupo : (prioridadListado(a) == 2 ? fecha.reversed() : fecha).compare(a, b);
+        }).toList();
+    }
 
     public List<SalidaProgramada> listarDemo() {
         return modoDemo.activo() ? salidas.listarDemo() : List.of();
@@ -47,7 +65,7 @@ public class SalidaProgramadaService {
 
     public List<SalidaProgramada> listarPropias(com.seatour.seatour.dto.LoginRespuesta actor) {
         if (!"OPERADOR".equals(actor.rol())) throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
-        return salidas.listarPropiasVisibles(actor.id(), modoDemo.activo());
+        return ordenarGestion(salidas.listarPropiasVisibles(actor.id(), modoDemo.activo()));
     }
 
     public SalidaProgramada buscarPropia(Long id, com.seatour.seatour.dto.LoginRespuesta actor) {
@@ -103,23 +121,190 @@ public class SalidaProgramadaService {
                 .map(com.seatour.seatour.dto.EmbarcacionRespuesta::desde).toList();
     }
 
+    public DisponibilidadRecursosRespuesta consultarDisponibilidad(Long tourId, LocalDate fecha, LocalTime horaSalida) {
+        validarId(tourId);
+        var propuesta = new SalidaProgramada();
+        propuesta.setFecha(fecha);
+        propuesta.setHoraSalida(horaSalida);
+        validarHorario(propuesta, false);
+        validarAnticipacionCreacion(propuesta);
+        propuesta.setTour(tours.findById(tourId)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "El tour indicado no existe")));
+        validarTour(propuesta.getTour());
+        var finTour = fin(propuesta);
+        var finEmbarcacion = finOperativo(propuesta);
+
+        // Una lectura con relaciones cargadas: todos los tours y todas las fechas.
+        // No limitar al mismo día: también pueden ocuparlo recorridos anteriores.
+        var existentes = salidas.findAll();
+        var porOperador = existentes.stream().filter(s -> s.getOperador() != null)
+                .collect(java.util.stream.Collectors.groupingBy(s -> s.getOperador().getId()));
+        var porEmbarcacion = existentes.stream()
+                .collect(java.util.stream.Collectors.groupingBy(s -> s.getEmbarcacion().getId()));
+        var operadores = usuarios.findByRol_NombreIn(List.of("OPERADOR")).stream()
+                .sorted(java.util.Comparator.comparing(Usuario::getNombre)
+                        .thenComparing(Usuario::getApellido).thenComparing(Usuario::getId))
+                .map(operador -> {
+                    var conflicto = operador.isActivo() ? buscarSolapamiento(propuesta,
+                            porOperador.getOrDefault(operador.getId(), List.of()), null, false) : null;
+                    String motivo = !operador.isActivo() ? "El operador responsable debe estar activo"
+                            : conflicto == null ? null : motivoConflictoOperador(conflicto);
+                    return new DisponibilidadRecursosRespuesta.Operador(operador.getId(), operador.getNombre(),
+                            operador.getApellido(), operador.isActivo(), motivo == null,
+                            operador.isActivo() && conflicto != null, motivo);
+                }).toList();
+        var barcos = embarcaciones.findAllByOrderByNombreAscIdAsc().stream().map(embarcacion -> {
+            String motivo = motivoEmbarcacionNoOperativa(embarcacion);
+            var conflicto = motivo == null ? buscarSolapamiento(propuesta,
+                    porEmbarcacion.getOrDefault(embarcacion.getId(), List.of()), null, true) : null;
+            if (conflicto != null) motivo = motivoConflictoEmbarcacion(conflicto);
+            return new DisponibilidadRecursosRespuesta.Embarcacion(embarcacion.getId(), embarcacion.getNombre(),
+                    embarcacion.getCapacidad(), Boolean.TRUE.equals(embarcacion.getActivo()), motivo == null,
+                    conflicto != null, motivo);
+        }).toList();
+        return new DisponibilidadRecursosRespuesta(tourId, inicio(propuesta), finTour, finEmbarcacion,
+                ZONA.getId(), operadores, barcos);
+    }
+
     @Transactional
     public SalidaProgramada crear(SalidaProgramada salida) {
+        prepararCreacion(salida);
+        var guardada = salidas.saveAndFlush(salida);
+        avisarCambioDemo(guardada);
+        return guardada;
+    }
+
+    private void prepararCreacion(SalidaProgramada salida) {
         if (salida != null) {
             if (salida.isEsDemo()) modoDemo.exigirActivo();
             salida.setEsDemo(modoDemo.activo());
         }
-        validarDatos(salida, true, salida != null && salida.isEsDemo());
+        boolean bypassDemo = salida != null && salida.isEsDemo();
+        validarDatos(salida, true, bypassDemo);
         if (salida.getId() != null) throw error(HttpStatus.BAD_REQUEST, "Una salida nueva no debe incluir ID");
-        validarAnticipacionCreacion(salida);
+        validarAnticipacionCreacion(salida, bypassDemo);
         validarEstadoEstructural(salida);
         cargarAsignacion(salida, true);
         salida.setEstado(EstadoSalida.PROGRAMADA);
         salida.setMotivoReprogramacion(null);
-        validarSolapamientos(salida, null, salida.isEsDemo());
-        asignarOperador(salida, null, salida.isEsDemo());
-        validarAnticipacionCreacion(salida);
-        return salidas.saveAndFlush(salida);
+        validarSolapamientos(salida, null, bypassDemo);
+        asignarOperador(salida, null, bypassDemo);
+        validarAnticipacionCreacion(salida, bypassDemo);
+    }
+
+    @Transactional
+    public List<SalidaProgramada> crearLote(SalidaProgramadaLote datos) {
+        if (datos == null || datos.salidas() == null || datos.salidas().isEmpty() || datos.salidas().size() > 100)
+            throw error(HttpStatus.BAD_REQUEST, "Incluye entre 1 y 100 salidas en el lote");
+        validarId(datos.tourId());
+        // Mismo orden que la creación individual: tour, embarcaciones, operadores.
+        // Prebloquear todos los recursos en orden de ID evita invertir el orden entre lotes.
+        tours.bloquearPorId(datos.tourId())
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "El tour indicado no existe"));
+        var propuestas = new java.util.ArrayList<SalidaProgramada>();
+        for (int i = 0; i < datos.salidas().size(); i++) {
+            var fila = datos.salidas().get(i);
+            int numero = i + 1;
+            if (fila == null) throw new SalidaLoteException(HttpStatus.BAD_REQUEST, numero, "Los datos de la fila son obligatorios");
+            try {
+                validarId(fila.embarcacionId());
+                validarId(fila.operadorId());
+                if (fila.fecha() == null || fila.horaSalida() == null)
+                    throw error(HttpStatus.BAD_REQUEST, "La fecha y hora de salida son obligatorias");
+                var propuesta = new SalidaProgramada();
+                propuesta.setEsDemo(datos.esDemo());
+                propuesta.setFecha(LocalDate.parse(fila.fecha()));
+                propuesta.setHoraSalida(LocalTime.parse(fila.horaSalida()));
+                var tour = new Tour();
+                tour.setId(datos.tourId());
+                propuesta.setTour(tour);
+                var barco = new Embarcacion();
+                barco.setId(fila.embarcacionId());
+                propuesta.setEmbarcacion(barco);
+                var operador = new Usuario();
+                operador.setId(fila.operadorId());
+                propuesta.setOperador(operador);
+                propuestas.add(propuesta);
+            } catch (DateTimeException ex) {
+                throw new SalidaLoteException(HttpStatus.BAD_REQUEST, numero, "Fecha u hora inválida. Usa YYYY-MM-DD y HH:mm");
+            } catch (ResponseStatusException ex) {
+                throw errorDeFila(numero, ex);
+            }
+        }
+        for (Long id : propuestas.stream().map(s -> s.getEmbarcacion().getId()).distinct().sorted().toList()) {
+            int fila = primeraFilaConRecurso(propuestas, id, true);
+            try {
+                embarcaciones.bloquearPorId(id).orElseThrow(() ->
+                        new SalidaLoteException(HttpStatus.NOT_FOUND, fila, "La embarcación indicada no existe"));
+            } catch (org.springframework.dao.DataAccessException ex) {
+                throw conflictoConcurrente(fila);
+            }
+        }
+        for (Long id : propuestas.stream().map(s -> s.getOperador().getId()).distinct().sorted().toList()) {
+            int fila = primeraFilaConRecurso(propuestas, id, false);
+            try {
+                usuarios.bloquearPorId(id).orElseThrow(() ->
+                        new SalidaLoteException(HttpStatus.NOT_FOUND, fila, "El operador indicado no existe"));
+            } catch (org.springframework.dao.DataAccessException ex) {
+                throw conflictoConcurrente(fila);
+            }
+        }
+        var preparadas = new java.util.ArrayList<SalidaProgramada>();
+        for (int i = 0; i < propuestas.size(); i++) {
+            var propuesta = propuestas.get(i);
+            try {
+                // La misma preparación individual decide esDemo desde el estado del servidor.
+                // El filtro de modo demo mantiene ese estado estable hasta finalizar la transacción.
+                prepararCreacion(propuesta);
+                if (!propuesta.isEsDemo()) for (boolean barco : List.of(true, false)) {
+                    var mismas = preparadas.stream().filter(otra -> barco
+                            ? otra.getEmbarcacion().getId().equals(propuesta.getEmbarcacion().getId())
+                            : otra.getOperador().getId().equals(propuesta.getOperador().getId())).toList();
+                    var conflicto = buscarSolapamiento(propuesta, mismas, null, barco);
+                    if (conflicto != null) throw new SalidaLoteException(HttpStatus.CONFLICT, i + 1,
+                            "La " + (barco ? "embarcación" : "asignación del operador") + " se solapa con la fila "
+                                    + (preparadas.indexOf(conflicto) + 1) + (barco ? "; incluye 60 minutos adicionales de ocupación" : ""));
+                }
+                preparadas.add(propuesta);
+            } catch (ResponseStatusException ex) {
+                throw errorDeFila(i + 1, ex);
+            } catch (org.springframework.dao.DataAccessException ex) {
+                throw conflictoConcurrente(i + 1);
+            }
+        }
+        for (int i = 0; i < preparadas.size(); i++) {
+            try {
+                validarAnticipacionCreacion(preparadas.get(i));
+                salidas.saveAndFlush(preparadas.get(i));
+            } catch (ResponseStatusException ex) {
+                throw errorDeFila(i + 1, ex);
+            } catch (org.springframework.dao.DataAccessException ex) {
+                throw conflictoConcurrente(i + 1);
+            }
+        }
+        // Todos los bloqueos permanecen hasta el commit. Una excepción Runtime revierte todo el lote.
+        var demos = preparadas.stream().filter(SalidaProgramada::isEsDemo).map(SalidaProgramada::getId).toList();
+        if (!demos.isEmpty()) eventos.publishEvent(new SalidasDemoModificadas(demos));
+        return preparadas;
+    }
+
+    private int primeraFilaConRecurso(List<SalidaProgramada> propuestas, Long id, boolean barco) {
+        for (int i = 0; i < propuestas.size(); i++) {
+            Long recurso = barco ? propuestas.get(i).getEmbarcacion().getId() : propuestas.get(i).getOperador().getId();
+            if (id.equals(recurso)) return i + 1;
+        }
+        throw new IllegalStateException("Recurso ajeno al lote");
+    }
+
+    private SalidaLoteException errorDeFila(int fila, ResponseStatusException error) {
+        return new SalidaLoteException(HttpStatus.valueOf(error.getStatusCode().value()), fila,
+                error.getStatusCode().is5xxServerError() || error.getReason() == null
+                        ? "No se pudo validar la salida" : error.getReason());
+    }
+
+    private SalidaLoteException conflictoConcurrente(int fila) {
+        return new SalidaLoteException(HttpStatus.CONFLICT, fila,
+                "No se pudo confirmar la disponibilidad del recurso. Actualiza la consulta e inténtalo nuevamente");
     }
 
     @Transactional
@@ -188,6 +373,7 @@ public class SalidaProgramadaService {
         existente.setEmbarcacion(datos.getEmbarcacion());
         existente.setOperador(datos.getOperador());
         var guardada = salidas.saveAndFlush(existente);
+        avisarCambioDemo(guardada);
         if (!guardada.isEsDemo() && (cambiaHorario || cambiaEmbarcacion)) {
             var afectadas = reservas.findBySalidaIdOrderByIdAsc(id).stream().filter(this::reservaActiva).toList();
             if (cambiaHorario) afectadas.forEach(r -> r.habilitarCancelacionPorReprogramacion(nueva));
@@ -207,7 +393,9 @@ public class SalidaProgramadaService {
 
     @Transactional
     public void eliminar(Long id) {
-        salidas.delete(bloquearSinReservas(id));
+        var salida = bloquearSinReservas(id);
+        salidas.delete(salida);
+        avisarCambioDemo(salida);
         salidas.flush();
     }
 
@@ -243,6 +431,7 @@ public class SalidaProgramadaService {
         salida.setCuposDisponibles(Math.toIntExact(propuesta.getEmbarcacion().getCapacidad() - pasajeros));
         salida.registrarCambioEmbarcacion(anterior, embarcacionId, motivo, LocalDateTime.now(ZONA));
         var guardada = salidas.saveAndFlush(salida);
+        avisarCambioDemo(guardada);
         if (!guardada.isEsDemo()) {
             var afectadas = reservas.findBySalidaIdOrderByIdAsc(id).stream().filter(this::reservaActiva).toList();
             notificarClientes(afectadas, "EMBARCACION_CAMBIADA:" + id + ":" + java.util.UUID.randomUUID(),
@@ -364,6 +553,7 @@ public class SalidaProgramadaService {
             salida.setFinReal(LocalDateTime.now(ZONA));
         salida.setEstado(destino);
         var guardada = salidas.saveAndFlush(salida);
+        avisarCambioDemo(guardada);
         if (!guardada.isEsDemo()) {
             // Orden único de destinatarios para evitar bloqueos cruzados entre salidas.
             if (destino == EstadoSalida.CANCELADA) {
@@ -458,14 +648,24 @@ public class SalidaProgramadaService {
     private void validarRecursos(SalidaProgramada salida) {
         if (!Boolean.TRUE.equals(salida.getTour().getActivo()))
             throw error(HttpStatus.CONFLICT, "El tour debe estar activo");
-        if (!Boolean.TRUE.equals(salida.getEmbarcacion().getActivo()))
-            throw error(HttpStatus.CONFLICT, "La embarcación debe estar activa");
-        Integer capacidad = salida.getEmbarcacion().getCapacidad();
-        if (capacidad == null || capacidad < 1 || capacidad > 100)
-            throw error(HttpStatus.CONFLICT, "La embarcación debe tener una capacidad entre 1 y 100");
-        Integer duracion = salida.getTour().getDuracionMinutos();
+        String motivo = motivoEmbarcacionNoOperativa(salida.getEmbarcacion());
+        if (motivo != null) throw error(HttpStatus.CONFLICT, motivo);
+        validarTour(salida.getTour());
+    }
+
+    private void validarTour(Tour tour) {
+        if (!Boolean.TRUE.equals(tour.getActivo()))
+            throw error(HttpStatus.CONFLICT, "El tour debe estar activo");
+        Integer duracion = tour.getDuracionMinutos();
         if (duracion == null || duracion <= 0)
             throw error(HttpStatus.CONFLICT, "El tour debe tener una duración válida");
+    }
+
+    private String motivoEmbarcacionNoOperativa(Embarcacion embarcacion) {
+        if (!Boolean.TRUE.equals(embarcacion.getActivo())) return "La embarcación debe estar activa";
+        Integer capacidad = embarcacion.getCapacidad();
+        return capacidad == null || capacidad < 1 || capacidad > 100
+                ? "La embarcación debe tener una capacidad entre 1 y 100" : null;
     }
 
     private void validarOcupacion(SalidaProgramada salida) {
@@ -483,16 +683,34 @@ public class SalidaProgramadaService {
 
     private void validarSolapamientos(SalidaProgramada salida, Long excluirId, boolean bypassDemo) {
         if (bypassDemo) { modoDemo.exigirActivo(); return; }
+        var conflicto = buscarSolapamiento(salida,
+                salidas.findByEmbarcacionIdOrderByFechaAscHoraSalidaAsc(salida.getEmbarcacion().getId()), excluirId, true);
+        if (conflicto != null) throw error(HttpStatus.CONFLICT, motivoConflictoEmbarcacion(conflicto));
+    }
+
+    private SalidaProgramada buscarSolapamiento(SalidaProgramada salida, List<SalidaProgramada> candidatas,
+            Long excluirId, boolean embarcacion) {
         var inicio = inicio(salida);
-        var fin = finOperativo(salida);
+        var fin = embarcacion ? finOperativo(salida) : fin(salida);
         // Se incluyen días adyacentes: un recorrido puede cruzar medianoche.
-        for (var otra : salidas.findByEmbarcacionIdOrderByFechaAscHoraSalidaAsc(salida.getEmbarcacion().getId())) {
-            if (otra.getId().equals(excluirId) || (otra.getEstado() == EstadoSalida.CANCELADA || otra.getEstado() == EstadoSalida.NO_REALIZADA)) continue;
-            if (inicio.isBefore(finOperativo(otra)) && inicio(otra).isBefore(fin))
-                throw error(HttpStatus.CONFLICT, "Conflicto con la salida " + otra.getId()
-                        + ": la embarcación requiere 60 minutos de buffer después de cada tour."
-                        + " Su intervalo ocupado termina el " + finOperativo(otra) + " (America/Lima)");
+        for (var otra : candidatas) {
+            if ((excluirId != null && excluirId.equals(otra.getId()))
+                    || otra.getEstado() == EstadoSalida.CANCELADA || otra.getEstado() == EstadoSalida.NO_REALIZADA) continue;
+            if (inicio.isBefore(embarcacion ? finOperativo(otra) : fin(otra)) && inicio(otra).isBefore(fin))
+                return otra;
         }
+        return null;
+    }
+
+    private String motivoConflictoEmbarcacion(SalidaProgramada otra) {
+        return "Conflicto con la salida " + otra.getId()
+                + ": la embarcación requiere 60 minutos de buffer después de cada tour."
+                + " Su intervalo ocupado termina el " + finOperativo(otra) + " (America/Lima)";
+    }
+
+    private String motivoConflictoOperador(SalidaProgramada otra) {
+        return "El operador tiene un solapamiento con la salida "
+                + otra.getId() + "; su tour termina el " + fin(otra) + " (America/Lima)";
     }
 
     private void asignarOperador(SalidaProgramada salida, Long excluirId) {
@@ -510,14 +728,10 @@ public class SalidaProgramadaService {
             throw error(HttpStatus.BAD_REQUEST, "El usuario responsable debe tener rol OPERADOR");
         if (!operador.isActivo())
             throw error(HttpStatus.CONFLICT, "El operador responsable debe estar activo");
-        var inicio = inicio(salida);
-        var fin = fin(salida);
-        for (var otra : salidas.findByOperador_IdOrderByFechaAscHoraSalidaAsc(operador.getId())) {
-            if (otra.getId().equals(excluirId) || otra.getEstado() == EstadoSalida.CANCELADA
-                    || otra.getEstado() == EstadoSalida.NO_REALIZADA) continue;
-            if (!bypassDemo && inicio.isBefore(fin(otra)) && inicio(otra).isBefore(fin))
-                throw error(HttpStatus.CONFLICT, "El operador tiene un solapamiento con la salida "
-                        + otra.getId() + "; su tour termina el " + fin(otra) + " (America/Lima)");
+        if (!bypassDemo) {
+            var conflicto = buscarSolapamiento(salida,
+                    salidas.findByOperador_IdOrderByFechaAscHoraSalidaAsc(operador.getId()), excluirId, false);
+            if (conflicto != null) throw error(HttpStatus.CONFLICT, motivoConflictoOperador(conflicto));
         }
         salida.setOperador(operador);
     }
@@ -549,6 +763,16 @@ public class SalidaProgramadaService {
     }
 
     private void validarDatos(SalidaProgramada salida, boolean creacion, boolean bypassDemo) {
+        validarHorario(salida, bypassDemo);
+        if (!creacion && (salida.getCuposDisponibles() == null || salida.getCuposDisponibles() < 0 || salida.getCuposDisponibles() > 100))
+            throw error(HttpStatus.BAD_REQUEST, "Los cupos deben estar entre 0 y 100");
+        if (salida.getTour() == null || salida.getEmbarcacion() == null)
+            throw error(HttpStatus.BAD_REQUEST, "El tour y la embarcación son obligatorios");
+        validarId(salida.getTour().getId());
+        validarId(salida.getEmbarcacion().getId());
+    }
+
+    private void validarHorario(SalidaProgramada salida, boolean bypassDemo) {
         if (bypassDemo) modoDemo.exigirActivo();
         if (salida == null || salida.getFecha() == null || salida.getHoraSalida() == null)
             throw error(HttpStatus.BAD_REQUEST, "La fecha y hora de salida son obligatorias");
@@ -558,17 +782,19 @@ public class SalidaProgramadaService {
             throw error(HttpStatus.BAD_REQUEST, "La hora de inicio debe estar entre 06:00 y 19:00 (America/Lima)");
         if (!bypassDemo && !inicio(salida).isAfter(LocalDateTime.now(ZONA)))
             throw error(HttpStatus.BAD_REQUEST, "La fecha y hora deben ser futuras en America/Lima");
-        if (!creacion && (salida.getCuposDisponibles() == null || salida.getCuposDisponibles() < 0 || salida.getCuposDisponibles() > 100))
-            throw error(HttpStatus.BAD_REQUEST, "Los cupos deben estar entre 0 y 100");
-        if (salida.getTour() == null || salida.getEmbarcacion() == null)
-            throw error(HttpStatus.BAD_REQUEST, "El tour y la embarcación son obligatorios");
-        validarId(salida.getTour().getId());
-        validarId(salida.getEmbarcacion().getId());
     }
 
     private void validarAnticipacionCreacion(SalidaProgramada salida) {
+        validarAnticipacionCreacion(salida, salida.isEsDemo());
+    }
+
+    private void avisarCambioDemo(SalidaProgramada salida) {
+        if (salida.isEsDemo()) eventos.publishEvent(new SalidasDemoModificadas(List.of(salida.getId())));
+    }
+
+    private void validarAnticipacionCreacion(SalidaProgramada salida, boolean bypassDemo) {
         // No usar validarDatos(creacion): cambiarEmbarcacion también lo invoca con true.
-        if (!salida.isEsDemo() && inicio(salida).isBefore(LocalDateTime.now(ZONA).plusHours(24)))
+        if (!bypassDemo && inicio(salida).isBefore(LocalDateTime.now(ZONA).plusHours(24)))
             throw error(HttpStatus.BAD_REQUEST, "Las salidas normales deben crearse con al menos 24 horas de anticipación (America/Lima)");
     }
 

@@ -154,7 +154,7 @@ export class ReservarComponent {
     }
 
     this.aviso.set(
-      'El siguiente paso aún no está disponible. No se ha creado ninguna reserva ni realizado ningún cobro.'
+      'No pudimos continuar con la reserva. Selecciona la experiencia desde Tours.'
     );
   }
 }

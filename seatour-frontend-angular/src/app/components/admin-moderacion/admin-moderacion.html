@@ -1,0 +1,261 @@
+<section class="min-h-full min-w-0 max-w-full bg-slate-50">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-3">
+      <h1 tabindex="-1" class="text-xl font-bold tracking-tight text-slate-900">Moderación</h1>
+      <span role="status" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
+        title="Pendientes globales: abiertos + en revisión, independientemente de los filtros"
+        [attr.aria-busy]="cargandoIndicadores()">
+        @if (indicadores(); as datos) { {{ datos.pendientesAtencion }} pendientes }
+        @else { {{ cargandoIndicadores() ? 'Cargando pendientes…' : 'Pendientes no disponibles' }} }
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+    <button type="button" (click)="actualizar()" [disabled]="cargando() || cargandoIndicadores()"
+      class="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1" /></svg>
+      Actualizar
+    </button>
+    <div #grupoVistas class="relative" (focusout)="focoFueraVistas($event)">
+      <button #controlVistas type="button" aria-haspopup="menu" aria-controls="moderacion-vistas"
+        [attr.aria-expanded]="menuAbierto()" (click)="menuAbierto() ? cerrarVistas() : menuAbierto.set(true)"
+        class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
+        Vistas <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      @if (menuAbierto()) {
+        <div #menuVistas id="moderacion-vistas" role="menu" aria-label="Vistas de moderación" (keydown)="tecladoVistas($event)"
+          class="absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          @for (vista of vistas; track vista.valor) {
+            <button type="button" role="menuitemradio" [attr.aria-checked]="vistaActiva() === vista.valor"
+              (click)="seleccionarVista(vista.valor)" [class.vista-activa]="vistaActiva() === vista.valor"
+              class="vista-opcion flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-500">
+              {{ vista.etiqueta }} @if (vistaActiva() === vista.valor) { <span aria-hidden="true">✓</span> }
+            </button>
+          }
+          <div role="separator" class="my-1 border-t border-slate-100"></div>
+          <button type="button" role="menuitem" aria-haspopup="dialog" (click)="abrirEstadisticas()"
+            class="flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-500">Reporte de moderación</button>
+        </div>
+      }
+    </div>
+    </div>
+  </div>
+  @if (errorIndicadores() && !estadisticasAbiertas()) {
+    <div role="alert" class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+      <p>{{ errorIndicadores() }}</p>
+      <button type="button" (click)="cargarIndicadores()" class="rounded px-2 py-1 font-semibold underline focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar pendientes</button>
+    </div>
+  }
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" [attr.aria-busy]="cargando()">
+    <form (ngSubmit)="aplicarFiltros()" class="border-b border-slate-200 p-3">
+      <div class="moderacion-filtros-basicos grid min-w-0 gap-2">
+        <div class="min-w-0">
+          <label for="moderacion-estado" class="mb-1 block text-xs font-medium text-slate-600">Estado</label>
+          <select id="moderacion-estado" name="estado" [ngModel]="estado()" (ngModelChange)="cambiarEstado($event)" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100">
+            @for (opcion of estados; track opcion.valor) { <option [value]="opcion.valor">{{ opcion.etiqueta }}</option> }
+          </select>
+        </div>
+        <div class="min-w-0">
+          <label for="moderacion-tipo" class="mb-1 block text-xs font-medium text-slate-600">Tipo de contenido</label>
+          <select id="moderacion-tipo" name="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100">
+            <option value="">Todos los tipos</option>
+            @for (opcion of tipos; track opcion.valor) { <option [value]="opcion.valor">{{ opcion.etiqueta }}</option> }
+          </select>
+        </div>
+        <div class="moderacion-filtros-acciones flex items-end justify-end gap-2">
+          <button type="submit" class="h-10 rounded-lg bg-sky-600 px-3 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Aplicar filtros</button>
+          <button type="button" (click)="limpiarFiltros()" class="h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">Limpiar</button>
+        </div>
+      </div>
+      <details class="mt-2" [open]="avanzadosAbiertos()" (toggle)="alternarAvanzados($event)">
+        <summary class="cursor-pointer rounded py-1 text-xs font-semibold text-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">
+          Filtros avanzados
+          @if (avanzadosAplicados()) { <span class="font-normal text-slate-500"> · {{ avanzadosAplicados() }} valores aplicados</span> }
+          @if (avanzadosPendientes()) { <span class="font-normal text-amber-700"> · Cambios sin aplicar</span> }
+        </summary>
+        <div class="moderacion-filtros-avanzados mt-2 grid min-w-0 gap-2">
+          <div class="min-w-0">
+            <label for="moderacion-origen" class="mb-1 block text-xs font-medium text-slate-600">Origen de actividad</label>
+            <select id="moderacion-origen" name="origen" [ngModel]="origen()" (ngModelChange)="origen.set($event)" aria-describedby="moderacion-filtros-ayuda" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100">
+              <option value="">Todos los orígenes</option>
+              @for (opcion of origenes; track opcion.valor) { <option [value]="opcion.valor">{{ opcion.etiqueta }}</option> }
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="moderacion-desde" class="mb-1 block text-xs font-medium text-slate-600">Actualizado desde</label>
+            <input id="moderacion-desde" type="date" name="desde" min="0001-01-01" max="9999-12-31" [ngModel]="desdeFecha()" (ngModelChange)="desdeFecha.set($event)" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" />
+          </div>
+          <div class="min-w-0">
+            <label for="moderacion-hasta" class="mb-1 block text-xs font-medium text-slate-600">Actualizado hasta</label>
+            <input id="moderacion-hasta" type="date" name="hasta" min="0001-01-01" max="9999-12-31" [ngModel]="hastaFecha()" (ngModelChange)="hastaFecha.set($event)" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100" />
+          </div>
+        </div>
+        <p id="moderacion-filtros-ayuda" class="mt-2 text-xs text-slate-500">Origen: actividad de la revisión actual; puede haber varios orígenes. Fechas: última actualización, días completos en horario de Perú.</p>
+      </details>
+      @if (errorFiltros()) { <p role="alert" class="mt-2 text-xs text-red-700">{{ errorFiltros() }}</p> }
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        @if (resultado(); as datos) { <p role="status" class="text-slate-500">{{ datos.total }} incidentes{{ hayFiltros() ? ' con los filtros aplicados' : ' en total' }}</p> }
+        @if (filtrosPendientes()) { <p role="status" class="text-sky-700">Hay cambios sin aplicar.</p> }
+      </div>
+    </form>
+
+    @if (cargando()) {
+      <div class="flex min-h-40 flex-col items-center justify-center gap-2 p-4 text-sm text-slate-500" role="status">
+        <span class="h-6 w-6 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600" aria-hidden="true"></span>Cargando incidentes...
+      </div>
+    } @else if (error()) {
+      <div class="flex min-h-40 flex-col items-center justify-center gap-2 p-4 text-center" role="alert">
+        <p class="text-sm font-semibold text-slate-900">No se pudieron cargar los incidentes</p>
+        <p class="max-w-md text-sm text-slate-500">{{ error() }}</p>
+        <button type="button" (click)="actualizar()" class="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar</button>
+      </div>
+    } @else if (incidentes().length === 0) {
+      <div class="flex min-h-40 flex-col items-center justify-center gap-2 p-4 text-center" role="status">
+        <p class="text-sm font-semibold text-slate-900">No hay incidentes{{ hayFiltros() ? ' con los filtros aplicados' : '' }}</p>
+        <p class="text-sm text-slate-500">{{ hayFiltros() ? 'Cambia o limpia los filtros para consultar otros incidentes.' : 'Los incidentes registrados aparecerán aquí.' }}</p>
+      </div>
+    } @else {
+      <div class="moderacion-tabla">
+        <table class="w-full table-fixed text-left text-sm">
+          <caption class="sr-only">Incidentes de Experiencias. Fechas en horario de Perú.</caption>
+          <colgroup><col class="w-[42%]" /><col class="w-[24%]" /><col class="w-[22%]" /><col class="w-[12%]" /></colgroup>
+          <thead class="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500">
+            <tr><th scope="col" class="py-2 font-semibold">Contenido</th><th scope="col" class="py-2 font-semibold">Motivo</th><th scope="col" class="py-2 font-semibold">Estado</th><th scope="col" class="py-2 font-semibold">Acción</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (incidente of incidentes(); track incidente.id) {
+              <tr class="transition hover:bg-slate-50/70">
+                <td class="py-2.5"><ng-container [ngTemplateOutlet]="contenido" [ngTemplateOutletContext]="{ $implicit: incidente }" /></td>
+                <td class="py-2.5"><ng-container [ngTemplateOutlet]="motivoIncidente" [ngTemplateOutletContext]="{ $implicit: incidente }" /></td>
+                <td class="py-2.5"><ng-container [ngTemplateOutlet]="estadoIncidente" [ngTemplateOutletContext]="{ $implicit: incidente }" /></td>
+                <td class="py-2.5"><ng-container [ngTemplateOutlet]="accesoDetalle" [ngTemplateOutletContext]="{ $implicit: incidente }" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="moderacion-tarjetas grid gap-2 p-3">
+        @for (incidente of incidentes(); track incidente.id) {
+          <article class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3">
+            <div class="min-w-0"><ng-container [ngTemplateOutlet]="contenido" [ngTemplateOutletContext]="{ $implicit: incidente }" /></div>
+            <div class="moderacion-tarjeta-estados mt-3" aria-label="Estado del incidente y del contenido">
+              <ng-container [ngTemplateOutlet]="estadoIncidente" [ngTemplateOutletContext]="{ $implicit: incidente }" />
+            </div>
+            <div class="my-2 text-xs"><ng-container [ngTemplateOutlet]="motivoIncidente" [ngTemplateOutletContext]="{ $implicit: incidente }" /></div>
+            <div class="mt-auto border-t border-slate-100 pt-2"><ng-container [ngTemplateOutlet]="accesoDetalle" [ngTemplateOutletContext]="{ $implicit: incidente }" /></div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (resultado(); as datos) {
+      <nav aria-label="Paginación de incidentes" class="moderacion-paginacion flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-3">
+        <p class="text-xs text-slate-500">{{ desde() }}–{{ hasta() }} de {{ datos.total }} · Página {{ datos.pagina + 1 }} de {{ paginas() }}</p>
+        <div class="flex gap-2">
+          <button type="button" (click)="cambiarPagina(-1)" [disabled]="cargando() || paginas() <= 1 || datos.pagina === 0" class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Anterior</button>
+          <button type="button" (click)="cambiarPagina(1)" [disabled]="cargando() || paginas() <= 1 || !datos.haySiguiente || datos.pagina + 1 >= paginas()" class="h-9 rounded-lg bg-sky-600 px-3 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Siguiente</button>
+        </div>
+      </nav>
+    }
+  </div>
+  <dialog #dialogoEstadisticas aria-labelledby="moderacion-estadisticas-titulo"
+    (cancel)="$event.preventDefault(); cerrarEstadisticas()"
+    class="estadisticas-dialogo fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm">
+    <div class="p-5">
+      <h2 id="moderacion-estadisticas-titulo" class="text-lg font-bold">Reporte de moderación</h2>
+      <p class="mt-1 text-xs text-slate-500">Indicadores globales, independientes de los filtros de la bandeja.</p>
+      <div class="mt-4" [attr.aria-busy]="cargandoIndicadores()">
+        @if (cargandoIndicadores()) {
+          <p role="status" class="py-5 text-center text-sm text-slate-500">Cargando estadísticas…</p>
+        } @else if (errorIndicadores()) {
+          <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <p>{{ errorIndicadores() }}</p>
+            <button type="button" (click)="cargarIndicadores()" class="mt-2 rounded px-2 py-1 font-semibold underline focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar</button>
+          </div>
+        } @else if (indicadores()) {
+          <dl class="grid grid-cols-2 gap-3">
+            @for (tarjeta of tarjetasIndicadores(); track tarjeta.titulo) {
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <dt class="text-xs font-medium text-slate-500">{{ tarjeta.titulo }}</dt>
+                <dd class="mt-1 text-2xl font-bold" [ngClass]="tarjeta.clase">{{ tarjeta.valor }}</dd>
+              </div>
+            }
+          </dl>
+          @if (indicadores()?.reporte; as reporte) {
+            <p class="mt-4 text-xs text-slate-500">Consultado: {{ reporte.consultadoEn | date:'dd/MM/yyyy HH:mm':'-0500' }} (Lima). Histórico completo; incluye distintas versiones y políticas.</p>
+            <dl class="mt-3 grid grid-cols-2 gap-3">
+              @for (tarjeta of resumenReporte(); track tarjeta.titulo) {
+                <div class="rounded-xl border border-slate-200 p-3">
+                  <dt class="text-xs text-slate-600">{{ tarjeta.titulo }}</dt>
+                  <dd class="mt-1 text-xl font-bold">{{ tarjeta.valor | number }}</dd>
+                </div>
+              }
+            </dl>
+            <h3 class="mt-5 text-sm font-semibold">Análisis y decisiones registradas</h3>
+            <p class="mt-1 text-xs text-slate-500">Cada fila cuenta evaluaciones, no personas ni contenidos únicos. Una infracción señalada por IA no acredita un bloqueo ejecutado. Los pendientes, fallos y resultados obsoletos no son decisiones vigentes.</p>
+            <div class="mt-2 overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <caption class="sr-only">Evaluaciones por proveedor, estado y clasificación</caption>
+                <thead><tr class="border-b border-slate-200"><th scope="col" class="p-2">Proveedor</th><th scope="col" class="p-2">Estado</th><th scope="col" class="p-2">Clasificación</th><th scope="col" class="p-2 text-right">Cantidad</th></tr></thead>
+                <tbody>
+                  @for (fila of reporte.decisiones; track fila.proveedor + fila.estado + fila.decision) {
+                    <tr class="border-b border-slate-100"><td class="p-2">{{ fila.proveedor }}</td><td class="p-2">{{ etiquetaReporte(fila.estado) }}</td><td class="p-2">{{ etiquetaReporte(fila.decision) }}</td><td class="p-2 text-right">{{ fila.total | number }}</td></tr>
+                  } @empty { <tr><td colspan="4" class="p-2 text-slate-500">Sin evaluaciones registradas.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+            <h3 class="mt-5 text-sm font-semibold">Resoluciones de incidentes</h3>
+            <p class="mt-1 text-xs text-slate-500">Incidentes actualmente cerrados, automáticamente o por un moderador, según su resolución registrada. Las revisiones anteriores se conservan en auditoría.</p>
+            <ul class="mt-2 divide-y divide-slate-100 text-xs">
+              @for (fila of reporte.resoluciones; track fila.resolucion) {
+                <li class="flex justify-between gap-3 py-2"><span>{{ etiquetaResolucion(fila.resolucion) }}</span><strong>{{ fila.total | number }}</strong></li>
+              } @empty { <li class="py-2 text-slate-500">Sin resoluciones registradas en incidentes cerrados.</li> }
+            </ul>
+            <h3 class="mt-5 text-sm font-semibold">Motivos y contexto detectados</h3>
+            <p class="mt-1 text-xs text-slate-500">OpenAI: categorías marcadas, incluidas evidencias históricas. Groq: categorías de análisis completados, también legítimos. Son señales del modelo, no infracciones confirmadas por un moderador; una evaluación puede aportar varias categorías.</p>
+            <ul class="mt-2 divide-y divide-slate-100 text-xs">
+              @for (fila of reporte.motivos; track fila.proveedor + fila.categoria) {
+                <li class="flex justify-between gap-3 py-2"><span>{{ fila.proveedor }} · {{ etiquetaReporte(fila.categoria) }}</span><strong>{{ fila.total | number }}</strong></li>
+              } @empty { <li class="py-2 text-slate-500">Sin categorías registradas para este resumen.</li> }
+            </ul>
+            <h3 class="mt-5 text-sm font-semibold">Acciones acreditadas en auditoría</h3>
+            <p class="mt-1 text-xs text-slate-500">Conteo de eventos por origen; no representa la visibilidad actual. Las denuncias cuentan registros aceptados, sin duplicados. Las ocultaciones manuales incluyen medidas temporales y no confirman por sí solas una infracción. Los retiros definitivos se registran al cerrar el incidente; no suman otra ocultación. Las restauraciones incluyen liberaciones preventivas y las intervenciones manuales incluyen consultas de evidencia.</p>
+            <ul class="mt-2 divide-y divide-slate-100 text-xs">
+              @for (fila of reporte.acciones; track fila.origen + fila.accion) {
+                <li class="flex justify-between gap-3 py-2"><span>{{ origenComprensible(fila.origen) }} · {{ accionReporte(fila.origen, fila.accion) }}</span><strong>{{ fila.total | number }}</strong></li>
+              } @empty { <li class="py-2 text-slate-500">Sin eventos de auditoría registrados.</li> }
+            </ul>
+            <p class="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Abre un incidente para consultar sus motivos, análisis, resolución e historial con fecha y responsable. Este reporte es solo de consulta.</p>
+          } @else {
+            <p class="mt-3 text-xs text-slate-500">El resumen de IA y auditoría no está disponible en esta respuesta.</p>
+          }
+        }
+      </div>
+    </div>
+    <div class="flex justify-end border-t border-slate-100 px-5 py-3">
+      <button type="button" autofocus (click)="cerrarEstadisticas()" class="min-h-10 rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Cerrar</button>
+    </div>
+  </dialog>
+</section>
+
+<ng-template #contenido let-incidente>
+  <a data-incidente-enlace [routerLink]="['/app/admin/moderacion', incidente.id]" [queryParams]="parametrosBandeja()"
+    class="moderacion-identidad block rounded text-sm font-semibold text-slate-900 hover:text-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100"
+    [attr.title]="etiquetaTipo(incidente.tipoContenido) + ' · ' + incidente.contenido.autorNombre + ': ' + (incidente.contenido.extracto || 'Sin texto disponible')"
+    [attr.aria-label]="'Ver ' + etiquetaTipo(incidente.tipoContenido) + ' de ' + incidente.contenido.autorNombre + ': ' + (incidente.contenido.extracto || 'Sin texto disponible')">{{ etiquetaTipo(incidente.tipoContenido) }} · {{ incidente.contenido.autorNombre }}</a>
+  <p class="moderacion-extracto mt-0.5 text-sm text-slate-700" [attr.title]="incidente.contenido.extracto || 'Sin texto disponible'">{{ incidente.contenido.extracto || 'Sin texto disponible' }}</p>
+</ng-template>
+<ng-template #motivoIncidente let-incidente>
+  @if (incidente.denunciasCiclo > 0) {
+    <span class="text-xs font-medium text-slate-700">Denuncia de usuario</span>
+    <p class="mt-0.5 text-xs text-slate-500">{{ incidente.denunciasCiclo }} {{ incidente.denunciasCiclo === 1 ? 'denuncia' : 'denuncias' }}</p>
+  }
+  <p class="text-xs text-slate-500">Motivo concreto en el detalle.</p>
+</ng-template>
+<ng-template #estadoIncidente let-incidente>
+  <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold" [ngClass]="claseEstado(incidente.estado)">{{ estadoDelCaso(incidente) }}</span>
+  <p class="mt-1 text-xs text-slate-500">{{ visibilidadDelContenido(incidente) }}</p>
+</ng-template>
+<ng-template #accesoDetalle let-incidente>
+  <a data-incidente-enlace [routerLink]="['/app/admin/moderacion', incidente.id]" [queryParams]="parametrosBandeja()" [attr.aria-label]="'Ver ' + etiquetaTipo(incidente.tipoContenido) + ' de ' + incidente.contenido.autorNombre" class="inline-flex rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100">{{ incidente.estado === 'CERRADO' ? 'Ver detalle' : 'Revisar' }}</a>
+</ng-template>

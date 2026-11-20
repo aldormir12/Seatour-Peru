@@ -1,0 +1,40 @@
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    > section.hero { display: none; }
+
+    // Incluir los anchos 1001-1023px en la presentacion movil del CLIENTE.
+    .live-distribucion {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .live-cabecera-video > div {
+      flex-wrap: wrap;
+    }
+
+    .live-video-titulo {
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+    }
+
+    // Altura definida para el medio dinamico; contain ya lo aplica la logica
+    // existente. No intervenir en el elemento video ni en LiveChat.
+    .live-escenario:not(:fullscreen) {
+      min-height: 0;
+      height: min(56.25vw, 60dvh);
+    }
+
+    .live-reproductor {
+      position: absolute;
+      inset: 0;
+    }
+
+    .live-cabecera-video > button,
+    .live-escenario > button {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+  }
+}

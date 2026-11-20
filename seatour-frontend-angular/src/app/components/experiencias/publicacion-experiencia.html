@@ -1,0 +1,246 @@
+@if (!contextoPrivado() && publicacion().estadoPublicacionIA === 'PUBLICADO') {
+<div class="min-w-0 bg-white">
+  <!-- AUTOR Y EXPERIENCIA -->
+  <header class="flex items-start gap-3 px-4 pb-4 pt-5 sm:px-6">
+    <app-avatar-usuario [usuarioId]="publicacion().autorId" [nombre]="publicacion().autorNombre" [tamano]="40" />
+
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span class="truncate text-sm font-semibold text-slate-900">
+          {{ publicacion().autorNombre }}
+        </span>
+        @if (permisos.esAutor(publicacion().autorId)) { <span class="text-[10px] font-semibold text-emerald-700">Publicado</span> }
+
+        <!-- Reserva verificada por el backend -->
+        <span
+          class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+          title="Publicación vinculada a una excursión completada"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 12 3 3 5-6" />
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+          Verificado
+        </span>
+      </div>
+
+      <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        <button type="button"
+          (click)="consultaTour.abrir(publicacion().tourId)"
+          class="cursor-pointer font-medium text-sky-700 transition-colors hover:text-sky-900 hover:underline"
+        >
+          {{ publicacion().tourNombre }}
+        </button>
+
+        @if (publicacion().zonaMaritima) {
+          <span class="inline-flex items-center gap-1">
+            <svg
+              class="h-3.5 w-3.5 shrink-0 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {{ publicacion().zonaMaritima }}
+          </span>
+        }
+
+        <span class="h-1 w-1 rounded-full bg-slate-300"></span>
+
+        <time [attr.datetime]="publicacion().creadaEn" [title]="fechaPublicacion().completa">
+          {{ fechaPublicacion().texto }}
+        </time>
+      </div>
+    </div>
+
+    <app-reportar-experiencia [publicacionId]="publicacion().id" [autorId]="publicacion().autorId" />
+    <!-- Acciones del propietario -->
+    @if (puedeGestionar()) {
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          (click)="solicitarEdicion()"
+          class="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          aria-label="Editar publicación"
+          title="Editar publicación"
+        >
+          <svg
+            class="h-[18px] w-[18px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="solicitarEliminacion()"
+          class="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+          aria-label="Eliminar publicación"
+          title="Eliminar publicación"
+        >
+          <svg
+            class="h-[18px] w-[18px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" />
+          </svg>
+        </button>
+      </div>
+    }
+  </header>
+
+  <!-- FOTOGRAFÍAS -->
+  @if (publicacion().fotografias.length > 0) {
+    <div class="bg-[#EAF2F7]">
+      <app-carrusel-experiencia [fotografias]="publicacion().fotografias"
+        (meGustaSolicitado)="reaccion()?.dar()" />
+    </div>
+  } @else {
+    <div
+      class="flex min-h-40 items-center justify-center bg-gradient-to-br from-slate-50 to-sky-50 px-6 py-8"
+    >
+      <div class="text-center">
+        <svg
+          class="mx-auto h-7 w-7 text-sky-300"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 16c3-3 6-3 9 0s6 3 9 0M3 21c3-3 6-3 9 0s6 3 9 0" />
+          <path d="M12 3v8M9 7l3-4 3 4" />
+        </svg>
+        <p class="mt-2 text-xs text-slate-400">Un recuerdo de SeaTour</p>
+      </div>
+    </div>
+  }
+
+  <!-- INTERACCIONES Y CONTENIDO -->
+  <div class="px-4 pb-5 pt-4 sm:px-6">
+    <div class="publicacion-acciones flex items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+        <!-- El componente gestiona estado, permisos y petición HTTP -->
+        <app-me-gusta-experiencia
+          [publicacionId]="publicacion().id"
+          [total]="publicacion().meGusta"
+          [meGustaUsuario]="publicacion().meGustaUsuario"
+          (cambiado)="actualizarMeGusta($event)"
+        />
+
+        <a
+          [href]="'/experiencias/' + publicacion().id"
+          (click)="verComentarios($event)"
+          title="Ver comentarios"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+          [attr.aria-label]="'Ver ' + publicacion().comentarios + ' comentarios'"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.4-4.6a8 8 0 1 1 15.6-3.9Z" />
+          </svg>
+          <span class="font-medium">{{ publicacion().comentarios }}</span>
+        </a>
+        <button type="button" (click)="consultaTour.compartir(publicacion(), $event)"
+          title="Compartir experiencia" aria-label="Compartir experiencia" aria-haspopup="dialog"
+          [attr.aria-expanded]="consultaTour.compartirSeleccion()?.publicacion?.id === publicacion().id"
+          class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+          </svg>
+        </button>
+      </div>
+<button type="button" (click)="consultaTour.abrir(publicacion().tourId)"
+        title="Ver detalles del tour" aria-label="Ver detalles del tour"
+        class="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
+        </svg>
+        Ver tour
+      </button>
+    </div>
+
+    <!-- DESCRIPCIÓN -->
+    <div class="mt-4">
+      <p #descripcion [id]="'descripcion-feed-' + publicacion().id"
+        [class.descripcion-contraida]="!descripcionExpandida()"
+        class="whitespace-pre-line break-words text-[14px] leading-[1.5] text-slate-700">
+        <span class="mr-1 font-semibold text-slate-900">
+          {{ publicacion().autorNombre }}
+        </span>
+        {{ publicacion().descripcion }}
+      </p>
+      @if (descripcionLarga()) {
+        <button type="button" (click)="alternarDescripcion()"
+          [attr.aria-expanded]="descripcionExpandida()"
+          [attr.aria-controls]="'descripcion-feed-' + publicacion().id"
+          class="mt-1 rounded text-xs font-semibold text-sky-700 hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+          {{ descripcionExpandida() ? 'Ver menos' : 'Ver más' }}
+        </button>
+      }
+    </div>
+
+    <!-- ACCESO A COMENTARIOS -->
+    @if (publicacion().comentarios > 0 && !mostrarComentarios()) {
+      <a
+        [href]="'/experiencias/' + publicacion().id"
+        (click)="verComentarios($event)"
+        class="mt-3 inline-flex text-sm text-slate-400 transition-colors hover:text-sky-700"
+      >
+        Ver los {{ publicacion().comentarios }} comentarios
+      </a>
+    }
+
+    <!-- COMENTARIOS COMPLETOS EN LA VISTA DE DETALLE -->
+    @if (mostrarComentarios()) {
+      <div class="mt-5 border-t border-slate-100 pt-5">
+        <app-comentarios-experiencia
+          [publicacionId]="publicacion().id"
+              [autorPublicacionId]="publicacion().autorId"
+          (cambioCantidad)="actualizarComentarios($event)"
+        />
+      </div>
+    }
+
+  </div>
+</div>
+}

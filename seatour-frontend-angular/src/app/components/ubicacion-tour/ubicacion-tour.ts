@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ZonaMaritimaTour } from '../../services/tours';
 import { ClimaTour } from './clima-tour';
+import { ETIQUETAS_ZONAS } from '../dashboard-cliente/zonas-maritimas';
 
 @Component({
   selector: 'app-ubicacion-tour',
@@ -11,7 +12,5 @@ import { ClimaTour } from './clima-tour';
 export class UbicacionTour {
   @Input() fechaHora: string | null | undefined;
   @Input() zonaMaritima: ZonaMaritimaTour | null | undefined;
-  readonly etiquetas: Record<ZonaMaritimaTour, string> = {
-    MANCORA: 'Máncora', LOS_ORGANOS: 'Los Órganos', CABO_BLANCO: 'Cabo Blanco', TALARA: 'Talara'
-  };
+  readonly etiquetas = ETIQUETAS_ZONAS;
 }

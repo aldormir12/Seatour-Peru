@@ -1,0 +1,17 @@
+// Encapsulado por Angular; no cambia el formulario ni sus validaciones.
+@media (width < 1024px) {
+  :host {
+    form {
+      &, > div, .grid > div { min-width: 0; }
+
+      input {
+        min-width: 0;
+        // Evita el zoom de enfoque de Safari en campos con texto de 14 px.
+        font-size: 16px;
+        scroll-margin-block: 24px;
+      }
+
+      label, p, [role='alert'] { overflow-wrap: anywhere; }
+    }
+  }
+}

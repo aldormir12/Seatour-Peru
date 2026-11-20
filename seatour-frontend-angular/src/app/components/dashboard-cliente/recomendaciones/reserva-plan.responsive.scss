@@ -1,0 +1,90 @@
+// Solo CLIENTE movil. Conservar el CSS, 100dvh y el scroll del dialogo.
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    .plan-checkout {
+      .plan-contenido {
+        box-sizing: border-box;
+        min-height: 0;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+      }
+
+      .plan-cuerpo {
+        scroll-padding-block: 1rem;
+        overscroll-behavior-y: contain;
+      }
+
+      .plan-pie {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .plan-pasajero {
+        flex-wrap: wrap;
+
+        > div:first-child {
+          flex: 1 1 9rem;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+      }
+
+      .plan-pasajero-controles {
+        > button,
+        > span {
+          flex-shrink: 0;
+        }
+      }
+
+      .plan-adicional > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .plan-fila {
+        flex-wrap: wrap;
+
+        > span,
+        > strong {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
+        > .plan-quitar {
+          flex-shrink: 0;
+        }
+      }
+
+      .plan-experiencia,
+      .plan-confirmacion,
+      .plan-ayuda,
+      .plan-error {
+        overflow-wrap: anywhere;
+      }
+
+      // Tambien tras confirmar: conservar el cierre y la cabecera sin comprimir.
+      .plan-cabecera,
+      .plan-cerrar {
+        flex-shrink: 0;
+      }
+
+      .plan-boton {
+        overflow-wrap: anywhere;
+      }
+
+      @media (height < 480px) {
+        .plan-contenido {
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior-y: contain;
+          scroll-padding-block: 1rem;
+        }
+
+        .plan-cuerpo {
+          flex: 0 0 auto;
+          overflow: visible;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,332 @@
+<section class="min-h-full min-w-0 max-w-full bg-slate-50 p-3">
+  @if (conflicto()) {
+    <p role="status" class="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{{ conflicto() }}</p>
+  }
+  @if (cargando()) {
+    <div class="flex min-h-40 items-center justify-center gap-2 text-sm text-slate-500" role="status">
+      <span class="h-6 w-6 animate-spin rounded-full border-4 border-slate-200 border-t-sky-600" aria-hidden="true"></span>Cargando incidente...
+    </div>
+  } @else if (error()) {
+    <div class="rounded-xl border border-red-200 bg-white p-3 text-sm" role="alert">
+      <p class="font-semibold text-slate-900">No se pudo cargar el incidente</p>
+      <p class="mt-1 text-slate-600">{{ error() }}</p>
+      <button type="button" (click)="cargar()" class="mt-3 rounded-lg bg-sky-600 px-3 py-2 font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Reintentar</button>
+    </div>
+  } @else if (detalle(); as datos) {
+    @let incidente = datos.incidente;
+    <article class="moderacion-contenido-principal">
+      <header>
+        <h3>{{ datos.autorNombre }}</h3>
+        <p>Señalado el {{ incidente.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</p>
+      </header>
+      <blockquote class="texto-contenido">{{ datos.contenidoActual || 'Este contenido no tiene texto disponible.' }}</blockquote>
+      @if (incidente.comentarioPadre; as padre) {
+        <div class="moderacion-contexto">
+          <p>En respuesta a {{ padre.autorNombre }}</p>
+          <p class="texto-contenido">{{ padre.extracto || 'Sin texto disponible' }}</p>
+        </div>
+      }
+      @if (incidente.tipoContenido !== 'PUBLICACION') {
+        <div class="moderacion-contexto-publicacion">
+          <p class="font-semibold">Publicación de {{ incidente.publicacionAsociada.autorNombre }}</p>
+          <p class="texto-contenido">{{ incidente.publicacionAsociada.extracto || 'Sin texto disponible' }}</p>
+          <button type="button" (click)="mostrarFotosContexto.set(!mostrarFotosContexto())" [attr.aria-expanded]="mostrarFotosContexto()" aria-controls="moderacion-fotos-contexto">
+            {{ mostrarFotosContexto() ? 'Cerrar fotografías' : 'Ver fotografías de la publicación' }}
+          </button>
+        </div>
+      }
+      <dl class="moderacion-resumen-caso">
+        <div><dt>Origen</dt><dd>{{ origenRevision() }}
+          @if (auditoria.cargando()) { <small>Consultando registros…</small> }
+          @else if (auditoria.error() || !auditoriaOrigenCompleta()) { <small>El origen se basa en los registros consultados; puede haber más páginas en el historial.</small> }
+        </dd></div>
+        @if (incidente.denunciasCiclo > 0) {
+          <div><dt>Motivo de denuncia</dt><dd>
+            @for (motivo of motivosDenunciados(); track motivo) { <span class="moderacion-motivo">{{ motivo }}</span> }
+            @if (!motivosDenunciados().length) { {{ denuncias.cargando() ? 'Consultando motivos…' : 'Motivo disponible en el historial de denuncias.' }} }
+          </dd></div>
+        }
+        <div><dt>Contenido actual</dt><dd>{{ visibilidadDelContenido(incidente) }}
+          @if (!incidente.visiblePublicamente && !incidente.oculto && !incidente.eliminado) {
+            <small>{{ estadoPreventivo(incidente.contenido.estadoPublicacionIA) }}. La visibilidad también depende de la publicación y la conversación asociadas.</small>
+          }
+        </dd></div>
+        @if (incidente.estado === 'CERRADO') {
+          <div><dt>Resolución vigente</dt><dd>{{ incidente.resolucion ? etiquetaResolucion(incidente.resolucion) : 'Sin resolución registrada' }}
+            @if (responsableResolucion(); as responsable) { <small>{{ responsable }}</small> }
+            @if (incidente.cerradaEn) { <small>{{ incidente.cerradaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</small> }
+          </dd></div>
+        }
+      </dl>
+    </article>
+
+    <div id="moderacion-fotos-contexto">
+      @if (incidente.tipoContenido === 'PUBLICACION' || mostrarFotosContexto()) {
+        <app-admin-moderacion-inspeccion [incidenteId]="incidente.id" [publicacionId]="incidente.publicacionId"
+          [versionIncidente]="incidente.version" [versionContenido]="incidente.versionContenido" />
+      }
+    </div>
+
+    <section class="moderacion-resumen-ia" aria-labelledby="resumen-automatico-titulo">
+      <h3 id="resumen-automatico-titulo">Qué encontró el análisis automático</h3>
+      @if (analisisPresentado(); as analisis) {
+        @if (analisis.sustentacion) { <p class="moderacion-subtitulo">Detección asociada a la sanción automática original</p> }
+        @else { <p class="moderacion-subtitulo">Último análisis disponible; no acredita por sí solo la sanción original.</p> }
+        <dl class="moderacion-hallazgos">
+          <div><dt>Detección</dt><dd>{{ ia.hallazgoOpenai(analisis.evaluacion) }}</dd></div>
+          @if (analisis.contextual; as contextual) {
+            <div><dt>Contexto</dt><dd>{{ ia.hallazgoGroq(contextual) }}</dd></div>
+          } @else if (analisis.evaluacion.tipo === 'IMAGEN') {
+            <div><dt>Contexto</dt><dd>Groq no interviene en el análisis de fotografías.</dd></div>
+          } @else { <div><dt>Contexto</dt><dd>Sin corroboración de Groq registrada en los análisis consultados.</dd></div> }
+        </dl>
+      } @else {
+        <p>{{ ia.cargandoIa() ? 'Consultando el análisis…' : ia.errorIa() ? 'No se pudo consultar el análisis. Puedes reintentar en el historial.' : 'Sin análisis disponible en los registros consultados.' }}</p>
+      }
+      <div class="moderacion-medida-original">
+        <h4>Medida automática original</h4>
+        @if (sancionAutomaticaOriginal(); as sancion) {
+          <p>SeaTour ocultó automáticamente el contenido el {{ sancion.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}.</p>
+          @if (cierreAutomaticoOriginal(); as cierre) {
+            <p>Cerró automáticamente el caso el {{ cierre.creadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}.</p>
+          }
+        } @else if (analisisPresentado(); as analisis) {
+          @if (analisis.evaluacion.aplicadaEn || analisis.contextual?.bloqueoAutomaticoAplicado) {
+            <p>SeaTour ejecutó una ocultación automática@if (analisis.evaluacion.aplicadaEn || analisis.contextual?.aplicadaEn; as fecha) { el {{ fecha | date:'dd/MM/yyyy HH:mm':'-0500' }} }. El cierre se puede consultar en los eventos del caso.</p>
+          } @else { <p>No consta una sanción automática ejecutada en los registros consultados.</p> }
+        } @else { <p>Consulta los eventos del caso para conocer las medidas registradas.</p> }
+        <small>Las intervenciones posteriores del moderador se muestran en el historial. La resolución vigente figura arriba.</small>
+      </div>
+    </section>
+    <details class="moderacion-historial-detallado">
+      <summary>Historial del caso</summary>
+      <p class="historial-ayuda">Del acontecimiento más antiguo al más reciente. Las páginas consultadas de cada origen se acumulan y ordenan por fecha e identificador; pueden quedar registros por consultar.</p>
+      <ol class="cronologia-caso cronologia-compacta" aria-label="Acciones relevantes del caso">
+        @for (registro of accionesRelevantes(); track registro.clave) {
+          <li>
+            <time [attr.datetime]="registro.fecha">{{ registro.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</time>
+            <p>{{ tituloRegistro(registro) }}</p>
+          </li>
+        } @empty { <li>Sin acciones disponibles en los registros consultados.</li> }
+      </ol>
+      <details class="historial-evidencia-secundaria">
+        <summary>Detalle técnico y evidencia histórica</summary>
+      <ol class="cronologia-caso" aria-label="Cronología del caso">
+        @for (registro of cronologia(); track registro.clave) {
+          <li>
+            <header class="cronologia-fecha">
+              <time [attr.datetime]="registro.fecha">{{ registro.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</time>
+              @if (registro.historico) { <span class="moderacion-motivo">Evidencia histórica</span> }
+            </header>
+            @if (registro.tipo === 'denuncia') {
+              <ng-container [ngTemplateOutlet]="registroDenuncia" [ngTemplateOutletContext]="{ $implicit: registro.denuncia }" />
+              <ng-container [ngTemplateOutlet]="evidencia" [ngTemplateOutletContext]="{ $implicit: registro.denuncia }" />
+            } @else if (registro.tipo === 'evento') {
+              <ng-container [ngTemplateOutlet]="registroEvento" [ngTemplateOutletContext]="{ $implicit: registro.evento }" />
+              <ng-container [ngTemplateOutlet]="evidencia" [ngTemplateOutletContext]="{ $implicit: registro.evento }" />
+            } @else if (registro.tipo === 'evaluacion') {
+              <h4 class="font-semibold">OpenAI · {{ registro.evaluacion.tipo === 'IMAGEN' ? 'Fotografía' : 'Texto' }}</h4>
+              <p>{{ ia.resumenComprensible(registro.evaluacion) }}</p>
+              <p class="text-xs text-slate-600">Decisión conservada: {{ ia.decision(registro.evaluacion.decision) }}</p>
+              <div>
+                @for (marcada of ia.categoriasMarcadas(registro.evaluacion); track marcada.categoria) {
+                  <span class="moderacion-motivo">{{ ia.categoria(marcada.categoria) }}</span>
+                } @empty { <p class="text-xs text-slate-500">Sin categorías señaladas registradas. La ausencia de señales no acredita aprobación.</p> }
+              </div>
+              @if (registro.evaluacion.aplicadaEn) {
+                <p class="text-xs text-slate-700">Bloqueo automático registrado el {{ registro.evaluacion.aplicadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}. Consulta los eventos posteriores para conocer correcciones.</p>
+              } @else if (registro.evaluacion.motivoNoAplicacion === 'RESOLUCION_ADMIN_VIGENTE') {
+                <p class="text-xs text-slate-700">No se aplicó esta medida automática: tenía prioridad una decisión del moderador.</p>
+              }
+              <details class="historial-referencia">
+                <summary>Registro original de OpenAI</summary>
+                <p>Evaluación #{{ registro.evaluacion.id }} · Estado: {{ registro.evaluacion.estado }} · Decisión: {{ registro.evaluacion.decision ?? 'Sin decisión' }}</p>
+                <p>Versión analizada: {{ registro.evaluacion.versionContenido }} · Política: {{ registro.evaluacion.politica }}</p>
+                <p>Motivo de no aplicación: {{ registro.evaluacion.motivoNoAplicacion ?? 'Sin motivo registrado' }}</p>
+                <p>Diagnóstico registrado: {{ registro.evaluacion.ultimoError ?? 'Sin diagnóstico de error' }}</p>
+                @for (categoria of registro.evaluacion.categorias; track categoria.categoria) {
+                  <p>{{ ia.categoria(categoria.categoria) }}: {{ categoria.marcada ? 'Señalada' : 'No señalada' }} · Puntuación original: {{ categoria.puntuacion }}</p>
+                }
+              </details>
+            } @else if (registro.tipo === 'contexto') {
+              <h4 class="font-semibold">Groq · Análisis de contexto</h4>
+              <p>{{ ia.contextoComprensible(registro.evaluacion, registro.contextual) }}</p>
+              <p class="text-xs text-slate-600">Decisión conservada: {{ ia.decision(registro.contextual.decisionContextual) }}</p>
+              @if (registro.contextual.categoria) { <span class="moderacion-motivo">{{ ia.categoria(registro.contextual.categoria) }}</span> }
+              @if (registro.contextual.explicacion) { <p class="texto-contenido">{{ registro.contextual.explicacion }}</p> }
+              @if (registro.contextual.bloqueoAutomaticoAplicado) {
+                <p class="text-xs text-slate-700">Bloqueo automático conjunto registrado@if (registro.contextual.aplicadaEn) { el {{ registro.contextual.aplicadaEn | date:'dd/MM/yyyy HH:mm':'-0500' }} }. Consulta los eventos posteriores para conocer correcciones.</p>
+              }
+              <details class="historial-referencia">
+                <summary>Registro original de Groq</summary>
+                <p>Evaluación Groq #{{ registro.contextual.id }} · OpenAI #{{ registro.contextual.evaluacionInicialId }}</p>
+                <p>Estado: {{ registro.contextual.estado }} · Política: {{ registro.contextual.politica }}</p>
+                <p>Decisión de Groq: {{ registro.contextual.decisionContextual ?? 'Sin decisión' }} · Decisión final conservada: {{ registro.contextual.decisionFinalRegistrada }}</p>
+                <p>Motivo registrado: {{ registro.contextual.motivo ?? 'Sin motivo registrado' }}</p>
+                <p>Diagnóstico registrado: {{ registro.contextual.ultimoError ?? 'Sin diagnóstico de error' }}</p>
+              </details>
+            }
+          </li>
+        } @empty {
+          <li>Sin registros cargados. Consulta el estado de las fuentes del historial.</li>
+        }
+      </ol>
+      </details>
+      <div class="historial-fuentes">
+        <ng-container [ngTemplateOutlet]="historial" [ngTemplateOutletContext]="{ $implicit: denuncias, tipo: 'denuncias', titulo: 'Denuncias' }" />
+        <app-admin-moderacion-inspeccion #ia seccion="ia" [activa]="true" [incidenteId]="incidente.id" [publicacionId]="incidente.publicacionId"
+          [versionIncidente]="incidente.version" [versionContenido]="incidente.versionContenido" />
+        <ng-container [ngTemplateOutlet]="historial" [ngTemplateOutletContext]="{ $implicit: auditoria, tipo: 'auditoria', titulo: 'Auditoría' }" />
+      </div>
+      <section class="moderacion-medida-original" aria-label="Situación vigente del caso">
+        <h4>{{ incidente.estado === 'CERRADO' ? 'Resolución vigente' : 'Situación vigente' }}</h4>
+        <p>{{ estadoDelCaso(incidente) }} · {{ visibilidadDelContenido(incidente) }}</p>
+        @if (incidente.estado === 'CERRADO') {
+          <p>{{ incidente.resolucion ? etiquetaResolucion(incidente.resolucion) : 'Sin resolución registrada' }}</p>
+          @if (responsableResolucion(); as responsable) { <small>{{ responsable }}</small> }
+          @if (incidente.cerradaEn) { <small>{{ incidente.cerradaEn | date:'dd/MM/yyyy HH:mm':'-0500' }}</small> }
+        }
+      </section>
+    </details>
+  }
+</section>
+
+<ng-template #pieAcciones>
+  @if (detalle(); as datos) {
+    @let incidente = datos.incidente;
+    <div id="moderacion-acciones" tabindex="-1" class="moderacion-acciones" [attr.aria-busy]="guardando()">
+      @if (accionSeleccionada(); as accion) {
+        <form class="moderacion-accion-form" (ngSubmit)="ejecutar(accion)" aria-labelledby="moderacion-accion-titulo">
+          <div class="moderacion-accion-campos">
+            <h3 id="moderacion-accion-titulo" class="mb-2 text-sm font-semibold text-slate-900">{{ tituloAccion() }}</h3>
+            @if (incidente.estado === 'CERRADO') {
+              <p class="mb-3 text-xs font-semibold text-amber-800">Corrección excepcional: la decisión anterior permanece en auditoría.</p>
+            }
+            <fieldset class="min-w-0" [disabled]="guardando() || confirmando()">
+              <legend class="sr-only">Acción administrativa</legend>
+              @if (accion === 'CONFIRMAR') {
+                <label for="incidente-motivo" class="mb-1.5 block text-sm font-medium text-slate-700">Motivo del retiro</label>
+                <select id="incidente-motivo" name="motivo" required [ngModel]="motivoRetiro()" (ngModelChange)="motivoRetiro.set($event)"
+                  class="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100 disabled:bg-slate-50">
+                  <option value="">Selecciona un motivo</option>
+                  @for (motivo of motivosRetiro; track motivo.valor) {
+                    <option [value]="motivo.valor">{{ motivo.etiqueta }}</option>
+                  }
+                </select>
+                <p class="mt-2 text-xs text-slate-500">Se retirará el contenido y se cerrará el incidente. El motivo se comunicará al autor si se aplica un nuevo retiro, incluso si ya estaba oculto. Se conservan la evidencia y el historial.</p>
+                @if (incidente.tipoContenido === 'PUBLICACION') {
+                  <p class="mt-2 text-xs text-slate-500">La eliminación lógica liberará la reserva para una nueva publicación.</p>
+                }
+              } @else if (accion === 'OCULTAR_TEMPORALMENTE') {
+                <p class="text-sm text-slate-600">Se retirará temporalmente de la vista pública mientras se revisa la denuncia del usuario. El incidente seguirá en revisión, sin confirmar infracción, eliminar contenido ni liberar la reserva.</p>
+                <p class="mt-2 text-xs text-slate-500">Después deberás confirmar la infracción y retirar el contenido, o descartarla. Esta acción queda registrada como decisión del moderador.</p>
+              } @else {
+                <p class="text-sm text-slate-600">Se cerrará sin sanción y se retirará la ocultación de este contenido si no está eliminado. La visibilidad también depende de la publicación y del hilo.</p>
+                @if (incidente.eliminado) {
+                  <p class="mt-2 text-xs text-slate-500">Solo una corrección excepcional con un retiro previo acreditado del moderador puede revertir su eliminación. No se restauran borrados del autor ni se permiten dos publicaciones activas por reserva.</p>
+                }
+              }
+            </fieldset>
+            @if (errorAccion()) { <p role="alert" class="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">{{ errorAccion() }}</p> }
+          </div>
+          <div class="moderacion-accion-controles">
+            <span role="status" class="text-xs text-slate-500">{{ guardando() ? 'Guardando acción...' : confirmando() ? 'Confirma en el diálogo.' : '' }}</span>
+            <div class="flex min-w-0 flex-wrap justify-end gap-2">
+              <button type="button" (click)="cancelarAccion()" [disabled]="guardando() || confirmando()" class="min-h-11 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:opacity-50">Cancelar</button>
+              <button id="moderacion-confirmar-accion" type="submit" [disabled]="guardando() || confirmando() || (accion === 'CONFIRMAR' && !motivoRetiro())" class="min-h-11 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50">Continuar</button>
+            </div>
+          </div>
+        </form>
+      } @else if (incidente.estado === 'CERRADO') {
+        <p class="p-3 text-sm text-slate-500">No hay decisiones pendientes. Puedes consultar el historial o realizar una corrección excepcional.</p>
+        <details class="px-3 pb-3 text-xs text-slate-600">
+          <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Corrección excepcional</summary>
+          <p class="my-2">Permite corregir esta resolución conservando la decisión anterior en auditoría. La restauración no puede crear duplicados ni revertir eliminaciones del autor.</p>
+          <ng-container [ngTemplateOutlet]="decisiones" />
+        </details>
+      } @else {
+        <ng-container [ngTemplateOutlet]="decisiones" />
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #decisiones>
+  <div class="moderacion-acciones-botones">
+    @for (opcion of accionesDisponibles(); track opcion.accion) {
+      <button type="button" [id]="'moderacion-accion-' + opcion.accion" (click)="prepararAccion(opcion.accion, $event)" [disabled]="guardando() || confirmando()"
+        class="min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+        [ngClass]="opcion.accion === 'CONFIRMAR' ? 'border-sky-600 bg-sky-600 text-white hover:bg-sky-700' : 'border-slate-200 text-sky-700 hover:bg-sky-50'">{{ opcion.texto }}</button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #historial let-panel let-tipo="tipo" let-titulo="titulo">
+  <section class="historial-consulta" [attr.aria-busy]="panel.cargando()" [attr.aria-label]="titulo">
+    <strong>{{ titulo }}</strong>
+    @if (panel.cargando()) { <p role="status">Consultando registros…</p> }
+    @else if (panel.error()) {
+      <p role="alert">No se pudieron consultar estos registros.</p>
+      <button type="button" (click)="tipo === 'denuncias' ? cargarDenuncias() : cargarAuditoria()">Reintentar</button>
+    } @else if (panel.datos(); as pagina) {
+      <p>{{ pagina.total }} registros · Página {{ pagina.pagina + 1 }} de {{ paginas(pagina) }}</p>
+      @if (paginas(pagina) > 1) {
+        <nav [attr.aria-label]="'Paginación de ' + titulo">
+          <button type="button" (click)="paginar(tipo, -1)" [disabled]="panel.cargando() || pagina.pagina === 0">Anterior</button>
+          <button type="button" (click)="paginar(tipo, 1)" [disabled]="panel.cargando() || !pagina.haySiguiente || pagina.pagina + 1 >= paginas(pagina)">Siguiente</button>
+        </nav>
+      }
+    } @else { <p>Sin registros consultados.</p> }
+  </section>
+</ng-template>
+
+<ng-template #registroDenuncia let-registro>
+  <p class="text-sm font-semibold text-slate-900">Denuncia de usuario</p>
+  <p class="text-xs text-slate-500">Responsable: usuario denunciante; identidad en la referencia del registro.</p>
+  <span class="mt-1 inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">{{ etiquetaMotivo(registro.motivo) }}</span>
+  <details class="mt-2 text-xs text-slate-500">
+    <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Detalles técnicos</summary>
+    <p class="mt-2">Denuncia #{{ registro.id }} · Denunciante #{{ registro.denuncianteId }}</p>
+    <p class="mt-1">Ciclo {{ registro.ciclo }} · Versión del contenido {{ registro.versionContenido }}</p>
+    <p class="mt-1">Huella registrada: {{ registro.huellaContenido }}</p>
+  </details>
+</ng-template>
+
+<ng-template #registroEvento let-registro>
+  <p class="text-sm font-semibold text-slate-900">{{ etiquetaAccion(registro.accion) }}</p>
+  <span class="mt-1 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Origen: {{ origenComprensible(registro.origen) }}</span>
+  <p class="mt-1 text-xs text-slate-500">Responsable: {{ registro.origen === 'IA' ? 'Proceso automático de moderación' : registro.origen === 'SISTEMA' ? 'Sistema' : registro.actorId !== null ? 'Usuario registrado; identidad en la referencia del evento' : 'Sin responsable registrado' }}.</p>
+  @if (registro.origen === 'IA' && registro.accion === 'OCULTADO') {
+    <p class="mt-2 text-xs font-semibold text-red-800">Bloqueo automático ejecutado por IA.</p>
+  } @else if (registro.accion === 'EVIDENCIA_REVELADA') {
+    <p class="mt-2 text-xs text-sky-800">Consulta de evidencia por el moderador; no modifica la sanción ni resuelve el incidente.</p>
+  } @else if (registro.origen === 'ADMIN') {
+    <p class="mt-2 text-xs font-semibold text-sky-800">Intervención manual del moderador</p>
+  } @else if (registro.origen === 'IA') {
+    <p class="mt-2 text-xs text-slate-600">Evento automático registrado. No implica por sí solo una nueva sanción.</p>
+  }
+  <details class="mt-2 text-xs text-slate-500">
+    <summary class="cursor-pointer rounded font-semibold focus:outline-none focus:ring-4 focus:ring-sky-100">Referencia del evento</summary>
+    <p class="mt-2">Evento #{{ registro.id }} · Actor: {{ registro.actorId !== null ? 'Usuario #' + registro.actorId : 'Sin usuario asociado' }}</p>
+    <p class="mt-1">Ciclo {{ registro.ciclo ?? 'sin registro' }} · Versión del contenido {{ registro.versionContenido }}</p>
+    <p class="mt-1">Huella registrada: {{ registro.huellaContenido }}</p>
+    @if (registro.evaluacionIaId !== null) { <p class="mt-1">Evaluación IA #{{ registro.evaluacionIaId }}</p> }
+  </details>
+  @if (registro.estadoAnterior !== null || registro.estadoNuevo !== null) {
+    <p class="mt-2 text-sm text-slate-700">Estado: {{ etiquetaEstado(registro.estadoAnterior) }} → {{ etiquetaEstado(registro.estadoNuevo) }}</p>
+  }
+  @if (registro.ocultoAnterior !== null || registro.ocultoNuevo !== null) {
+    <p class="mt-1 text-sm text-slate-700">Cambio registrado entonces: {{ ocultacion(registro.ocultoAnterior) }} → {{ ocultacion(registro.ocultoNuevo) }}</p>
+  }
+  @if (registro.resolucion) { <p class="mt-1 text-sm text-slate-700">{{ etiquetaResolucion(registro.resolucion) }}</p> }
+  @if (registro.medidasTomadas !== null) { <p class="mt-1 text-xs text-slate-500">Medidas tomadas: {{ registro.medidasTomadas ? 'Sí' : 'No' }}</p> }
+</ng-template>
+
+<ng-template #evidencia let-registro>
+  <details class="mt-3 text-sm">
+    <summary class="cursor-pointer rounded text-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100">Detalle y evidencia originales</summary>
+    <p class="texto-contenido mt-2">{{ registro.detalle || 'Sin detalle adicional.' }}</p>
+    <p class="mt-2 text-xs text-slate-500">Versión {{ registro.versionContenido }}</p>
+    <p class="texto-contenido mt-2 rounded-xl bg-slate-50 p-3 text-slate-700">{{ registro.evidencia || 'Sin texto de evidencia disponible.' }}</p>
+  </details>
+</ng-template>

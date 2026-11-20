@@ -1,0 +1,125 @@
+@if (total() > 0) {
+  <div
+    class="group relative w-full overflow-hidden bg-[#102C3C]"
+    aria-label="Galería de fotografías de la experiencia"
+    role="region"
+    aria-roledescription="carrusel"
+    tabindex="0"
+    (keydown.arrowleft)="anterior(); $event.preventDefault()"
+    (keydown.arrowright)="siguiente(); $event.preventDefault()"
+  >
+    <!-- Fotografía principal -->
+    <div
+      class="carrusel-ventana relative aspect-[16/10] w-full overflow-hidden"
+    >
+      <div class="carrusel-pista" [style.transform]="'translateX(-' + indiceActual() * 100 + '%)'">
+        @for (fotografia of fotografias(); track fotografia.id; let i = $index) {
+          <div class="carrusel-diapositiva" role="group" aria-roledescription="diapositiva"
+            [attr.aria-label]="(i + 1) + ' de ' + total()" [attr.aria-hidden]="i !== indiceActual()">
+            <img [src]="fotografia.url" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-3xl" />
+            <img [src]="fotografia.url"
+              draggable="false"
+              (pointerdown)="iniciarToque($event)"
+              (pointermove)="moverToque($event)"
+              (pointerup)="terminarToque($event)"
+              (pointercancel)="cancelarToque()"
+              (pointerleave)="salirToque($event)"
+              (dblclick)="dobleClic($event)"
+              [alt]="'Fotografía ' + (i + 1) + ' de ' + total() + ' de la experiencia'"
+              [attr.loading]="i <= indiceActual() + 1 ? 'eager' : 'lazy'"
+              class="carrusel-fotografia relative h-full w-full object-contain" />
+            @for (corazon of corazones(); track corazon.id) {
+              @if (corazon.fotoId === fotografia.id) {
+                <span class="carrusel-corazon" aria-hidden="true"
+                  [style.left.px]="corazon.x" [style.top.px]="corazon.y">
+                  <svg viewBox="0 0 24 24" class="carrusel-corazon-icono"
+                    (animationend)="terminarAnimacion(corazon.id)">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+                  </svg>
+                </span>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Contador -->
+      @if (total() > 1) {
+        <div
+          class="absolute right-4 top-4 z-20 rounded-full bg-slate-950/55 px-3 py-1.5 text-xs font-medium tabular-nums text-white backdrop-blur-md"
+        >
+          {{ indiceActual() + 1 }} / {{ total() }}
+        </div>
+      }
+
+      <!-- Flecha anterior -->
+      @if (hayAnterior()) {
+        <button
+          type="button"
+          (click)="anterior()"
+          aria-label="Fotografía anterior"
+          class="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:left-4"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+      }
+
+      <!-- Flecha siguiente -->
+      @if (haySiguiente()) {
+        <button
+          type="button"
+          (click)="siguiente()"
+          aria-label="Fotografía siguiente"
+          class="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-4"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      }
+    </div>
+
+    <!-- Indicadores inferiores -->
+    @if (total() > 1) {
+      <div
+        class="carrusel-indicadores"
+      >
+        @for (foto of fotografias(); track foto.id; let i = $index) {
+          <button
+            type="button"
+            (click)="irA(i)"
+            [attr.aria-label]="'Mostrar fotografía ' + (i + 1)"
+            [attr.aria-current]="indiceActual() === i ? 'true' : null"
+            class="carrusel-indicador"
+          >
+            <span
+              class="carrusel-punto"
+              [class.carrusel-punto-activo]="indiceActual() === i"
+            ></span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

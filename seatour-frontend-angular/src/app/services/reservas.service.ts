@@ -46,6 +46,10 @@ export function bloqueadaParaCancelarCliente(r: Reserva, rol?: string, ahora = D
   return bloqueadaPorPlazoCliente(r, rol, ahora);
 }
 export interface Reserva {
+  venceEn?: string | null;
+  vencida?: boolean;
+  puedePagar?: boolean;
+  ultimoPagoEstado?: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | null;
   cancelacionExcepcionalHasta?: string | null;
   puedeModificar?: boolean; bloqueadaPorPlazo?: boolean; revision?: number; pagada?: boolean;
   historialEconomico?: MovimientoReserva[];

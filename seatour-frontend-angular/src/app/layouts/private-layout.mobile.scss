@@ -1,0 +1,4 @@
+@media (width < 1024px) {
+  // Un contenedor de bloque permite que la cabecera sticky acompañe toda la página.
+  :host.cliente-microinteracciones { display: block; }
+}

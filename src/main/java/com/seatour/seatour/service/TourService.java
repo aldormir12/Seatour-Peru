@@ -6,6 +6,7 @@ import com.seatour.seatour.repository.CategoriaTourRepository;
 import com.seatour.seatour.repository.SalidaProgramadaRepository;
 import com.seatour.seatour.repository.TourRepository;
 import com.seatour.seatour.repository.ResenaRepository;
+import com.seatour.seatour.repository.ActividadMaritimaRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,22 +29,30 @@ public class TourService {
     private final SalidaProgramadaRepository salidas;
     private final AdicionalesBaseService adicionalesBase;
     private final ResenaRepository resenas;
+    private final ActividadMaritimaRepository actividadesMaritimas;
 
     public TourService(TourRepository tours, CategoriaTourRepository categorias,
-            SalidaProgramadaRepository salidas, AdicionalesBaseService adicionalesBase, ResenaRepository resenas) {
+            SalidaProgramadaRepository salidas, AdicionalesBaseService adicionalesBase, ResenaRepository resenas,
+            ActividadMaritimaRepository actividadesMaritimas) {
         this.tours = tours;
         this.categorias = categorias;
         this.salidas = salidas;
         this.adicionalesBase = adicionalesBase;
         this.resenas = resenas;
+        this.actividadesMaritimas = actividadesMaritimas;
+    }
+
+    public List<ActividadMaritimaRespuesta> listarActividadesMaritimas() {
+        return actividadesMaritimas.findAllByOrderByNombreAscCodigoAsc().stream()
+                .map(ActividadMaritimaRespuesta::desde).toList();
     }
 
     public List<TourRespuesta> listarActivos() {
-        return respuestas(tours.findByActivoTrueOrderByNombreAsc());
+        return respuestas(tours.findByActivoTrueOrderByNombreAscIdAsc());
     }
 
     public List<TourRespuesta> listarTodos() {
-        return respuestas(tours.findAllByOrderByNombreAsc());
+        return respuestas(tours.findAllByOrderByNombreAscIdAsc());
     }
 
     @Transactional
@@ -53,6 +62,7 @@ public class TourService {
         tour.setImagenUrl(datos.imagenUrl());
         aplicar(tour, datos.nombre(), datos.descripcion(), datos.duracionMinutos(),
                 datos.precioBase(), datos.activo(), datos.categoriaId());
+        aplicarActividadMaritima(tour, datos.actividadMaritimaCodigo());
         tour = tours.saveAndFlush(tour);
         adicionalesBase.garantizarPara(List.of(tour));
         return TourRespuesta.desde(tour);
@@ -67,6 +77,7 @@ public class TourService {
         }
         aplicar(tour, datos.nombre(), datos.descripcion(), datos.duracionMinutos(),
                 datos.precioBase(), datos.activo(), datos.categoriaId());
+        aplicarActividadMaritima(tour, datos.actividadMaritimaCodigo());
         return respuestas(List.of(tours.saveAndFlush(tour))).get(0);
     }
 
@@ -104,6 +115,20 @@ public class TourService {
     private Tour buscar(Long id) {
         return tours.bloquearPorId(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour no encontrado"));
+    }
+
+    private void aplicarActividadMaritima(Tour tour, String codigo) {
+        if (codigo == null) {
+            tour.setActividadMaritima(null);
+            return;
+        }
+        var actividad = actividadesMaritimas.findById(codigo).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.BAD_REQUEST, "La actividad marítima indicada no existe"));
+        boolean conservaActividad = tour.getId() != null && tour.getActividadMaritima() != null
+                && codigo.equals(tour.getActividadMaritima().getCodigo());
+        if (!actividad.isActivo() && !conservaActividad)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede asignar una actividad marítima inactiva");
+        tour.setActividadMaritima(actividad);
     }
 
     private void aplicar(Tour tour, String nombre, String descripcion, Integer duracionMinutos,

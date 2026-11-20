@@ -1,0 +1,61 @@
+<section class="mobile-day-plan" aria-labelledby="mobile-day-plan-title" [attr.aria-busy]="cargando()">
+  <h3 id="mobile-day-plan-title">Tu plan del día</h3>
+  <p class="mobile-day-plan__intro">Experiencias organizadas según tus preferencias y las salidas disponibles.</p>
+  <div class="mobile-day-plan__filters">
+    <label for="mobile-plan-zone">Zona
+      <select #zonaPlan id="mobile-plan-zone" [value]="zona()" (change)="cambiarZona(zonaPlan.value)">
+        @for (opcion of zonas; track opcion.valor) {
+          <option [value]="opcion.valor">{{ opcion.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label for="mobile-plan-date">Fecha del plan
+      <input #fechaPlan id="mobile-plan-date" type="date" required [min]="fechaMinima()" [max]="fechaMaxima()"
+        [value]="fecha()" (change)="fechaPlan.validity.valid ? elegirFecha(fechaPlan.value) : (fechaPlan.value = fecha())" />
+    </label>
+  </div>
+  <p class="mobile-day-plan__hint">Puedes elegir una fecha hasta 45 días después de hoy. En modo automático consultamos mañana si hoy no tiene experiencias.</p>
+
+  @if (cargando()) {
+    <p role="status">Preparando tu plan...</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button class="mobile-day-plan__action" type="button" (click)="consultar()">Reintentar</button>
+  } @else if (plan(); as resultado) {
+    <p class="mobile-day-plan__date" role="status">Plan para el {{ fecha() | date:'dd/MM/yyyy' }} · Horario de Perú</p>
+    @if (resultado.items.length) {
+      <ol class="mobile-day-plan__items">
+        @for (item of resultado.items; track item.salidaId) {
+          <li>
+            <span class="mobile-day-plan__time">{{ item.horaInicio.slice(11, 16) }}–{{ item.horaFin.slice(11, 16) }}</span>
+            <a class="mobile-day-plan__tour" [routerLink]="['/app/tours', item.tourId]" [attr.aria-label]="'Ver detalle de ' + item.tourNombre">
+              <span class="mobile-day-plan__photo">
+                @if (imagen(item); as url) {
+                  <img [src]="url" [alt]="item.tourNombre" width="120" height="120" loading="lazy" (error)="imagenFallida(item.salidaId)" />
+                } @else { <span>Sin imagen</span> }
+              </span>
+              <span class="mobile-day-plan__description">
+                <strong>{{ item.tourNombre }}</strong>
+                <small>{{ item.duracionMinutos }} min · {{ item.precioBase | currency:'PEN':'S/ ':'1.2-2' }}</small>
+                <small>Ver tour y salidas <svg class="mobile-day-plan__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></small>
+              </span>
+            </a>
+          </li>
+        }
+      </ol>
+      <dl class="mobile-day-plan__summary">
+        <div><dt>Total por persona</dt><dd>{{ resultado.precioTotalPorPersona | currency:'PEN':'S/ ':'1.2-2' }}</dd></div>
+        <div><dt>Experiencias</dt><dd>{{ resultado.duracionExperienciasMinutos }} min</dd></div>
+      </dl>
+      @if (resultado.horaInicioPlan && resultado.horaFinPlan) {
+        <p class="mobile-day-plan__hint">Inicio {{ resultado.horaInicioPlan.slice(11, 16) }} · Fin {{ resultado.horaFinPlan.slice(11, 16) }}</p>
+      }
+      <!-- Se reutiliza el flujo original de selección, validación y reserva; sin copiarlo. -->
+      <app-reserva-plan [items]="resultado.items" />
+    } @else {
+      <p role="status">No hay un plan disponible para esta fecha y zona. Prueba otra selección.</p>
+      <a class="mobile-day-plan__action" routerLink="/app/tours">Explorar el catálogo</a>
+    }
+    <button class="mobile-day-plan__refresh" type="button" (click)="consultar()">Actualizar plan</button>
+  }
+</section>

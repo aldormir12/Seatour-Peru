@@ -10,7 +10,10 @@ describe('Destino después de autenticar', () => {
   it('conserva una reserva pendiente y los filtros del mapa', () => {
     expect(destinoTrasLogin('CLIENTE', '/reservar/3')).toBe('/app/reservar/3');
     expect(destinoTrasLogin('CLIENTE', '/app/tours?tourId=8')).toBe('/app/tours?tourId=8');
-    expect(destinoTrasLogin('OPERADOR', '/gestion/reservas')).toBe('/app/operador/reservas');
+    // La gestión de reservas antigua ya no es un destino admitido del operador.
+    expect(destinoTrasLogin('OPERADOR', '/gestion/reservas')).toBe('/app/operador');
+    expect(destinoTrasLogin('OPERADOR', '/app/operador/mis-salidas?fecha=2099-01-01'))
+      .toBe('/app/operador/mis-salidas?fecha=2099-01-01');
   });
   it('rechaza destinos de otros roles', () => {
     expect(destinoTrasLogin('CLIENTE', '/app/admin')).toBe('/app/dashboard');

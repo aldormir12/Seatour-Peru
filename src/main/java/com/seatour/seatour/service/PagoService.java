@@ -41,7 +41,7 @@ public class PagoService {
         }
         return new PagoRespuesta(pago.getEstado(), reserva.getEstado(), reservaId, pago.getId(),
                 pago.getMetodo(), pago.getMonto(), pago.getReferencia(),
-                aprobado ? "Pago simulado aprobado; reserva confirmada" : "Pago simulado rechazado; reserva pendiente",
+                aprobado ? "Reserva confirmada." : "No se pudo aprobar el pago. Tu reserva sigue pendiente.",
                 pago.getMotivoRechazo());
     }
     private void validar(PagoSolicitud d) {

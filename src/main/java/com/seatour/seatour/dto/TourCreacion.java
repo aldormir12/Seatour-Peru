@@ -20,7 +20,14 @@ public record TourCreacion(
         @NotNull @Positive Long categoriaId,
         @NotBlank(message = "La imagen principal es obligatoria.")
         @Size(max = 2048) String imagenUrl,
-        @NotNull(message = "La ubicación es obligatoria.") ZonaMaritima zonaMaritima) {
+        @NotNull(message = "La ubicación es obligatoria.") ZonaMaritima zonaMaritima,
+        @Pattern(regexp = "[A-Z][A-Z0-9_]{0,63}", message = "El código de actividad marítima no es válido")
+        String actividadMaritimaCodigo) {
+    public TourCreacion(String nombre, String descripcion, Integer duracionMinutos, BigDecimal precioBase,
+            Boolean activo, Long categoriaId, String imagenUrl, ZonaMaritima zonaMaritima) {
+        this(nombre, descripcion, duracionMinutos, precioBase, activo, categoriaId, imagenUrl, zonaMaritima, null);
+    }
+
     public TourCreacion {
         nombre = CategoriaTourCreacion.normalizarNombre(nombre);
         descripcion = CategoriaTourCreacion.limpiarEspacios(descripcion);

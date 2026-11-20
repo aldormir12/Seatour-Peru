@@ -63,6 +63,15 @@ public class Tour {
     @JoinColumn(name = "categoria_tour_id", nullable = false)
     private CategoriaTour categoriaTour;
 
+    // Independiente de la categoría turística. null = sin clasificar, no implica seguridad.
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "actividad_maritima_codigo", nullable = true,
+            foreignKey = @ForeignKey(name = "fk_tour_actividad_maritima"))
+    private ActividadMaritima actividadMaritima;
+
+    public ActividadMaritima getActividadMaritima() { return actividadMaritima; }
+    public void setActividadMaritima(ActividadMaritima actividadMaritima) { this.actividadMaritima = actividadMaritima; }
+
     public Tour() {
     }
 

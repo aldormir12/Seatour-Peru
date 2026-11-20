@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 
 import { API_URL } from './auth.service';
 
@@ -55,6 +55,9 @@ export interface ActualizarPreferenciasCliente {
   providedIn: 'root'
 })
 export class PreferenciasService {
+  private readonly cambios = new Subject<void>();
+  readonly actualizadas = this.cambios.asObservable();
+
 
   private readonly http =
     inject(HttpClient);
@@ -75,7 +78,7 @@ export class PreferenciasService {
     return this.http.put<PreferenciasCliente>(
       `${API_URL}/usuarios/me/preferencias`,
       preferencias
-    );
+    ).pipe(tap(() => this.cambios.next()));
   }
 
 

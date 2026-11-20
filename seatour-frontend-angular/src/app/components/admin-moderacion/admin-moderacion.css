@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+.moderacion-tabla {
+  display: none;
+}
+
+.vista-opcion.vista-activa {
+  background: #f0f9ff;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.estadisticas-dialogo {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.moderacion-tabla th,
+.moderacion-tabla td {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.moderacion-tabla th {
+  font-size: 0.6875rem;
+  letter-spacing: normal;
+}
+
+.moderacion-tabla td { vertical-align: top; }
+.moderacion-tabla td:last-child { white-space: nowrap; }
+
+.moderacion-identidad {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25rem;
+}
+
+.moderacion-extracto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: 2.5rem;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.25rem;
+}
+
+.moderacion-paginacion button:disabled,
+.moderacion-paginacion button:disabled:hover {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+select, input {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.moderacion-filtros-basicos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.moderacion-filtros-acciones {
+  grid-column: 1 / -1;
+}
+
+.moderacion-tarjetas {
+  overflow-wrap: anywhere;
+}
+
+/* El contenido dispone de todo el ancho; las etiquetas ajustan en su propia fila. */
+.moderacion-tarjetas .moderacion-identidad {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.moderacion-tarjetas .moderacion-extracto {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  max-height: none;
+  overflow: visible;
+}
+
+.moderacion-tarjeta-estados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.moderacion-tarjeta-estados > span {
+  max-width: 100%;
+  margin-top: 0;
+  white-space: normal;
+  line-height: 1.25rem;
+}
+
+.moderacion-tarjeta-estados > p {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+@container (min-width: 640px) {
+  .moderacion-filtros-basicos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .moderacion-filtros-acciones { grid-column: auto; }
+  .moderacion-filtros-avanzados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moderacion-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1080px) {
+  .moderacion-filtros-avanzados { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* La vista de escritorio depende del viewport, no del ancho variable del panel. */
+@media (min-width: 1024px) {
+  .moderacion-tabla {
+    display: block;
+  }
+
+  .moderacion-tarjetas {
+    display: none;
+  }
+}

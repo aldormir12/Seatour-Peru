@@ -1,0 +1,9 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+!validacion/
+!validacion/SeatourValidacionApplication.java
+!validacion/SimulacionMeteorologicaValidacion.java
+!validacion/Dockerfile.backend

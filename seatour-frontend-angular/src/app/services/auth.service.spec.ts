@@ -1,3 +1,4 @@
+import { finalizarPruebaHttp } from '../../testing/fixtures-http';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -16,7 +17,9 @@ describe('Autenticacion y sesion', () => {
   let http: HttpTestingController;
   let client: HttpClient;
   beforeEach(() => {
-    localStorage.clear();
+    TestBed.resetTestingModule();
+    localStorage.removeItem('seatour_token');
+    localStorage.removeItem('seatour_usuario');
     TestBed.configureTestingModule({ providers: [provideRouter([]),
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
     auth = TestBed.inject(AuthService);
@@ -24,7 +27,10 @@ describe('Autenticacion y sesion', () => {
     client = TestBed.inject(HttpClient);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
-  afterEach(() => { http.verify(); auth.limpiarSesionLocal(); vi.useRealTimers(); });
+  afterEach(() => {
+    try { finalizarPruebaHttp(http, auth); }
+    finally { vi.useRealTimers(); }
+  });
 
   function login(token = tokenPrueba()) {
     auth.login(' ANA@example.com ', 'secreto').subscribe();

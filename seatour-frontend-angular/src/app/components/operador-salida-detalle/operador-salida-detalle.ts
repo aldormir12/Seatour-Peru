@@ -25,9 +25,9 @@ import {
 import { ToastService } from '../../services/toast.service';
 import { ConfirmacionService } from '../../services/confirmacion.service';
 import { ConfirmacionModal } from '../confirmacion-modal/confirmacion-modal';
-import { ToastContainer } from '../toast-container/toast-container';
-import { finalize, forkJoin, of, switchMap } from 'rxjs';
+import { distinctUntilChanged, finalize, forkJoin, map, of, Subscription, switchMap } from 'rxjs';
 import { OperadorLive } from '../operador-live/operador-live';
+import { EvaluacionMeteorologica } from '../evaluacion-meteorologica/evaluacion-meteorologica';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 
@@ -37,8 +37,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   imports: [
     CommonModule,
     ConfirmacionModal,
-    ToastContainer,
-    OperadorLive
+    OperadorLive,
+    EvaluacionMeteorologica
   ],
   templateUrl: './operador-salida-detalle.html',
   styleUrl: './operador-salida-detalle.css'
@@ -48,6 +48,7 @@ export class OperadorSalidaDetalle implements OnInit, OnDestroy {
   private sincronizacion?: ReturnType<typeof setInterval>;
   private verificando = false;
   private revisionSalida = 0;
+  private consultaDetalle?: Subscription;
 
   private readonly documento = inject(DOCUMENT);
   private ultimaSincronizacion = 0;
@@ -149,25 +150,23 @@ export class OperadorSalidaDetalle implements OnInit, OnDestroy {
     this.reloj = setInterval(() => this.ahora.set(Date.now()), 1000);
     this.sincronizacion = setInterval(() => this.sincronizarSalida(), 5_000);
 
-    const id =
-      Number(
-        this.route.snapshot
-          .paramMap
-          .get('id')
-      );
-
-
-    if (!id) {
-
-      this.router.navigate([
-        '/app/operador/mis-salidas'
-      ]);
-
-      return;
-    }
-
-
-    this.cargar(id);
+    this.route.paramMap.pipe(
+      map(parametros => Number(parametros.get('id'))),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(id => {
+      // Angular puede reutilizar este detalle al navegar a otra salida.
+      // Cancelar la lectura anterior evita mostrar su resultado bajo el nuevo identificador.
+      this.consultaDetalle?.unsubscribe();
+      this.verificando = false;
+      this.cargando.set(false);
+      this.salida.set(null);
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        void this.router.navigate(['/app/operador/mis-salidas']);
+        return;
+      }
+      this.cargar(id);
+    });
   }
 
   ngOnDestroy(): void {
@@ -183,7 +182,7 @@ export class OperadorSalidaDetalle implements OnInit, OnDestroy {
     if (silencioso) this.verificando = true;
     else this.cargando.set(true);
 
-    forkJoin({
+    this.consultaDetalle = forkJoin({
       salida: this.salidasService.obtenerSalidaPropia(id),
       reservas: silencioso && this.salida()?.esDemo
         ? of<Reserva[]>([])

@@ -3,7 +3,7 @@ import { Component, DestroyRef, PLATFORM_ID, computed, inject, signal } from '@a
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, switchMap, tap } from 'rxjs';
-import { OceanService, CondicionesOpenMeteo, estadoClima } from '../../services/ocean.service';
+import { OceanService, CondicionesOpenMeteo, InformacionPronostico, estadoClima } from '../../services/ocean.service';
 import { ZONAS_MARITIMAS, ZONA_STORAGE_KEY, ZonaMaritima } from './zonas-maritimas';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -113,7 +113,8 @@ export class DashboardClienteComponent {
 
   readonly zonas = ZONAS_MARITIMAS;
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly ocean = inject(OceanService);
+  readonly ocean = inject(OceanService);
+  readonly informacionClima = signal<InformacionPronostico | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   readonly zona = signal<ZonaMaritima>(this.restaurarZona());
   readonly cargando = signal(false);
@@ -136,11 +137,14 @@ export class DashboardClienteComponent {
     this.cambiosZona.pipe(
       tap(() => {
         this.cargando.set(true);
+        this.informacionClima.set(null);
         this.condicionActual.set(this.presentar(null, null));
       }),
       switchMap(zona => this.ocean.consultar(zona)),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(({ weather, marine }) => {
+    ).subscribe(resultado => {
+      const { weather, marine } = resultado;
+      this.informacionClima.set(resultado);
       this.condicionActual.set(this.presentar(weather, marine));
       this.cargando.set(false);
     });

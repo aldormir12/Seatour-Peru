@@ -1,0 +1,50 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    > div > div:has(> app-carrusel-experiencia) { background: transparent; }
+
+    > div > header {
+      gap: 8px;
+      padding-block: 12px 10px;
+      padding-inline: 12px;
+
+      > .flex-1 > div { row-gap: 2px; }
+    }
+
+    // Bloque existente de interacciones, descripción y acceso a comentarios.
+    > div > div:last-child {
+      padding: 4px 12px 12px;
+    }
+
+    .publicacion-acciones {
+      flex-wrap: wrap;
+      gap: 4px 8px;
+
+      > div {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      a, button { min-height: 44px; }
+      button[aria-label='Compartir experiencia'] { min-width: 44px; }
+
+      + div {
+        margin-top: 6px;
+
+        > button {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          margin-top: 0;
+        }
+      }
+
+      ~ a {
+        align-items: center;
+        min-height: 44px;
+        margin-top: 2px;
+      }
+
+      ~ div.border-t { margin-top: 12px; padding-top: 12px; }
+    }
+  }
+}

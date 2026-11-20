@@ -1,0 +1,40 @@
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones),
+  :host-context(.experiencias-cliente-responsive) {
+    .perfil-resumen,
+    .perfil-editor-scroll {
+      scroll-padding-block: 1rem;
+    }
+
+    input,
+    select {
+      scroll-margin-block: 1rem;
+    }
+
+    // Si cabecera, formulario y pie no caben juntos, desplazar toda la vista
+    // de preferencias, sin scrolls interiores que dejen inaccesible Guardar.
+    @media (height < 600px) {
+      .perfil-navegacion {
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scroll-padding-block: 1rem;
+      }
+
+      .perfil-vistas,
+      .perfil-editor-formulario {
+        flex: 0 0 auto;
+      }
+
+      .perfil-vistas,
+      .perfil-resumen,
+      .perfil-editor-scroll {
+        overflow: visible;
+      }
+
+      .perfil-editor-scroll {
+        flex: 0 0 auto;
+      }
+    }
+  }
+}

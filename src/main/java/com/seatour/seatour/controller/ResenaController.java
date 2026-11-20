@@ -20,6 +20,18 @@ public class ResenaController {
         return resenas.crear(reservaId, datos, actor.datos());
     }
 
+    @PutMapping("/api/reservas/{reservaId}/resena")
+    public ResenaRespuesta editar(@PathVariable Long reservaId, @Valid @RequestBody ResenaCreacion datos,
+            @AuthenticationPrincipal UsuarioPrincipal actor) {
+        return resenas.editar(reservaId, datos, actor.datos());
+    }
+
+    @DeleteMapping("/api/reservas/{reservaId}/resena")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@PathVariable Long reservaId, @AuthenticationPrincipal UsuarioPrincipal actor) {
+        resenas.eliminar(reservaId, actor.datos());
+    }
+
     @GetMapping("/api/tours/{tourId}/resenas")
     public ResenasTourRespuesta listar(@PathVariable Long tourId) {
         return resenas.listarPorTour(tourId);

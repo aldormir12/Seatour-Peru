@@ -39,7 +39,13 @@
           },
           "configurations": {
             "docker": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": {
+                  "inline": false
+                }
+              },
               "extractLicenses": true,
               "sourceMap": false,
               "outputHashing": "all"
@@ -81,6 +87,13 @@
             "development": {
               "buildTarget": "seatour-frontend-angular:build:development",
               "allowedHosts": true
+            },
+            "tunnel": {
+              "buildTarget": "seatour-frontend-angular:build:development",
+              "allowedHosts": ["localhost", "127.0.0.1", ".trycloudflare.com"],
+              "hmr": true,
+              "liveReload": true,
+              "watch": true
             }
           },
           "defaultConfiguration": "development",

@@ -29,11 +29,13 @@ class TourServiceTest {
     AdicionalesBaseService adicionalesBase;
     @Mock
     ResenaRepository resenas;
+    @Mock
+    ActividadMaritimaRepository actividadesMaritimas;
     private TourService servicio;
 
     @BeforeEach
     void preparar() {
-        servicio = new TourService(tours, categorias, salidas, adicionalesBase, resenas);
+        servicio = new TourService(tours, categorias, salidas, adicionalesBase, resenas, actividadesMaritimas);
     }
 
     @Test

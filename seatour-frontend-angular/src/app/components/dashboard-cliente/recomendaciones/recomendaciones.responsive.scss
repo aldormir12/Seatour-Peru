@@ -1,0 +1,111 @@
+// PrivateLayout asigna cliente-microinteracciones exclusivamente al rol CLIENTE.
+// Solo checkout individual: no aplicar estas reglas al checkout del plan.
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    .checkout-individual-panel {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100%;
+    }
+
+    .checkout-individual {
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+
+      // Angular limita estos selectores a los elementos de esta plantilla.
+      // No penetrar en los campos ni en la escena 3D de TarjetaBancaria.
+      p,
+      label,
+      button,
+      span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .checkout-individual-reserva,
+      .checkout-individual-pago,
+      .checkout-individual-confirmacion {
+        min-width: 0;
+        min-height: 0;
+        scroll-padding-block: 1rem;
+        overscroll-behavior-y: contain;
+      }
+
+      .checkout-individual-reserva {
+        // Filas de tarifas: texto flexible y contador con su ancho original.
+        > .mt-8 > .space-y-3 > div {
+          flex-wrap: wrap;
+
+          > div:first-child {
+            flex: 1 1 9rem;
+            min-width: 0;
+          }
+
+          > div:last-child {
+            flex-shrink: 0;
+
+            > button,
+            > span {
+              flex-shrink: 0;
+            }
+          }
+        }
+
+        // Desglose del total: permitir otra linea sin ocultar importes.
+        > .border-t > .flex {
+          flex-wrap: wrap;
+        }
+      }
+
+      .checkout-individual-pago {
+        // Conservar el padding horizontal y el ancho actual de la tarjeta.
+        padding-block: 0.75rem;
+      }
+
+      .checkout-individual-confirmacion {
+        overflow-y: auto;
+        justify-content: flex-start;
+
+        > * {
+          flex-shrink: 0;
+        }
+
+        > div > .flex {
+          flex-wrap: wrap;
+        }
+      }
+
+      .checkout-individual-acciones-reserva,
+      .checkout-individual-acciones-pago,
+      .checkout-individual-acciones-confirmacion {
+        flex-shrink: 0;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+
+        > button {
+          flex-wrap: wrap;
+          white-space: normal;
+        }
+      }
+
+      // Con poca altura, desplazar todo el checkout y no anidar scrolls.
+      // La cabecera y las acciones siguen accesibles aunque no quepan juntas.
+      @media (height < 480px) {
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scroll-padding-block: 1rem;
+
+        .checkout-individual-reserva,
+        .checkout-individual-pago,
+        .checkout-individual-confirmacion {
+          flex: 0 0 auto;
+          overflow: visible;
+        }
+      }
+    }
+  }
+}

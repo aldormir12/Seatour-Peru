@@ -709,10 +709,27 @@
                   name="matricula"
                   type="text"
                   [(ngModel)]="formulario.matricula"
+                  (ngModelChange)="formulario.matricula = formatearMatricula($event)"
+                  #matriculaControl="ngModel"
+                  maxlength="255"
+                  aria-describedby="matricula-ayuda matricula-error"
+                  [attr.aria-invalid]="(matriculaControl.dirty || errorFormulario()) && errorMatricula ? 'true' : null"
                   autocomplete="off"
                   placeholder="Ej. CO-45821-EM"
                   class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm uppercase text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:ring-4 focus:ring-sky-50"
                 />
+                <p id="matricula-ayuda" class="mt-1.5 text-xs text-slate-500">
+                  @if (matriculaHistorica) {
+                    Matrícula antigua: puedes conservarla. Si la cambias, usa AA-12345-AA.
+                  } @else {
+                    Dos letras, cinco números y dos letras. Ej.: CO45821EM se convierte en CO-45821-EM.
+                  }
+                </p>
+                <p id="matricula-error" class="mt-1.5 text-xs text-red-600" aria-live="polite">
+                  @if ((matriculaControl.dirty || errorFormulario()) && errorMatricula) {
+                    {{ errorMatricula }}
+                  }
+                </p>
               </div>
 
               <div class="grid gap-5 sm:grid-cols-2">

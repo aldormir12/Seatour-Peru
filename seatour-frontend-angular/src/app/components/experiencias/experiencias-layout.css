@@ -1,0 +1,210 @@
+:host {
+  display: block;
+  padding-top: var(--nav-altura-inicial);
+  --nav-altura-inicial: 96px;
+  --nav-progreso: 0;
+  --nav-mezcla: 0%;
+  --nav-imagen-y: 0px;
+  --nav-texto: color-mix(in srgb, white, #1e293b var(--nav-mezcla));
+  --nav-acento: color-mix(in srgb, white, #0877c6 var(--nav-mezcla));
+  --experiencias-nav-height: 96px;
+  --nav-altura-minima: 96px;
+  --nav-fondo: transparent;
+  --experiencias-hero-fondo:
+    linear-gradient(
+      90deg,
+      rgba(2, 20, 33, 0.72) 0%,
+      rgba(3, 28, 43, 0.48) 42%,
+      rgba(3, 31, 44, 0.12) 74%,
+      rgba(0, 0, 0, 0.02) 100%
+    ),
+    url('/images/dashboard/hero-cliente.png') center 80% / cover no-repeat;
+}
+
+/* Mismo lienzo del hero: recortar arriba, sin volver a encuadrar en 110px.
+   Se recorta solo el fondo para no ocultar los menús del navbar. */
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido {
+  isolation: isolate;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  background: white;
+}
+
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 680px;
+  background: var(--experiencias-hero-fondo);
+  clip-path: inset(0 0 max(0px, calc(100% - var(--experiencias-nav-height))) 0);
+  pointer-events: none;
+  z-index: -1;
+  transform: translateY(var(--nav-imagen-y));
+  opacity: calc(1 - var(--nav-progreso));
+  will-change: transform, opacity;
+}
+
+/* Solo los descendientes de este layout: no cambia el HTML ni el dashboard. */
+:host ::ng-deep app-experiencias-feed .sticky,
+:host ::ng-deep app-experiencia-detalle .sticky {
+  top: calc(var(--experiencias-nav-height) + 1.5rem);
+}
+
+@media (max-width: 980px) {
+  :host { --experiencias-nav-height: 184px; --nav-altura-inicial: 184px; }
+}
+
+@media (max-width: 720px) {
+  :host {
+    --experiencias-hero-fondo:
+      linear-gradient(
+        90deg,
+        rgba(2, 20, 33, 0.72) 0%,
+        rgba(3, 28, 43, 0.48) 42%,
+        rgba(3, 31, 44, 0.12) 74%,
+        rgba(0, 0, 0, 0.02) 100%
+      ),
+      url('/images/dashboard/hero-cliente.png') 58% center / cover no-repeat;
+  }
+
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido::before { height: 760px; }
+}
+
+/* Reglas limitadas a esta instancia: una sola navbar y sus controles originales. */
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell {
+  min-height: calc(96px - 36px * var(--nav-progreso));
+  padding-block: calc(20px - 13px * var(--nav-progreso));
+  color: var(--nav-texto);
+  border-bottom-color: color-mix(in srgb, #ffffff1f, #e2e8f0 var(--nav-mezcla));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-text,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-text strong,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-btn,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-text small,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-chip,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-copy small,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-copy strong,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .logout-btn,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .ghost-link {
+  color: var(--nav-texto);
+  opacity: 1;
+  transition: color 80ms linear;
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-icon svg,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-btn svg,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .profile-arrow {
+  stroke: var(--nav-texto);
+  opacity: 1;
+  transition: stroke 80ms linear;
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a.active-link {
+  color: var(--nav-acento);
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a.active-link::after {
+  background: var(--nav-acento);
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a:hover {
+  color: var(--nav-acento);
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-chip,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-btn,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .logout-btn,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .ghost-link {
+  background: color-mix(in srgb, #1f2b3b55, #f1f5f9 var(--nav-mezcla));
+  border-color: color-mix(in srgb, #ffffff40, #e2e8f0 var(--nav-mezcla));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-chip:hover,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-btn:hover,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .logout-btn:hover {
+  background: color-mix(in srgb, #1f2b3b88, #e0f2fe var(--nav-mezcla));
+}
+
+/* El ID limita la prioridad a esta navbar frente a los estilos del componente. */
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell {
+  align-items: center;
+  gap: calc(16px - 4px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-left {
+  align-items: center;
+  gap: calc(28px - 10px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links {
+  align-items: center;
+  gap: calc(24px - 8px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a {
+  padding-block: calc(8px - 2px * var(--nav-progreso));
+  font-size: calc(13px - 0.5px * var(--nav-progreso));
+  white-space: nowrap;
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-right,
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-actions {
+  align-items: center;
+  gap: calc(12px - 4px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand { gap: calc(12px - 4px * var(--nav-progreso)); }
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-icon {
+  width: calc(36px - 4px * var(--nav-progreso));
+  height: calc(36px - 4px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .brand-text strong {
+  font-size: calc(17px - 1px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-btn {
+  width: calc(42px - 6px * var(--nav-progreso));
+  height: calc(42px - 6px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-chip {
+  min-height: calc(44px - 6px * var(--nav-progreso));
+  padding-block: calc(5px - 2px * var(--nav-progreso));
+  gap: calc(10px - 3px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .avatar {
+  width: calc(32px - 4px * var(--nav-progreso));
+  height: calc(32px - 4px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .logout-btn {
+  width: calc(38px - 2px * var(--nav-progreso));
+  height: calc(38px - 2px * var(--nav-progreso));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .notification-badge {
+  border-color: color-mix(in srgb, #1f2b3b, white var(--nav-mezcla));
+}
+:host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell button:disabled { opacity: 0.6; }
+@media (max-width: 980px) {
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell {
+    padding-block: calc(18px - 14px * var(--nav-progreso));
+    gap: calc(16px - 12px * var(--nav-progreso));
+  }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-left {
+    align-items: flex-start;
+    gap: calc(16px - 12px * var(--nav-progreso));
+  }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell { align-items: stretch; }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links::-webkit-scrollbar { display: none; }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-links a { white-space: nowrap; }
+}
+@media (max-width: 520px) {
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-copy {
+    max-width: 35vw;
+    overflow: hidden;
+  }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .user-copy strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido::before { will-change: auto; }
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell,
+  :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido .nav-shell * { transition: none; }
+}

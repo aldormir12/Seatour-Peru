@@ -4,23 +4,22 @@ import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/ro
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { IntelligenceOnboarding } from '../../components/intelligence-onboarding/intelligence-onboarding';
-import { ToastContainer } from '../../components/toast-container/toast-container';
+import { EntradaSeccion } from '../../directives/entrada-seccion';
 
 @Component({
   selector: 'app-cliente-shell',
-  imports: [RouterOutlet, IntelligenceOnboarding, ToastContainer],
+  imports: [RouterOutlet, IntelligenceOnboarding, EntradaSeccion],
   host: { '[class.cliente-sin-hero]': 'sinHero()' },
   template: `
     @if (!sinHero()) {
       <div class="cliente-hero" aria-hidden="true"></div>
     }
-    <router-outlet />
+    <router-outlet appEntradaSeccion />
     @if (auth.usuario()?.rol === 'CLIENTE') {
       <app-intelligence-onboarding />
-      <app-toast-container />
     }
   `,
-  styleUrl: './cliente-shell.css'
+  styleUrls: ['./cliente-shell.css', './cliente-shell.responsive.scss']
 })
 export class ClienteShell {
   private readonly route = inject(ActivatedRoute);

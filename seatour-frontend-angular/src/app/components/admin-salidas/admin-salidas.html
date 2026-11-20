@@ -1,7 +1,9 @@
 <section class="min-h-full min-w-0 max-w-full bg-slate-50 px-5 py-6 lg:px-8">
+  <app-consulta-salida-meteorologica />
+  <app-confirmacion-programacion-meteorologica />
   <!-- Encabezado -->
-  <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-    <div>
+  <div class="salidas-cabecera mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="min-w-0">
       <p class="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-sky-600">
         Operación marítima
       </p>
@@ -18,7 +20,7 @@
     <button
       type="button"
       (click)="abrirCrear()"
-      class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100"
+      class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-100"
     >
       <svg
         viewBox="0 0 24 24"
@@ -36,165 +38,98 @@
   </div>
 
   <!-- Métricas -->
-  <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Total</p>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-        {{ total() }}
-      </p>
+  <div class="salidas-metricas mb-5" aria-label="Estadísticas de salidas">
+    <article class="salida-metrica rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <span class="salida-metrica-icono bg-slate-100 text-slate-600" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="salida-metrica-etiqueta text-slate-500">Total</p>
+        <p class="salida-metrica-valor text-slate-900">{{ total() }}</p>
+      </div>
     </article>
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Programadas</p>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-sky-700">
-        {{ programadas() }}
-      </p>
+    <article class="salida-metrica rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <span class="salida-metrica-icono bg-sky-50 text-sky-700" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18M8 15h3" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="salida-metrica-etiqueta text-slate-500">Programadas</p>
+        <p class="salida-metrica-valor text-sky-700">{{ programadas() }}</p>
+      </div>
     </article>
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">En curso</p>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-amber-600">
-        {{ enCurso() }}
-      </p>
+    <article class="salida-metrica rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <span class="salida-metrica-icono bg-amber-50 text-amber-600" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="salida-metrica-etiqueta text-slate-500">En curso</p>
+        <p class="salida-metrica-valor text-amber-600">{{ enCurso() }}</p>
+      </div>
     </article>
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Completadas</p>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-emerald-600">
-        {{ completadas() }}
-      </p>
+    <article class="salida-metrica rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <span class="salida-metrica-icono bg-emerald-50 text-emerald-600" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="salida-metrica-etiqueta text-slate-500">Completadas</p>
+        <p class="salida-metrica-valor text-emerald-600">{{ completadas() }}</p>
+      </div>
     </article>
 
-    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Canceladas</p>
-
-      <p class="mt-2 text-3xl font-bold tracking-tight text-red-600">
-        {{ canceladas() }}
-      </p>
+    <article class="salida-metrica rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <span class="salida-metrica-icono bg-red-50 text-red-600" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="salida-metrica-etiqueta text-slate-500">Canceladas</p>
+        <p class="salida-metrica-valor text-red-600">{{ canceladas() }}</p>
+      </div>
     </article>
   </div>
 
   <!-- Panel principal -->
   <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex gap-2 border-b border-slate-200 p-4" role="group" aria-label="Vista de salidas">
-      <button type="button" (click)="cambiarVista('ACTIVAS')"
-        [attr.aria-pressed]="vista() === 'ACTIVAS'"
-        class="rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100"
-        [ngClass]="vista() === 'ACTIVAS' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-        Activas
-      </button>
-      <button type="button" (click)="cambiarVista('HISTORIAL')"
-        [attr.aria-pressed]="vista() === 'HISTORIAL'"
-        class="rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100"
-        [ngClass]="vista() === 'HISTORIAL' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-        Historial
-      </button>
+    <div class="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 pt-2" role="tablist" aria-label="Vista de salidas">
+      @for (pestana of pestanas; track pestana.id) {
+        <button type="button" role="tab" [id]="'salidas-tab-' + pestana.id"
+          [attr.aria-controls]="pestana.id === 'CALENDARIO' ? 'salidas-panel-calendario' : 'salidas-panel-operativo'"
+          [attr.aria-selected]="pestanaActiva() === pestana.id" [attr.tabindex]="pestanaActiva() === pestana.id ? 0 : -1"
+          (click)="cambiarVista(pestana.id)" (keydown)="navegarPestanas($event)"
+          [class.salidas-tab-activa]="pestanaActiva() === pestana.id"
+          class="min-h-11 shrink-0 rounded-t-lg border-b-2 border-transparent px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-500">{{ pestana.titulo }}</button>
+      }
     </div>
+      <div id="salidas-panel-calendario" role="tabpanel" aria-labelledby="salidas-tab-CALENDARIO" tabindex="0" class="min-h-72" [hidden]="vista() !== 'CALENDARIO'">
+        <app-calendario-salidas [salidas]="salidasCalendario()" [cargando]="cargando()"
+          [embarcaciones]="embarcaciones()" [acciones]="accionesSalida"
+          [filtros]="filtrosSalidas" [hayFiltros]="hayFiltrosCalendario()" />
+      </div>
+    @if (vista() !== 'CALENDARIO') {
+    <div id="salidas-panel-operativo" role="tabpanel" [attr.aria-labelledby]="'salidas-tab-' + pestanaActiva()" tabindex="0">
     @if (demo.activo()) {
       <div class="border-b border-amber-200 bg-amber-50 p-4">
         <button type="button" (click)="cambiarVista('DEMO')" [attr.aria-pressed]="vista() === 'DEMO'"
-          class="rounded-xl bg-amber-200 px-4 py-2 text-sm font-bold text-amber-950">Salidas Demo</button>
-        <p class="mt-2 text-sm text-amber-950">Las nuevas salidas serán DEMO. Se muestran exclusivamente en esta vista.</p>
+          class="rounded-xl bg-amber-200 px-4 py-2 text-sm font-bold text-amber-950">Modo Demo</button>
+        <p class="mt-2 text-sm text-amber-950">Las salidas del Modo Demo se gestionan en esta vista</p>
       </div>
     }
     <!-- Filtros -->
     <div class="border-b border-slate-200 p-4 sm:p-5">
-      <div class="salidas-filtros flex min-w-0 flex-nowrap items-center gap-3 overflow-x-auto pb-1">
-        <!-- Buscar -->
-        <div class="relative min-w-[220px] flex-[1.4] shrink-0">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
-          </svg>
-
-          <input
-            type="search"
-            aria-label="Buscar por tour o embarcación"
-            [ngModel]="busqueda()"
-            (ngModelChange)="cambiarBusqueda($event)"
-            placeholder="Buscar por tour o embarcación"
-            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
-          />
-        </div>
-
-        <!-- Estado -->
-        @if (vista() === 'HISTORIAL') {
-        <select
-          [ngModel]="filtroEstado()"
-          (ngModelChange)="cambiarFiltroEstado($event)"
-          aria-label="Estado del historial"
-          class="h-11 min-w-[150px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
-        >
-          <option value="TODOS">Todos los estados</option>
-
-            <option value="COMPLETADA">Completadas</option>
-            <option value="CANCELADA">Canceladas</option>
-@if (vista() !== 'DEMO') { <option value="NO_REALIZADA">No realizadas</option> }
-        </select>
-        }
-
-        <!-- Tour -->
-        <select
-          [ngModel]="filtroTour() ?? ''"
-          aria-label="Filtrar por tour"
-          (ngModelChange)="cambiarFiltroTour($event)"
-          class="h-11 min-w-[150px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
-        >
-          <option value="">Todos los tours</option>
-
-          @for (tour of tours(); track tour.id) {
-            <option [value]="tour.id">
-              {{ tour.nombre }}
-            </option>
-          }
-        </select>
-
-        <!-- Embarcación -->
-        <select
-          [ngModel]="filtroEmbarcacion() ?? ''"
-          aria-label="Filtrar por embarcación"
-          (ngModelChange)="cambiarFiltroEmbarcacion($event)"
-          class="h-11 min-w-[170px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
-        >
-          <option value="">Todas las embarcaciones</option>
-
-          @for (embarcacion of embarcaciones(); track embarcacion.id) {
-            <option [value]="embarcacion.id">
-              {{ embarcacion.nombre }}
-            </option>
-          }
-        </select>
-        @if (vista() === 'ACTIVAS') {
-          <input type="date" aria-label="Filtrar por fecha exacta"
-            [ngModel]="filtroFecha()" (ngModelChange)="filtroFecha.set($event)"
-            class="h-11 w-[155px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50" />
-          <div class="flex shrink-0 gap-1" role="group" aria-label="Fechas rápidas">
-            <button type="button" (click)="seleccionarFecha('HOY')"
-              [attr.aria-pressed]="filtroFecha() === fechaMinima"
-              [ngClass]="filtroFecha() === fechaMinima ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Hoy</button>
-            <button type="button" (click)="seleccionarFecha('MANANA')"
-              [attr.aria-pressed]="filtroFecha() === fechaManana"
-              [ngClass]="filtroFecha() === fechaManana ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Mañana</button>
-            <button type="button" (click)="seleccionarFecha('TODAS')"
-              [attr.aria-pressed]="!filtroFecha()"
-              [ngClass]="!filtroFecha() ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Todas</button>
-          </div>
-        }
-      </div>
+      <ng-container [ngTemplateOutlet]="filtrosSalidas" [ngTemplateOutletContext]="{ calendario: false }" />
     </div>
 
     <!-- Cargando -->
@@ -235,6 +170,7 @@
           </p>
         </div>
       } @else {
+        @if (vista() === 'DEMO') {
         <!-- Tabla escritorio -->
         <div class="salidas-tabla min-w-0 max-w-full">
           <table class="w-full table-fixed">
@@ -423,8 +359,8 @@
                   <td class="px-5 py-4">
                     <div class="salidas-acciones flex flex-wrap items-center justify-end gap-1">
                       @if (salida.esDemo && demo.activo() && puedeIniciar(salida)) {
-                        <button type="button" (click)="iniciar(salida)" title="Iniciar salida demo"
-                          class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar Demo</button>
+                        <button type="button" (click)="iniciar(salida)" title="Iniciar salida de demostración"
+                          class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar salida</button>
                       }
                       @if (puedeEditar(salida)) {
                         <button type="button" (click)="abrirCambioEmbarcacion(salida)"
@@ -609,13 +545,385 @@
                 </div>
               </div>
 
-              <div class="mt-4 flex flex-wrap gap-2">
+              <ng-container [ngTemplateOutlet]="accionesSalida" [ngTemplateOutletContext]="{ $implicit: salida }" />
+            </article>
+          }
+        </div>
+        } @else {
+          <ng-container [ngTemplateOutlet]="tablaSalidas" />
+        }
+      }
+    }
+    </div>
+    }
+  </div>
+
+  <!-- Badges y acciones existentes de la tabla, con los mismos permisos y callbacks. -->
+  <ng-template #estadoTablaSalida let-salida>
+                    @switch (salida.estado) {
+                      @case ('PROGRAMADA') {
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+                          Programada
+                        </span>
+                      }
+
+                      @case ('EN_CURSO') {
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                          En curso
+                        </span>
+                      }
+
+                      @case ('COMPLETADA') {
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                          Completada
+                        </span>
+                      }
+
+                      @case ('NO_REALIZADA') {
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                      <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>No realizada
+                    </span>
+                  }
+                  @case ('CANCELADA') {
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                          Cancelada
+                        </span>
+                      }
+                    }
+  </ng-template>
+  <ng-template #accionesTablaSalida let-salida>
+    <a [routerLink]="[]" [queryParams]="{ salidaMeteorologica: salida.id }" queryParamsHandling="merge"
+      class="inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-sky-700 underline">Clima y avisos</a>
+                    <div class="salidas-acciones flex flex-wrap items-center justify-end gap-1">
+                      @if (salida.esDemo && demo.activo() && puedeIniciar(salida)) {
+                        <button type="button" (click)="iniciar(salida)" title="Iniciar salida de demostración"
+                          class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar salida</button>
+                      }
+                      @if (puedeEditar(salida)) {
+                        <button type="button" (click)="abrirCambioEmbarcacion(salida)"
+                          title="Cambiar embarcación" aria-label="Cambiar embarcación"
+                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-sky-50 hover:text-sky-700">
+                          <span aria-hidden="true">⇄</span>
+                        </button>
+                      }
+                      @if (puedeEditar(salida)) {
+                        <button
+                          type="button"
+                          (click)="abrirEditar(salida)"
+                          title="Editar" aria-label="Editar"
+                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-sky-50 hover:text-sky-700"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            class="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M13.5 6.5 17.5 10.5M4 20l4.5-1
+                                 10-10a2.8 2.8 0 0 0-4-4l-10 10L4 20Z"
+                            />
+                          </svg>
+                        </button>
+                      }
+
+
+                      @if (puedeCompletar(salida)) {
+                        <button
+                          type="button"
+                          (click)="completar(salida)"
+                          title="Completar salida" aria-label="Completar salida"
+                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            class="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="m5 12 4 4L19 6"
+                            />
+                          </svg>
+                        </button>
+                      }
+
+                      @if (puedeCancelar(salida)) {
+                        <button
+                          type="button"
+                          (click)="cancelar(salida)"
+                          title="Cancelar salida" aria-label="Cancelar salida"
+                          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            class="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <circle cx="12" cy="12" r="9" />
+                            <path stroke-linecap="round" d="m9 9 6 6m0-6-6 6" />
+                          </svg>
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        (click)="eliminar(salida)"
+                        title="Eliminar" aria-label="Eliminar"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          class="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13
+                               M10 11v5m4-5v5"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+  </ng-template>
+
+  <ng-template #tablaSalidas>
+    <div class="salidas-tabla-operativa" tabindex="0" role="region"
+      [attr.aria-label]="vista() === 'HISTORIAL' ? 'Historial de salidas' : 'Salidas activas'">
+      <table class="salidas-tabla-compacta">
+        <caption class="sr-only">{{ vista() === 'HISTORIAL' ? 'Historial de salidas' : 'Salidas activas' }} · Hora de Perú</caption>
+        <colgroup><col class="col-tour" /><col class="col-fecha" /><col class="col-datos" /><col class="col-estado" /><col class="col-acciones" /></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Tour / Embarcación</th>
+            <th scope="col">Fecha y hora</th>
+            <th scope="col">{{ vista() === 'HISTORIAL' ? 'Operador' : 'Ocupación' }}</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (salida of salidasPaginadas(); track salida.id) {
+            <tr>
+              <th scope="row" class="salida-identidad">
+                <span class="salida-tour">{{ salida.tourNombre }}</span>
+                <span class="salida-secundario">{{ salida.embarcacionNombre }}</span>
+                <span class="salida-referencia">Salida #{{ salida.id }}</span>
+              </th>
+              <td>
+                <span class="salida-fecha">{{ formatearFecha(salida.fecha) }}</span>
+                <span class="salida-secundario tabular-nums">{{ formatearHora(salida.horaSalida) }} · Perú</span>
+              </td>
+              <td>
+                @if (vista() === 'HISTORIAL') {
+                  <span class="salida-operador">
+                    @if (salida.operadorId != null) {
+                      {{ salida.operadorNombre }} {{ salida.operadorApellido }}
+                    } @else { Sin operador asignado }
+                  </span>
+                } @else {
+                  <span class="salida-ocupacion" [attr.aria-label]="salida.pasajerosReservados + ' reservados de ' + capacidadSalida(salida) + ' pasajeros'">
+                    {{ salida.pasajerosReservados }}<span>/{{ capacidadSalida(salida) }}</span>
+                  </span>
+                  <span class="salida-referencia">Reservados / capacidad</span>
+                }
+              </td>
+              <td><ng-container [ngTemplateOutlet]="estadoTablaSalida" [ngTemplateOutletContext]="{ $implicit: salida }" /></td>
+              <td><ng-container [ngTemplateOutlet]="accionesTablaSalida" [ngTemplateOutletContext]="{ $implicit: salida }" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <ul class="salidas-lista-movil" [attr.aria-label]="vista() === 'HISTORIAL' ? 'Historial de salidas' : 'Salidas activas'">
+      @for (salida of salidasPaginadas(); track salida.id) {
+        <li class="salida-ficha">
+          <div class="salida-ficha-cabecera">
+            <div class="salida-ficha-identidad">
+              <h3 class="salida-tour">{{ salida.tourNombre }}</h3>
+              <p class="salida-secundario">{{ salida.embarcacionNombre }}</p>
+              <p class="salida-referencia">Salida #{{ salida.id }}</p>
+            </div>
+            <ng-container [ngTemplateOutlet]="estadoTablaSalida" [ngTemplateOutletContext]="{ $implicit: salida }" />
+          </div>
+          <dl class="salida-ficha-datos">
+            <div>
+              <dt>Fecha y hora</dt>
+              <dd>{{ formatearFecha(salida.fecha) }}<span class="salida-secundario">{{ formatearHora(salida.horaSalida) }} · Perú</span></dd>
+            </div>
+            <div>
+              @if (vista() === 'HISTORIAL') {
+                <dt>Operador</dt>
+                <dd>
+                  @if (salida.operadorId != null) {
+                    {{ salida.operadorNombre }} {{ salida.operadorApellido }}
+                  } @else { Sin operador asignado }
+                </dd>
+              } @else {
+                <dt>Ocupación</dt>
+                <dd><span class="salida-ocupacion">{{ salida.pasajerosReservados }}<span>/{{ capacidadSalida(salida) }}</span></span>
+                  <span class="salida-referencia">Reservados / capacidad</span>
+                </dd>
+              }
+            </div>
+          </dl>
+          <div class="salida-ficha-acciones" role="group" [attr.aria-label]="'Acciones de ' + salida.tourNombre">
+            <ng-container [ngTemplateOutlet]="accionesTablaSalida" [ngTemplateOutletContext]="{ $implicit: salida }" />
+          </div>
+        </li>
+      }
+    </ul>
+    <nav class="salidas-paginacion" aria-label="Paginación de salidas">
+      <p role="status">{{ desdeSalida() }}–{{ hastaSalida() }} de {{ salidasFiltradas().length }} · Página {{ paginaSalidas() }} de {{ paginasSalidas() }}</p>
+      <div class="flex gap-2">
+        <button type="button" (click)="cambiarPaginaSalidas(paginaSalidas() - 1)" [disabled]="paginaSalidas() === 1">Anterior</button>
+        <button type="button" (click)="cambiarPaginaSalidas(paginaSalidas() + 1)" [disabled]="paginaSalidas() === paginasSalidas()">Siguiente</button>
+      </div>
+    </nav>
+  </ng-template>
+
+  <!-- Controles compartidos: las fechas y estados conservan su alcance por vista. -->
+  <ng-template #filtrosSalidas let-calendario="calendario" let-fecha="fecha" let-elegirFecha="elegirFecha">
+      <div [class.salidas-filtros-calendario]="calendario" class="salidas-filtros flex min-w-0 flex-nowrap items-center gap-3 overflow-x-auto pb-1">
+        <!-- Buscar -->
+        <div class="relative min-w-[220px] flex-[1.4] shrink-0">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+
+          <input
+            type="search"
+            aria-label="Buscar por tour o embarcación"
+            [ngModel]="busqueda()"
+            (ngModelChange)="cambiarBusqueda($event)"
+            placeholder="Buscar por tour o embarcación"
+            class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
+          />
+        </div>
+
+        <!-- Estado -->
+        @if (calendario || vista() === 'HISTORIAL') {
+        <select
+          [ngModel]="calendario ? filtroEstadoCalendario() : filtroEstado()"
+          (ngModelChange)="calendario ? filtroEstadoCalendario.set($event) : cambiarFiltroEstado($event)"
+          [attr.aria-label]="calendario ? 'Filtrar calendario por estado' : 'Estado del historial'"
+          class="h-11 min-w-[150px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
+        >
+          <option value="TODOS">Todos los estados</option>
+
+          @if (calendario) {
+            @for (estado of estadosCalendario; track estado) {
+              <option [value]="estado">{{ etiquetaEstado(estado) }}</option>
+            }
+          } @else {
+            <option value="COMPLETADA">Completadas</option>
+            <option value="CANCELADA">Canceladas</option>
+@if (vista() !== 'DEMO') { <option value="NO_REALIZADA">No realizadas</option> }
+          }
+        </select>
+        }
+
+        <!-- Tour -->
+        <select
+          [ngModel]="filtroTour() ?? ''"
+          aria-label="Filtrar por tour"
+          (ngModelChange)="cambiarFiltroTour($event)"
+          class="h-11 min-w-[150px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
+        >
+          <option value="">Todos los tours</option>
+
+          @for (tour of (calendario ? toursCalendario() : tours()); track tour.id) {
+            <option [value]="tour.id">
+              {{ tour.nombre }}
+            </option>
+          }
+        </select>
+
+        <!-- Embarcación -->
+        <select
+          [ngModel]="filtroEmbarcacion() ?? ''"
+          aria-label="Filtrar por embarcación"
+          (ngModelChange)="cambiarFiltroEmbarcacion($event)"
+          class="h-11 min-w-[170px] flex-1 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50"
+        >
+          <option value="">Todas las embarcaciones</option>
+
+          @for (embarcacion of (calendario ? embarcacionesCalendario() : embarcaciones()); track embarcacion.id) {
+            <option [value]="embarcacion.id">
+              {{ embarcacion.nombre }}
+            </option>
+          }
+        </select>
+        @if (calendario) {
+          <input type="date" aria-label="Seleccionar fecha del calendario" required
+            [ngModel]="fecha" (ngModelChange)="elegirFecha($event)"
+            class="h-11 w-[155px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50" />
+        } @else if (vista() === 'ACTIVAS') {
+          <input type="date" aria-label="Filtrar por fecha exacta"
+            [ngModel]="filtroFecha()" (ngModelChange)="filtroFecha.set($event)"
+            class="h-11 w-[155px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-50" />
+          <div class="flex shrink-0 gap-1" role="group" aria-label="Fechas rápidas">
+            <button type="button" (click)="seleccionarFecha('HOY')"
+              [attr.aria-pressed]="filtroFecha() === fechaMinima"
+              [ngClass]="filtroFecha() === fechaMinima ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Hoy</button>
+            <button type="button" (click)="seleccionarFecha('MANANA')"
+              [attr.aria-pressed]="filtroFecha() === fechaManana"
+              [ngClass]="filtroFecha() === fechaManana ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Mañana</button>
+            <button type="button" (click)="seleccionarFecha('TODAS')"
+              [attr.aria-pressed]="!filtroFecha()"
+              [ngClass]="!filtroFecha() ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+              class="h-11 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-sky-100">Todas</button>
+          </div>
+        }
+      </div>
+  </ng-template>
+
+  <!-- Acciones compartidas por las tarjetas operativas y el calendario. -->
+  <ng-template #accionesSalida let-salida let-antesDeAccion="antesDeAccion" let-destacado="destacado">
+              <div class="mt-4 flex flex-wrap gap-2" [class.salida-acciones-detalle]="destacado">
                 @if (salida.esDemo && demo.activo() && puedeIniciar(salida)) {
-                  <button type="button" (click)="iniciar(salida)"
-                    class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar Demo</button>
+                  <button type="button" (click)="ejecutarAccionSalida(salida, 'INICIAR', antesDeAccion)"
+                    class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">Iniciar salida</button>
                 }
                 @if (puedeEditar(salida)) {
-                  <button type="button" (click)="abrirCambioEmbarcacion(salida)"
+                  <button type="button" (click)="ejecutarAccionSalida(salida, 'EMBARCACION', antesDeAccion)"
                     class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
                     Cambiar embarcación
                   </button>
@@ -623,7 +931,7 @@
                 @if (puedeEditar(salida)) {
                   <button
                     type="button"
-                    (click)="abrirEditar(salida)"
+                    (click)="ejecutarAccionSalida(salida, 'EDITAR', antesDeAccion)" data-accion="editar"
                     class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
                   >
                     Editar
@@ -634,17 +942,30 @@
                 @if (puedeCompletar(salida)) {
                   <button
                     type="button"
-                    (click)="completar(salida)"
+                    (click)="ejecutarAccionSalida(salida, 'COMPLETAR', antesDeAccion)"
                     class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
                   >
                     Completar
                   </button>
                 }
 
+                @if (destacado) {
+                  <details class="salida-mas-acciones">
+                    <summary>Más acciones <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg></summary>
+                    <div class="salida-menu-acciones">
+                      <ng-container [ngTemplateOutlet]="accionesDestructivasSalida" [ngTemplateOutletContext]="{ $implicit: salida, antesDeAccion: antesDeAccion }" />
+                    </div>
+                  </details>
+                } @else {
+                  <ng-container [ngTemplateOutlet]="accionesDestructivasSalida" [ngTemplateOutletContext]="{ $implicit: salida, antesDeAccion: antesDeAccion }" />
+                }
+              </div>
+  </ng-template>
+  <ng-template #accionesDestructivasSalida let-salida let-antesDeAccion="antesDeAccion">
                 @if (puedeCancelar(salida)) {
                   <button
                     type="button"
-                    (click)="cancelar(salida)"
+                    (click)="ejecutarAccionSalida(salida, 'CANCELAR', antesDeAccion)" data-accion="cancelar"
                     class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                   >
                     Cancelar
@@ -653,18 +974,12 @@
 
                 <button
                   type="button"
-                  (click)="eliminar(salida)"
+                  (click)="ejecutarAccionSalida(salida, 'ELIMINAR', antesDeAccion)" data-accion="eliminar"
                   class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                 >
                   Eliminar
                 </button>
-              </div>
-            </article>
-          }
-        </div>
-      }
-    }
-  </div>
+  </ng-template>
 
   <!-- Modal -->
   @if (salidaCancelacion(); as salida) {
@@ -763,26 +1078,29 @@
       (mousedown)="cerrarModal()"
     >
       <div
-        class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
+        class="salidas-modal w-full max-w-2xl rounded-3xl bg-white shadow-2xl"
+        [class.salidas-modal-multiple]="!modoEdicion()"
+        role="dialog" aria-modal="true" aria-labelledby="salidas-modal-titulo"
         (mousedown)="$event.stopPropagation()"
       >
         <!-- Cabecera -->
         <div
-          class="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-white px-6 py-5 sm:px-7"
+          class="flex shrink-0 items-start justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-7"
         >
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.15em] text-sky-600">
               Operación marítima
             </p>
 
-            <h2 class="mt-1 text-xl font-bold text-slate-900">
-              {{ modoEdicion() ? 'Editar salida' : 'Programar salida' }}
+            <h2 id="salidas-modal-titulo" class="mt-1 text-xl font-bold text-slate-900">
+              {{ modoEdicion() ? 'Editar salida' : 'Programar salidas' }}
             </h2>
           </div>
 
           <button
             type="button"
             (click)="cerrarModal()"
+            aria-label="Cerrar formulario de salidas"
             [disabled]="guardando()"
             class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
           >
@@ -799,7 +1117,8 @@
           </button>
         </div>
 
-        <form class="p-6 sm:p-7" (ngSubmit)="guardar()">
+        <form class="salidas-modal-formulario" (ngSubmit)="guardar()">
+          <div class="salidas-modal-contenido p-5 sm:p-7">
           <div class="grid gap-5 sm:grid-cols-2">
             <!-- Tour -->
             <div class="sm:col-span-2">
@@ -807,11 +1126,16 @@
                 Tour
               </label>
 
+              @if (tourFijo() !== null) {
+                <input id="salida-tour" type="text" readonly [value]="tourSeleccionado()?.nombre ?? ''"
+                  class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-800" />
+              } @else {
               <select
                 id="salida-tour"
                 name="tourId"
-                [disabled]="modoEdicion() && !!salidaSeleccionada()?.tieneReservas"
-                [(ngModel)]="formulario.tourId"
+                [disabled]="guardando() || (modoEdicion() && !!salidaSeleccionada()?.tieneReservas)"
+                [ngModel]="formulario.tourId"
+                (ngModelChange)="cambiarTour($event)"
                 class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-50"
               >
                 <option [ngValue]="null">Selecciona un tour</option>
@@ -823,6 +1147,8 @@
                 }
               </select>
 
+              }
+
               @if (tourSeleccionado(); as tour) {
                 <p class="mt-2 text-xs text-slate-400">
                   Duración: {{ tour.duracionMinutos }} min · Precio base: S/
@@ -831,6 +1157,7 @@
               }
             </div>
 
+            @if (modoEdicion()) {
             <!-- Embarcación -->
             <div class="sm:col-span-2">
               <label
@@ -840,7 +1167,6 @@
                 Embarcación
               </label>
 
-              @if (modoEdicion()) {
                 <input
                   id="salida-embarcacion"
                   type="text"
@@ -849,24 +1175,6 @@
                   class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700"
                 />
                 <p class="mt-2 text-xs text-slate-400">Para sustituirla, utiliza la acción Cambiar embarcación.</p>
-              } @else {
-              <select
-                id="salida-embarcacion"
-                name="embarcacionId"
-                [(ngModel)]="formulario.embarcacionId"
-                (ngModelChange)="actualizarCuposPorEmbarcacion()"
-                class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-50"
-              >
-                <option [ngValue]="null">Selecciona una embarcación</option>
-
-                @for (embarcacion of embarcaciones(); track embarcacion.id) {
-                  <option [ngValue]="embarcacion.id">
-                    {{ embarcacion.nombre }} · {{ embarcacion.capacidad }} pasajeros
-                  </option>
-                }
-              </select>
-
-              }
 
               @if (embarcacionSeleccionada(); as embarcacion) {
                 <p class="mt-2 text-xs text-slate-400">
@@ -900,7 +1208,7 @@
             </div>
 
             @if (formularioDemo()) {
-              <p role="status" class="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-950">Salida DEMO: horario y solapamientos relajados; permite iniciar sin pasajeros.</p>
+              <p role="status" class="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-950">Salida de demostración. No admite reservas de clientes.</p>
             }
             <!-- Fecha -->
             <div>
@@ -978,29 +1286,172 @@
                 de su capacidad los pasajeros ya reservados.
               </p>
             </div>
+            }
           </div>
 
-          <!-- Info -->
-          <div class="mt-6 rounded-xl border border-sky-100 bg-sky-50/70 px-4 py-3">
-            <div class="flex gap-3">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                class="mt-0.5 h-4 w-4 shrink-0 text-sky-600"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path stroke-linecap="round" d="M12 11v5M12 8h.01" />
-              </svg>
-
-              <p class="text-xs leading-5 text-sky-800">
-                SeaTour validará automáticamente conflictos de horario, capacidad, estado del tour y
-                disponibilidad de la embarcación.
+          @if (!modoEdicion()) {
+            @if (programacionMultiple) {
+              <p id="salidas-resumen" role="status" class="salidas-resumen mt-4 text-sm text-slate-600">
+                <strong class="text-sky-800">{{ filasListas }} listas</strong> · {{ filasSalidas.length - filasListas }} por completar o revisar
               </p>
+            }
+            <p class="mt-3 text-xs text-slate-500">Horarios de Perú · Elige la fecha y hora para consultar los recursos.</p>
+            <div class="salidas-configuracion mt-4">
+              <div class="min-w-0 space-y-4" aria-label="Salidas por configurar">
+                @for (fila of filasSalidas; track fila.id; let indice = $index) {
+                  <fieldset class="salidas-fila rounded-2xl border border-slate-200 bg-white p-4"
+                    [disabled]="guardando()"
+                    [class.salidas-fila-conflicto]="conflictosDeFila(fila).length > 0 || problemasRecursosFila(fila).length > 0 || erroresDeFila(fila).length > 0"
+                    [attr.aria-describedby]="erroresDeFila(fila).length ? 'fila-error-servidor-' + fila.id : conflictosDeFila(fila).length ? 'fila-conflictos-' + fila.id : null"
+                    [attr.aria-busy]="!formularioDemo() && disponibilidadDeFila(fila).estado === 'CARGANDO'">
+                    <legend class="px-1 text-sm font-bold text-slate-800">Salida {{ indice + 1 }}</legend>
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span role="status" class="salida-disponibilidad-estado text-xs"
+                        [class.salida-disponibilidad-conflicto]="conflictosDeFila(fila).length > 0 || problemasRecursosFila(fila).length > 0 || erroresDeFila(fila).length > 0"
+                        [attr.data-estado]="formularioDemo() ? null : disponibilidadDeFila(fila).estado">{{ resumenDisponibilidad(fila) }}</span>
+                      @if (programacionMultiple) {
+                        <button type="button" (click)="eliminarFila(fila.id)"
+                          [attr.aria-label]="'Eliminar salida ' + (indice + 1)"
+                          class="min-h-11 rounded-xl px-3 text-xs font-semibold text-red-700 hover:bg-red-50">Quitar</button>
+                      }
+                    </div>
+                    <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label [for]="'fila-fecha-' + fila.id">Fecha</label>
+                        <input [id]="'fila-fecha-' + fila.id" [name]="'filaFecha' + fila.id" type="date"
+                          [ngModel]="fila.fecha" (ngModelChange)="cambiarHorarioFila(fila, 'fecha', $event)"
+                          [attr.min]="formularioDemo() ? null : fechaMinima"
+                          [attr.max]="formularioDemo() ? null : fechaMaxima" />
+                      </div>
+                      <div>
+                        <label [for]="'fila-hora-' + fila.id">Hora de salida</label>
+                        <input [id]="'fila-hora-' + fila.id" [name]="'filaHora' + fila.id" type="time"
+                          [ngModel]="fila.horaSalida" (ngModelChange)="cambiarHorarioFila(fila, 'horaSalida', $event)"
+                          [attr.min]="formularioDemo() ? null : '06:00'"
+                          [attr.max]="formularioDemo() ? null : '19:00'" />
+                      </div>
+                      <div>
+                        <label [for]="'fila-operador-' + fila.id">Operador</label>
+                        <select [id]="'fila-operador-' + fila.id" [name]="'filaOperador' + fila.id"
+                          [ngModel]="fila.operadorId" (ngModelChange)="seleccionarRecursoFila(fila, 'operadorId', $event)"
+                          [disabled]="!formularioDemo() && disponibilidadDeFila(fila).estado !== 'VERIFICADA'">
+                          <option [ngValue]="null">Selecciona un operador</option>
+                          @if (seleccionAusenteDeFila(fila, 'operadorId')) {
+                            <option [ngValue]="fila.operadorId" disabled>Operador #{{ fila.operadorId }} · No disponible</option>
+                          }
+                          @for (operador of operadoresDeFila(fila); track operador.id) {
+                            <option [ngValue]="operador.id" [disabled]="!recursoSeleccionable(fila, operador)">
+                              {{ operador.nombre }} {{ operador.apellido }} · {{ estadoRecurso(fila, operador) }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <div>
+                        <label [for]="'fila-embarcacion-' + fila.id">Embarcación</label>
+                        <select [id]="'fila-embarcacion-' + fila.id" [name]="'filaEmbarcacion' + fila.id"
+                          [ngModel]="fila.embarcacionId" (ngModelChange)="seleccionarRecursoFila(fila, 'embarcacionId', $event)"
+                          [disabled]="!formularioDemo() && disponibilidadDeFila(fila).estado !== 'VERIFICADA'">
+                          <option [ngValue]="null">Selecciona una embarcación</option>
+                          @if (seleccionAusenteDeFila(fila, 'embarcacionId')) {
+                            <option [ngValue]="fila.embarcacionId" disabled>Embarcación #{{ fila.embarcacionId }} · No disponible</option>
+                          }
+                          @for (embarcacion of embarcacionesDeFila(fila); track embarcacion.id) {
+                            <option [ngValue]="embarcacion.id" [disabled]="!recursoSeleccionable(fila, embarcacion)">
+                              {{ embarcacion.nombre }} · {{ embarcacion.capacidad ?? '—' }} pasajeros · {{ estadoRecurso(fila, embarcacion) }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 text-slate-500">
+                        <span class="text-xs text-sky-800">Cupos según embarcación</span>
+                        <output class="text-sm font-bold text-sky-900">{{ embarcacionDeFila(fila)?.capacidad ?? '—' }}</output>
+                      </div>
+                    </div>
+                    <app-evaluacion-meteorologica #meteorologiaFila [compacta]="true" [tourId]="formulario.tourId"
+                      [fecha]="fila.fecha" [horaSalida]="fila.horaSalida" />
+                    @if (erroresDeFila(fila).length) {
+                      <div role="alert" [id]="'fila-error-servidor-' + fila.id"
+                        class="salida-conflictos mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                        <p class="font-semibold">No se pudo programar la salida {{ indice + 1 }}</p>
+                        <ul class="mt-2 list-disc space-y-2 pl-4">
+                          @for (motivo of erroresDeFila(fila); track $index) { <li>{{ motivo }}</li> }
+                        </ul>
+                      </div>
+                    }
+                    @if (conflictosDeFila(fila).length) {
+                      <div role="status" [id]="'fila-conflictos-' + fila.id"
+                        class="salida-conflictos mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                        <p class="font-semibold">Conflictos entre filas pendientes</p>
+                        <ul class="mt-2 list-disc space-y-2 pl-4">
+                          @for (conflicto of conflictosDeFila(fila); track conflicto.otraFilaId + '-' + conflicto.recurso) {
+                            <li>{{ describirConflicto(fila, conflicto) }}</li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                    @if ((formularioDemo() || disponibilidadDeFila(fila).estado === 'VERIFICADA') && problemasRecursosFila(fila).length) {
+                      <div role="status" class="salida-conflictos mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                        <p class="font-semibold">Revisa los recursos seleccionados</p>
+                        <ul class="mt-2 list-disc space-y-2 pl-4">
+                          @for (problema of problemasRecursosFila(fila); track $index) { <li>{{ problema }}</li> }
+                        </ul>
+                      </div>
+                    }
+                    @if (!formularioDemo()) {
+                    @switch (disponibilidadDeFila(fila).estado) {
+                      @case ('ERROR') {
+                        <div role="alert" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                          <p>{{ disponibilidadDeFila(fila).mensaje }}</p>
+                          <button type="button" (click)="consultarDisponibilidadFila(fila)"
+                            class="mt-2 min-h-11 rounded-lg px-3 font-semibold underline">Reintentar consulta</button>
+                        </div>
+                      }
+                      @case ('VERIFICADA') {
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                          <span>{{ cantidadDisponibles(operadoresDeFila(fila)) }} operadores · {{ cantidadDisponibles(embarcacionesDeFila(fila)) }} embarcaciones disponibles</span>
+                          <button type="button" (click)="consultarDisponibilidadFila(fila)"
+                            class="min-h-11 rounded-lg px-3 font-semibold text-sky-700 underline">Actualizar</button>
+                        </div>
+                        <details class="salida-recursos-motivos mt-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600">
+                          <summary class="cursor-pointer font-semibold text-slate-700">Ver disponibilidad y motivos</summary>
+                          <ul class="mt-3 space-y-3">
+                            @for (operador of operadoresDeFila(fila); track operador.id) {
+                              <li><strong>{{ operador.nombre }} {{ operador.apellido }} · {{ estadoRecurso(fila, operador) }}</strong>
+                                @if (operador.motivo) { <p>{{ operador.motivo }}</p> }
+                              </li>
+                            } @empty { <li>No hay operadores registrados.</li> }
+                            @for (embarcacion of embarcacionesDeFila(fila); track embarcacion.id) {
+                              <li><strong>{{ embarcacion.nombre }} · {{ embarcacion.capacidad ?? '—' }} pasajeros · {{ estadoRecurso(fila, embarcacion) }}</strong>
+                                @if (embarcacion.motivo) { <p>{{ embarcacion.motivo }}</p> }
+                              </li>
+                            } @empty { <li>No hay embarcaciones registradas.</li> }
+                          </ul>
+                        </details>
+                      }
+                    }
+                    }
+                  </fieldset>
+                }
+                @if (formularioDemo()) {
+                  <p class="rounded-xl bg-amber-100 p-3 text-xs font-semibold text-amber-950">
+                    Salidas de demostración. No admiten reservas de clientes.
+                  </p>
+                }
+              </div>
             </div>
-          </div>
+          }
+
+          @if (!modoEdicion()) {
+            <button type="button" (click)="agregarFila()" [disabled]="guardando() || filasSalidas.length >= 100"
+              class="mt-5 min-h-11 w-full rounded-xl border border-dashed border-sky-300 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-50">
+              + Añadir otra salida
+            </button>
+            @if (programacionMultiple) {
+              <p role="status" id="salidas-multiples-aviso" class="mt-3 text-xs leading-5 text-slate-600">
+                Todas se guardan juntas. Si una falla, no se guarda ninguna.
+              </p>
+            }
+          }
 
           <!-- Error -->
           @if (errorFormulario()) {
@@ -1025,9 +1476,10 @@
             </div>
           }
 
+          </div>
           <!-- Acciones -->
           <div
-            class="mt-7 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end"
+            class="salidas-modal-acciones flex shrink-0 flex-col-reverse gap-3 border-t border-slate-100 bg-white px-5 py-3 sm:flex-row sm:justify-end sm:px-7"
           >
             <button
               type="button"
@@ -1040,7 +1492,8 @@
 
             <button
               type="submit"
-              [disabled]="guardando()"
+              [disabled]="guardando() || revisandoMeteorologia() || (!modoEdicion() && consultasRecursosPendientes) || (programacionMultiple && impedimentosProgramacionMultiple.length > 0)"
+              [attr.aria-describedby]="programacionMultiple ? 'salidas-multiples-aviso' : null"
               class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               @if (guardando()) {
@@ -1050,7 +1503,7 @@
 
                 Guardando...
               } @else {
-                {{ modoEdicion() ? 'Guardar cambios' : 'Programar salida' }}
+                {{ revisandoMeteorologia() ? 'Revisando advertencias…' : modoEdicion() ? 'Guardar cambios' : programacionMultiple ? 'Programar ' + filasSalidas.length + ' salidas' : 'Programar salida' }}
               }
             </button>
           </div>

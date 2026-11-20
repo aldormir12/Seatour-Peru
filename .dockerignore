@@ -5,6 +5,8 @@
 .agents
 .aws
 .vscode
+.seatour-local
+.seatour-docker
 node_modules
 seatour-frontend-angular
 target
@@ -16,3 +18,4 @@ docs
 *.log
 *.mv.db
 *.trace.db
+pruebas-rendimiento

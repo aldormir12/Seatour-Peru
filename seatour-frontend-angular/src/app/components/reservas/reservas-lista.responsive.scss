@@ -1,0 +1,55 @@
+// PrivateLayout assigns this context exclusively to CLIENTE.
+// Keep every rule below the existing desktop breakpoint.
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    main > header.hero { display: none; }
+
+    .reserva-tour-nombre {
+      overflow-wrap: anywhere;
+    }
+
+    .reserva-identidad {
+      flex-wrap: wrap;
+    }
+
+    .reserva-pasajeros > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .reserva-cancelacion-acciones > button {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    @media (width < 480px) {
+      .reserva-horario {
+        gap: 0.5rem;
+      }
+
+      .reserva-horario-tramo {
+        min-width: 0;
+      }
+
+      .reserva-fecha-hora {
+        grid-template-columns: minmax(0, 1fr);
+
+        > div {
+          border-inline-width: 0;
+
+          &:not(:last-child) {
+            border-bottom-width: 0;
+          }
+
+          + div {
+            border-top: 1px solid #e2e8f0;
+          }
+        }
+      }
+
+      .reserva-cancelacion-acciones {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+}

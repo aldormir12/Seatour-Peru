@@ -14,4 +14,5 @@ public record ReservaRespuesta(Long id, Long clienteId, String clienteNombre,
         ResenaRespuesta resena, boolean puedeModificar, boolean bloqueadaPorPlazo,
         long revision, boolean pagada,
         java.util.List<ModificacionReservaRespuesta> historialEconomico,
-        LocalDateTime cancelacionExcepcionalHasta) {}
+        LocalDateTime cancelacionExcepcionalHasta, Instant venceEn, boolean vencida,
+        boolean puedePagar, com.seatour.seatour.model.EstadoPago ultimoPagoEstado) {}

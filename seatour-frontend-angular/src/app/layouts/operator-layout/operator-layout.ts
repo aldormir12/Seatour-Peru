@@ -1,6 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import {
   Router,
+  NavigationEnd,
   RouterLink,
   RouterLinkActive,
   RouterOutlet
@@ -13,6 +17,7 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-operator-layout',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     RouterOutlet,
     RouterLink,
     RouterLinkActive
@@ -20,14 +25,46 @@ import { AuthService } from '../../services/auth.service';
   template: `
     <div class="operator-shell">
 
-      <!-- SIDEBAR -->
-      <aside class="sidebar">
+      <header class="mobile-header">
+        <a routerLink="/app/operador" class="mobile-brand" aria-label="SeaTour, inicio del operador">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 19c3-2.8 6-2.8 9 0s6 2.8 9 0M7 14c2.5-2.1 5.2-2.1 7.7 0s5.2 2.1 7.7 0M10 10l6-6 6 6" /></svg>
+          <span>SeaTour<small>OPERADOR</small></span>
+        </a>
+        <span class="mobile-section">{{ tituloSeccion() }}</span>
+        <button #botonMenu type="button" class="menu-button" (click)="abrirMenu()"
+          aria-label="Abrir menú de navegación" aria-controls="operator-mobile-menu" [attr.aria-expanded]="menuAbierto()" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </header>
+      <aside class="sidebar desktop-sidebar">
+        <ng-container [ngTemplateOutlet]="contenidoSidebar" />
+      </aside>
+
+      <dialog #menuMovil id="operator-mobile-menu" class="sidebar mobile-drawer"
+        aria-label="Menú de navegación del operador"
+        (cancel)="cancelarMenu($event)" (close)="alCerrarMenu()" (click)="alPulsarFondo($event)">
+        <button type="button" class="drawer-close menu-button" (click)="cerrarMenu()" aria-label="Cerrar menú" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+        <ng-container [ngTemplateOutlet]="contenidoSidebar" />
+      </dialog>
+
+
+      <!-- CONTENIDO -->
+      <main class="content">
+        <router-outlet />
+      </main>
+
+    </div>
+    <ng-template #contenidoSidebar>
+
 
         <!-- Marca -->
         <div class="sidebar-top">
 
           <a
             routerLink="/app/operador"
+            (click)="cerrarMenu()"
             class="brand"
           >
             <span
@@ -67,6 +104,7 @@ import { AuthService } from '../../services/auth.service';
 
             <a
               routerLink="/app/operador"
+              (click)="cerrarMenu()"
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: true }"
             >
@@ -94,6 +132,7 @@ import { AuthService } from '../../services/auth.service';
 
             <a
               routerLink="/app/operador/mis-salidas"
+              (click)="cerrarMenu()"
               routerLinkActive="active"
             >
               <svg
@@ -170,21 +209,13 @@ import { AuthService } from '../../services/auth.service';
 
         }
 
-      </aside>
-
-
-      <!-- CONTENIDO -->
-      <main class="content">
-        <router-outlet />
-      </main>
-
-    </div>
+    </ng-template>
   `,
 
   styles: [`
     :host {
       display: block;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: 'DM Sans', sans-serif;
       color: #13233f;
       background: #f4f7fb;
@@ -199,7 +230,7 @@ import { AuthService } from '../../services/auth.service';
     .operator-shell {
       display: grid;
       grid-template-columns: 184px minmax(0, 1fr);
-      min-height: 100vh;
+      min-height: 100dvh;
       background: #f4f7fb;
     }
 
@@ -217,7 +248,7 @@ import { AuthService } from '../../services/auth.service';
       justify-content: space-between;
 
       width: 184px;
-      height: 100vh;
+      height: 100dvh;
 
       padding: 22px 12px 18px;
 
@@ -234,7 +265,8 @@ import { AuthService } from '../../services/auth.service';
       box-shadow:
         8px 0 28px rgba(15, 37, 61, 0.08);
 
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       z-index: 20;
     }
 
@@ -454,6 +486,7 @@ import { AuthService } from '../../services/auth.service';
 
     .logout {
       width: 100%;
+      min-height: 44px;
 
       display: flex;
       align-items: center;
@@ -508,7 +541,7 @@ import { AuthService } from '../../services/auth.service';
 
     .content {
       min-width: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
 
       overflow-x: hidden;
 
@@ -525,54 +558,64 @@ import { AuthService } from '../../services/auth.service';
        RESPONSIVE
        ============================== */
 
-    @media (max-width: 760px) {
-
-      .operator-shell {
-        grid-template-columns: 72px minmax(0, 1fr);
+    .mobile-header { display: none; }
+    .mobile-drawer:not([open]) { display: none; }
+    .mobile-drawer {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(300px, calc(100vw - 24px));
+      max-width: none;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0 16px 16px 0;
+      padding-top: max(66px, calc(env(safe-area-inset-top) + 54px));
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+    .mobile-drawer::backdrop { background: rgb(2 20 33 / 55%); }
+    .mobile-drawer .sidebar-bottom { margin-top: auto; }
+    .mobile-drawer .sidebar-top { margin-bottom: 24px; }
+    .menu-button {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .menu-button svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .menu-button:hover { background: rgb(255 255 255 / 10%); }
+    .menu-button:focus-visible, .mobile-drawer a:focus-visible, .mobile-drawer .logout:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; }
+    .drawer-close { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); }
+    .sidebar-top, .sidebar-bottom { flex-shrink: 0; }
+    @media (max-width: 767.98px) {
+      .operator-shell { display: block; }
+      .desktop-sidebar { display: none; }
+      .mobile-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+        background: #073555;
+        color: white;
+        box-shadow: 0 3px 14px rgb(15 37 61 / 10%);
       }
-
-
-      .sidebar {
-        width: 72px;
-        padding-left: 9px;
-        padding-right: 9px;
-      }
-
-
-      .brand {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-      }
-
-
-      .brand-copy,
-      .nav a span,
-      .user-copy,
-      .logout span {
-        display: none;
-      }
-
-
-      .nav a {
-        justify-content: center;
-        padding: 0;
-      }
-
-
-      .user {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-      }
-
-
-      .logout {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-      }
-
+      .mobile-brand { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; flex-shrink: 0; color: inherit; text-decoration: none; }
+      .mobile-brand svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .mobile-brand span { font-size: 16px; font-weight: 800; line-height: 1; }
+      .mobile-brand small { display: block; margin-top: 5px; font-size: 7px; font-weight: 600; letter-spacing: 1.4px; color: #b3cedd; }
+      .mobile-section { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+      .content { min-height: calc(100dvh - 64px); }
     }
   `]
 })
@@ -585,6 +628,78 @@ export class OperatorLayout {
   private readonly router =
     inject(Router);
 
+
+  readonly menuAbierto = signal(false);
+  private readonly menuMovil = viewChild<ElementRef<HTMLDialogElement>>('menuMovil');
+  private readonly botonMenu = viewChild<ElementRef<HTMLButtonElement>>('botonMenu');
+  private readonly document = inject(DOCUMENT);
+  private desbloquearScroll?: () => void;
+  private readonly urlActual = toSignal(this.router.events.pipe(
+    filter(evento => evento instanceof NavigationEnd), map(evento => evento.urlAfterRedirects)
+  ), { initialValue: this.router.url });
+  readonly tituloSeccion = computed(() => {
+    const ruta = this.urlActual().split(/[?#]/)[0];
+    return /^\/app\/operador\/mis-salidas\/[^/]+/.test(ruta)
+      ? 'Detalle de salida' : ruta.startsWith('/app/operador/mis-salidas') ? 'Mis salidas' : 'Hoy';
+  });
+
+  constructor() {
+    this.router.events.pipe(filter(evento => evento instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.cerrarMenu());
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const media = this.document.defaultView?.matchMedia('(max-width: 767.98px)');
+      if (!media) return;
+      const cambiar = () => { if (!media.matches) this.cerrarMenu(); };
+      media.addEventListener('change', cambiar);
+      destroyRef.onDestroy(() => media.removeEventListener('change', cambiar));
+    });
+    destroyRef.onDestroy(() => this.desbloquearScroll?.());
+  }
+
+  abrirMenu(): void {
+    const dialogo = this.menuMovil()?.nativeElement;
+    if (!dialogo || dialogo.open) return;
+    dialogo.showModal();
+    this.menuAbierto.set(true);
+    const elementos = [this.document.documentElement, this.document.body];
+    const anteriores = elementos.map(elemento => ({
+      valor: elemento.style.getPropertyValue('overflow'), prioridad: elemento.style.getPropertyPriority('overflow')
+    }));
+    elementos.forEach(elemento => elemento.style.setProperty('overflow', 'hidden'));
+    this.desbloquearScroll = () => elementos.forEach((elemento, indice) => {
+      const anterior = anteriores[indice];
+      if (anterior.valor) elemento.style.setProperty('overflow', anterior.valor, anterior.prioridad);
+      else elemento.style.removeProperty('overflow');
+    });
+  }
+
+  cerrarMenu(): void {
+    const dialogo = this.menuMovil()?.nativeElement;
+    if (dialogo?.open) dialogo.close();
+    this.alCerrarMenu();
+  }
+
+  alCerrarMenu(): void {
+    const estabaAbierto = this.menuAbierto();
+    this.menuAbierto.set(false);
+    this.desbloquearScroll?.();
+    this.desbloquearScroll = undefined;
+    if (estabaAbierto && this.document.defaultView?.matchMedia('(max-width: 767.98px)').matches) {
+      this.botonMenu()?.nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  cancelarMenu(evento: Event): void { evento.preventDefault(); this.cerrarMenu(); }
+
+  alPulsarFondo(evento: MouseEvent): void {
+    const dialogo = this.menuMovil()?.nativeElement;
+    if (!dialogo || evento.target !== dialogo) return;
+    const rect = dialogo.getBoundingClientRect();
+    if (evento.clientX < rect.left || evento.clientX > rect.right || evento.clientY < rect.top || evento.clientY > rect.bottom) {
+      this.cerrarMenu();
+    }
+  }
 
   iniciales(
     nombre: string
@@ -604,6 +719,7 @@ export class OperatorLayout {
 
   async salir(): Promise<void> {
 
+    this.cerrarMenu();
     if (await this.auth.logout()) await this.router.navigateByUrl('/');
   }
 

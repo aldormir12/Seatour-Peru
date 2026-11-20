@@ -1,0 +1,9 @@
+:host { display: block; min-width: 0; }
+
+.descripcion-contraida {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}

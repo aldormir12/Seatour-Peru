@@ -1,3 +1,4 @@
+import { compararSalidas } from '../../services/orden-listados';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -138,18 +139,7 @@ export class OperadorMisSalidas implements OnInit, OnDestroy {
           coincideFecha
         );
       })
-      .sort((a, b) => {
-
-        const fechaA =
-          `${a.fecha}T${a.horaSalida}`;
-
-        const fechaB =
-          `${b.fecha}T${b.horaSalida}`;
-
-        return fechaA.localeCompare(
-          fechaB
-        );
-      });
+      .sort(compararSalidas);
   });
 
 

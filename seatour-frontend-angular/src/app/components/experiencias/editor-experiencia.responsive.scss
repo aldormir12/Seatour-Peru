@@ -1,0 +1,28 @@
+@media (width < 1024px) {
+  :host-context(.experiencias-cliente-responsive) {
+    .editor-descripcion-ayuda {
+      flex-wrap: wrap;
+
+      > div {
+        min-width: 0;
+      }
+    }
+
+    footer {
+      flex-wrap: wrap;
+
+      > div {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      button {
+        flex: 1 1 8rem;
+        min-width: 0;
+        white-space: normal;
+      }
+    }
+  }
+}

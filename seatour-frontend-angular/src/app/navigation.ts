@@ -9,13 +9,22 @@ export function reservasPorRol(rol?: RolUsuario): string {
 // Retomar solo destinos conocidos del mismo rol, incluidos enlaces antiguos.
 export function destinoTrasLogin(rol: RolUsuario, destino: string | null): string {
   if (!destino) return inicioPorRol(rol);
+  if (/^\/experiencias(?:\/[1-9]\d*)?(?:[?#].*)?$/.test(destino)) return destino;
   destino = destino.replace(/^\/reservar\//, '/app/reservar/')
     .replace(/^\/salidas(?=[?#]|$)/, '/app/tours')
     .replace(/^\/mis-reservas(?=[?#]|$)/, '/app/mis-reservas')
     .replace(/^\/gestion\/reservas(?=[?#]|$)/, reservasPorRol(rol))
     .replace(/^\/reservas\//, `${reservasPorRol(rol)}/`);
+  if (rol === 'CLIENTE') {
+    destino = destino.replace(/^\/app\/mis-reservas\/([1-9]\d*)(?=[?#]|$)([^#]*)(#.*)?$/,
+      (_, id: string, consulta: string, fragmento: string = '') => {
+        const parametros = new URLSearchParams(consulta);
+        parametros.set('reservaId', id);
+        return `/app/mis-reservas?${parametros.toString()}${fragmento}`;
+      });
+  }
   const patron = rol === 'CLIENTE'
-    ? /^\/app\/(dashboard|tours|rutas|mis-reservas(?:\/\d+)?|reservar\/\d+)(?:[?#].*)?$/
+    ? /^\/app\/(dashboard|tours|rutas|mis-reservas|reservar\/\d+)(?:[?#].*)?$/
     : rol === 'ADMIN'
       ? /^\/app\/admin(?:\/(usuarios|tours|categorias|salidas|embarcaciones))?(?:[?#].*)?$/
       : /^\/app\/operador(?:\/mis-salidas(?:\/\d+)?)?(?:[?#].*)?$/;

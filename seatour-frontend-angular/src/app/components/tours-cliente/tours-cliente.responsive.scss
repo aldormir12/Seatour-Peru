@@ -1,0 +1,109 @@
+// Los nuevos controles no participan en la distribución original de escritorio.
+.tours-mobile-search, .tours-mobile-filters { display: none; }
+
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones) {
+    .tours-hero {
+      min-height: 0;
+      overflow: visible;
+      background: white;
+
+      > div:not(.tours-hero-content) { display: none; }
+    }
+
+    .tours-hero-content {
+      display: block;
+      width: calc(100% - 32px);
+      min-height: 0;
+      padding-block: 16px 0;
+
+      > div > p, > div > h1 { display: none; }
+    }
+
+    .tours-search-bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+
+      .tours-mobile-search, .tours-mobile-filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1px solid #b5d0dc;
+        border-radius: 12px;
+        background: white;
+        color: #073555;
+        font: inherit;
+
+        svg {
+          width: 20px;
+          height: 20px;
+          flex-shrink: 0;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.7;
+          stroke-linecap: round;
+        }
+      }
+
+      .tours-mobile-search input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: #102d41;
+        font: inherit;
+        font-size: 16px;
+      }
+
+      .tours-mobile-filters { font-size: 13px; cursor: pointer; }
+      .tours-mobile-filters[aria-expanded='true'] { background: #edf7fa; }
+
+      .tours-search-field, .tours-search-button { display: none; }
+
+      &.tours-filtros-abiertos {
+        .tours-search-field {
+          display: flex;
+          grid-column: 1 / -1;
+          min-height: 56px;
+          padding: 8px 12px;
+          border: 1px solid #e2eaee;
+          border-radius: 12px;
+
+          select { min-height: 32px; font-size: 16px; font-weight: 500; }
+        }
+
+        .tours-search-button {
+          display: flex;
+          grid-column: 1 / -1;
+          min-height: 44px;
+          margin: 0;
+        }
+      }
+
+      input:focus-visible, .tours-mobile-filters:focus-visible {
+        outline: 2px solid #087dab;
+        outline-offset: 3px;
+      }
+    }
+
+    .tours-search-status {
+      margin-top: 4px;
+      color: #607887;
+      &:empty { display: none; }
+      button { min-height: 44px; }
+    }
+
+    main > section[aria-label='Catálogo de tours'] {
+      width: calc(100% - 32px);
+      padding-top: 16px;
+    }
+  }
+}

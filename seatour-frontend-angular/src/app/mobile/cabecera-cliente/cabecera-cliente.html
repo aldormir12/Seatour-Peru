@@ -1,0 +1,46 @@
+  <header class="mobile-header">
+    <div class="mobile-header__inner">
+      <div class="mobile-brand" aria-label="SeaTour Perú">
+        <span class="mobile-brand__symbol" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M4 12c4-4 8 4 12 0s8-4 12 0M4 19c4-4 8 4 12 0s8-4 12 0" /></svg>
+        </span>
+        <span>SeaTour<small>PERÚ · VIVE EL MAR</small></span>
+      </div>
+      <div class="mobile-header__actions">
+        <button #campanaMovil class="mobile-icon-button mobile-notifications" type="button"
+          [disabled]="inactiva() || guardandoLectura()"
+          [attr.aria-label]="'Notificaciones, ' + noLeidas() + ' no leídas'"
+          [attr.aria-expanded]="notificacionesAbiertas()" aria-controls="panel-notificaciones"
+          (click)="abrirNotificaciones(campanaMovil)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 0 0-4 4v2.1c0 .7-.2 1.3-.6 1.9L6 14.2V16h12v-1.8L16.6 12c-.4-.6-.6-1.2-.6-1.9V8a4 4 0 0 0-4-4ZM10 19a2 2 0 0 0 4 0" /></svg>
+          @if (noLeidas() > 0) {
+            <span class="mobile-notifications__badge" aria-hidden="true">{{ noLeidas() }}</span>
+          }
+        </button>
+        <button class="mobile-icon-button" type="button" aria-label="Abrir mi perfil" [disabled]="inactiva()" (click)="abrirPerfil()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </button>
+        <details #menuMovil class="mobile-menu" [open]="menuAbierto()"
+          (focusout)="alSalirDelMenu($event)" (keydown.escape)="cerrarMenu(true); $event.stopPropagation()">
+          <summary #botonMenu class="mobile-icon-button" aria-label="Menú de SeaTour"
+            aria-controls="mobile-navigation" [attr.aria-expanded]="menuAbierto()"
+            [attr.aria-disabled]="inactiva() ? 'true' : null" (click)="alternarMenu($event)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </summary>
+          <nav id="mobile-navigation" class="mobile-menu__panel" aria-label="Navegación de SeaTour">
+            <p>Descubre SeaTour</p>
+            @for (enlace of enlaces; track enlace.ruta) {
+              @if (inactiva()) {
+                <button type="button" disabled>{{ enlace.texto }}</button>
+              } @else {
+                <a [routerLink]="enlace.ruta" (click)="cerrarMenu(true)">{{ enlace.texto }} <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+              }
+            }
+            <button type="button" [disabled]="inactiva()" (click)="abrirPerfil()">Perfil <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></button>
+            <button class="mobile-menu__logout" type="button" [disabled]="inactiva()" (click)="cerrarSesion()">Cerrar sesión <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v16h5M13 8l4 4-4 4M8 12h13" /></svg></button>
+            @if (inactiva()) { <small>Accesos visuales · sin navegación</small> }
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>

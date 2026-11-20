@@ -1,0 +1,29 @@
+// Exigir ambos ancestros: rol CLIENTE y checkout individual.
+// ReservaPlanComponent no contiene el marcador checkout-individual.
+@media (width < 1024px) {
+  :host-context(.cliente-microinteracciones):host-context(.checkout-individual) {
+    // Dejar espacio al desplazamiento nativo hacia el campo enfocado.
+    // No intervenir en la escena ni en las transformaciones de la tarjeta.
+    .bank-fields input {
+      scroll-margin-block: 1rem;
+    }
+
+    // Medir solo el formulario: no introducir containment en la escena 3D.
+    .bank-fields {
+      container-type: inline-size;
+      container-name: checkout-individual-campos;
+    }
+
+    // Tres campos de 100px y dos separaciones de 10px requieren 320px.
+    // Mantener mes/ano juntos y el orden de foco original, con CVV debajo.
+    @container checkout-individual-campos (width < 320px) {
+      .bank-dates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > .bank-field:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+    }
+  }
+}

@@ -84,13 +84,18 @@ public class EmbarcacionService {
     }
 
     private void aplicar(Embarcacion embarcacion, EmbarcacionSolicitud datos) {
-        boolean duplicada = embarcacion.getId() == null
-                ? embarcaciones.existsByMatriculaIgnoreCase(datos.matricula())
-                : embarcaciones.existsByMatriculaIgnoreCaseAndIdNot(datos.matricula(), embarcacion.getId());
+        boolean conservaMatricula = embarcacion.getId() != null && java.util.Objects.equals(
+                EmbarcacionSolicitud.formatearMatricula(embarcacion.getMatricula()), datos.matricula());
+        if (!EmbarcacionSolicitud.matriculaValida(datos.matricula()) && !conservaMatricula) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La matrícula debe tener el formato AA-12345-AA (dos letras, cinco números y dos letras). Puedes ingresarla sin guiones.");
+        }
+        boolean duplicada = embarcaciones.contarMatriculaEquivalente(datos.matricula(), embarcacion.getId()) > 0;
         if (duplicada) throw conflicto("Ya existe una embarcación con esa matrícula");
         imagenes.validarUrl(datos.imagenUrl());
         embarcacion.setNombre(datos.nombre());
-        embarcacion.setMatricula(datos.matricula());
+        // No reescribir matrículas históricas al editar otros datos.
+        if (!conservaMatricula) embarcacion.setMatricula(datos.matricula());
         embarcacion.setTipo(datos.tipo());
         embarcacion.setCapacidad(datos.capacidad());
         embarcacion.setActivo(datos.activo());

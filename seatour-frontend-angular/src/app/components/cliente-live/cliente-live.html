@@ -225,7 +225,7 @@
   @else {
     @if (seleccionada(); as salida) {
       <section
-        class="grid grid-cols-[minmax(0,1fr)_330px] items-start gap-5 max-[1000px]:grid-cols-1"
+        class="live-distribucion grid grid-cols-[minmax(0,1fr)_330px] items-start gap-5 max-[1000px]:grid-cols-1"
       >
         <!-- ================================================= -->
         <!-- VIDEO -->
@@ -237,7 +237,7 @@
           >
             <!-- HEADER VIDEO -->
 
-            <div class="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
+            <div class="live-cabecera-video flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
               <div class="flex min-w-0 items-center gap-3">
                 <span class="flex items-center gap-2 rounded-full bg-red-500/15 px-2.5 py-1.5">
                   <span
@@ -245,12 +245,12 @@
                   ></span>
 
                   <span class="text-[9px] font-bold uppercase tracking-[0.12em] text-red-300">
-                    En vivo
+                    {{ senalActiva() ? 'En vivo' : 'Sala Live' }}
                   </span>
                 </span>
 
                 <div class="min-w-0">
-                  <h2 class="m-0 truncate text-[15px] font-bold text-white">
+                  <h2 class="live-video-titulo m-0 truncate text-[15px] font-bold text-white">
                     {{ salida.tour.nombre }}
                   </h2>
 
@@ -280,9 +280,21 @@
 
             <!-- REPRODUCTOR -->
 
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/10 px-5 py-2 text-[11px] text-white/60"
+              role="status" aria-live="polite">
+              @if (audiencia.estado() === 'RECONECTANDO') {
+                <span>Audiencia: reconectando…</span>
+              } @else if (audiencia.estado() === 'CONECTADA') {
+                <span>{{ audiencia.espectadores() }} {{ audiencia.espectadores() === 1 ? 'espectador conectado' : 'espectadores conectados' }}</span>
+                <span>{{ senalActiva() ? 'Sala conectada · Video activo' : 'Sala conectada · Esperando video del operador' }}</span>
+              } @else {
+                <span>Audiencia no disponible · Sin conexión a la sala</span>
+              }
+            </div>
+
             <div
               #pantallaCompleta
-              class="relative flex min-h-[410px] items-center justify-center overflow-hidden bg-black max-[700px]:min-h-[280px]"
+              class="live-escenario relative flex min-h-[410px] items-center justify-center overflow-hidden bg-black max-[700px]:min-h-[280px]"
             >
               <div
                 class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,#0b3447_0%,#061923_62%,#02080c_100%)]"
@@ -294,7 +306,7 @@
 
               <div
                 #reproductor
-                class="relative z-10 flex h-full w-full items-center justify-center overflow-hidden"
+                class="live-reproductor relative z-10 flex h-full w-full items-center justify-center overflow-hidden"
                 aria-label="Video y audio del operador"
               ></div>
 
@@ -498,6 +510,8 @@
         <!-- OTRAS TRANSMISIONES -->
         <!-- ================================================= -->
 
+        <div class="min-w-0 space-y-5">
+        <app-live-chat [servicio]="comentarios" />
         <aside
           class="overflow-hidden rounded-[22px] border border-[#dce9ef] bg-white shadow-[0_10px_32px_rgba(16,45,65,0.05)]"
         >
@@ -651,6 +665,7 @@
             </div>
           }
         </aside>
+        </div>
       </section>
     }
 

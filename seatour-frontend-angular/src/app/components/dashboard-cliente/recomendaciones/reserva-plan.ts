@@ -1,4 +1,9 @@
-import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { TarjetaBancaria } from '../../tarjeta-bancaria/tarjeta-bancaria';
+import { PagoYape } from '../../pago-yape/pago-yape';
+import { Tours } from '../../../services/tours';
+import { Component, DestroyRef, ElementRef, effect, untracked, inject, input, signal, viewChild } from '@angular/core';
+import { ToastService } from '../../../services/toast.service';
+import { errorCheckoutHttp, mensajeCheckout } from './checkout-mensajes';
 import { CurrencyPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,11 +19,12 @@ import { cantidadPasajero, cambiarComposicionPasajeros } from '../../../services
 @Component({
   selector: 'app-reserva-plan',
   standalone: true,
-  imports: [CurrencyPipe, ReactiveFormsModule],
+  imports: [PagoYape, TarjetaBancaria, CurrencyPipe, ReactiveFormsModule],
   templateUrl: './reserva-plan.html',
-  styleUrl: './reserva-plan.css'
+  styleUrls: ['./reserva-plan.css', './reserva-plan.responsive.scss']
 })
 export class ReservaPlanComponent {
+  readonly toursImagenes = inject(Tours);
   readonly items = input.required<PlanDiaItem[]>();
   private readonly api = inject(ReservaPlanService);
   private readonly reservas = inject(ReservasService);
@@ -31,6 +37,12 @@ export class ReservaPlanComponent {
   readonly incierto = signal(false);
   readonly error = signal('');
   readonly resultado = signal<PlanPagoRespuesta | null>(null);
+  readonly yapeConfirmacionVista = signal(false);
+  readonly yapeRechazoVisible = signal(false);
+  private readonly rechazoYapePresentado = signal(false);
+  enTransicionYape(): boolean {
+    return this.metodo() === 'YAPE' && this.resultado()?.estadoPago === 'APROBADO' && !this.yapeConfirmacionVista();
+  }
   readonly metodo = signal<MetodoPago>('TARJETA');
   readonly adicionalesDisponibles = signal<Adicional[]>([]);
   readonly adicionalesSeleccionados = signal<number[]>([]);
@@ -57,6 +69,22 @@ export class ReservaPlanComponent {
   private consultaAdicionales?: Subscription;
   private operacionId = '';
   private peticionPendiente?: PlanPagoSolicitud;
+  private readonly toasts = inject(ToastService);
+  private readonly abierto = signal(false);
+  private ultimoAviso = '';
+  private readonly avisos = effect(() => {
+    const error = this.error();
+    const rechazoVisual = this.rechazoYapePresentado() && this.resultado()?.estadoPago === 'RECHAZADO'
+      && error === this.resultado()?.mensaje;
+    const mensaje = !this.abierto() ? '' : (!rechazoVisual ? error : '') || this.errorTarifas() || this.errorAdicionales()
+      || (!this.incierto() && !this.resultado() && this.plazoCerrado()
+        ? 'Una experiencia del plan alcanzó el cierre de reservas de 2 horas. Retírala y actualiza la disponibilidad.' : '');
+    if (mensaje === this.ultimoAviso) return;
+    this.ultimoAviso = mensaje;
+    if (mensaje) untracked(() => this.toasts.show('warning',
+      mensajeCheckout(mensaje, 'No pudimos completar la operación. Inténtalo nuevamente.'), 7000,
+      this.resultado()?.estadoPago === 'RECHAZADO' ? 'Pago rechazado' : 'Tu itinerario'));
+  });
 
   constructor() {
     this.pasajeros.valueChanges.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
@@ -67,6 +95,9 @@ export class ReservaPlanComponent {
 
   abrir(): void {
     if (!this.incierto()) {
+      this.yapeConfirmacionVista.set(false);
+      this.yapeRechazoVisible.set(false);
+      this.rechazoYapePresentado.set(false);
       this.seleccionados.set([...this.items()]);
       this.resultado.set(null);
       this.error.set('');
@@ -81,11 +112,13 @@ export class ReservaPlanComponent {
       this.actualizarResumen();
     }
     this.dialog()?.nativeElement.showModal();
+    this.abierto.set(true);
   }
 
   cerrar(): void {
     if (this.procesando() || this.incierto()) return;
     this.dialog()?.nativeElement.close();
+    this.abierto.set(false);
     this.peticionPendiente = undefined;
     this.tarjeta.reset();
     this.yape.reset();
@@ -183,7 +216,7 @@ export class ReservaPlanComponent {
           this.cupos.update(actual => ({ ...actual, ...Object.fromEntries(resumen.items.map(i => [i.salidaId, i.cuposDisponibles])) }));
           this.consultando.set(false);
         },
-        error: (e: HttpErrorResponse) => { this.error.set(e.error?.detail || 'No pudimos validar todas las salidas. Actualiza la disponibilidad.'); this.consultando.set(false); }
+        error: (e: HttpErrorResponse) => { this.error.set(errorCheckoutHttp(e, 'No pudimos validar todas las salidas. Actualiza la disponibilidad.')); this.consultando.set(false); }
       });
   }
 
@@ -201,7 +234,7 @@ export class ReservaPlanComponent {
   }
 
   puedePagar(): boolean {
-    if (this.procesando() || this.resultado()?.estadoPago === 'APROBADO') return false;
+    if (this.procesando() || this.yapeRechazoVisible() || this.resultado()?.estadoPago === 'APROBADO') return false;
     if (this.incierto()) return !!this.peticionPendiente;
     return !this.plazoCerrado() && !this.consultando() && !this.cargandoAdicionales() && !this.errorAdicionales()
       && !this.cargandoTarifas() && !this.errorTarifas() && this.tarifasPasajeros().length > 0
@@ -211,6 +244,8 @@ export class ReservaPlanComponent {
 
   pagar(): void {
     if (!this.puedePagar()) return;
+    this.yapeRechazoVisible.set(false);
+    this.rechazoYapePresentado.set(false);
     if (!this.incierto()) {
       const tarjeta = this.tarjeta.getRawValue();
       this.peticionPendiente = {
@@ -240,7 +275,13 @@ export class ReservaPlanComponent {
         this.resultado.set(resultado);
         this.peticionPendiente = undefined;
         if (resultado.estadoPago === 'APROBADO') { this.tarjeta.reset(); this.yape.reset(); }
-        else { this.error.set(resultado.mensaje); this.actualizarResumen(); }
+        else {
+          if (resultado.estadoPago === 'RECHAZADO' && this.metodo() === 'YAPE') {
+            this.rechazoYapePresentado.set(true);
+            this.yapeRechazoVisible.set(true);
+          }
+          this.error.set(resultado.mensaje); this.actualizarResumen();
+        }
       },
       error: (e: HttpErrorResponse) => {
         this.procesando.set(false);
@@ -248,7 +289,7 @@ export class ReservaPlanComponent {
         this.incierto.set(e.status === 0 || e.status === 408 || e.status >= 500);
         this.error.set(this.incierto()
           ? 'No pudimos confirmar la respuesta del pago. Revisa tus reservas antes de intentarlo nuevamente.'
-          : e.error?.detail || 'No se pudo reservar el plan. Revisa los datos e inténtalo nuevamente.');
+          : errorCheckoutHttp(e, 'No se pudo reservar el plan. Revisa los datos e inténtalo nuevamente.'));
         if (!this.incierto()) this.actualizarResumen();
       }
     });

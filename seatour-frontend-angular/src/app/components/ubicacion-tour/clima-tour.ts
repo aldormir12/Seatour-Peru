@@ -2,7 +2,7 @@ import { Component, DestroyRef, Input, OnChanges, PLATFORM_ID, inject, signal } 
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
-import { OceanService } from '../../services/ocean.service';
+import { OceanService, ResultadoPronostico } from '../../services/ocean.service';
 import { ZonaMaritimaTour } from '../../services/tours';
 import { ZONAS_MARITIMAS } from '../dashboard-cliente/zonas-maritimas';
 
@@ -10,9 +10,9 @@ import { ZONAS_MARITIMAS } from '../dashboard-cliente/zonas-maritimas';
   selector: 'app-clima-tour',
   standalone: true,
   template: `@if (etiqueta()) {
-    <span class="clima-chip ml-1 mt-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-medium" [attr.data-estado]="etiqueta()" [title]="referencia()">
+    <span class="clima-chip ml-1 mt-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-medium" [attr.data-estado]="etiquetaVisible()" [title]="referencia()">
       <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        @switch (etiqueta()) {
+        @switch (etiquetaVisible()) {
           @case ('Condiciones ideales') {
             <path d="m5 12 4 4L19 6" />
           }
@@ -30,7 +30,7 @@ import { ZONAS_MARITIMAS } from '../dashboard-cliente/zonas-maritimas';
           }
         }
       </svg>
-      {{ etiqueta() }}
+      {{ etiquetaVisible() }}
     </span>
   }`,
   styles: [`
@@ -47,19 +47,24 @@ export class ClimaTour implements OnChanges {
   @Input() fechaHora: string | null | undefined;
   readonly etiqueta = signal('');
   readonly referencia = signal('');
+  private readonly informacion = signal<ResultadoPronostico | null>(null);
   private readonly ocean = inject(OceanService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
   private consulta?: Subscription;
 
+  etiquetaVisible(): string {
+    const info = this.informacion();
+    return info && this.ocean.estado(info) === 'DESACTUALIZADO'
+      ? 'Pronóstico desactualizado' : this.etiqueta();
+  }
+
   ngOnChanges(): void {
     this.consulta?.unsubscribe();
     this.etiqueta.set('');
+    this.informacion.set(null);
     if (!this.navegador || !this.zonaMaritima) return;
-    const ids: Record<ZonaMaritimaTour, string> = {
-      MANCORA: 'mancora', LOS_ORGANOS: 'los-organos', CABO_BLANCO: 'cabo-blanco', TALARA: 'talara'
-    };
-    const zona = ZONAS_MARITIMAS.find(z => z.id === ids[this.zonaMaritima!]);
+    const zona = ZONAS_MARITIMAS.find(z => z.codigo === this.zonaMaritima);
     if (!zona) return;
     const partes = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -73,12 +78,17 @@ export class ClimaTour implements OnChanges {
     this.consulta = this.ocean.pronosticoParaEtiqueta(zona, momento.slice(0, 10))
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: respuesta => {
+          this.informacion.set(respuesta);
+          this.referencia.update(texto => `${texto} · Open-Meteo / Open-Meteo Marine · Consulta: ${this.ocean.fechaConsulta(respuesta.consultadoEn)} (Lima) · Oleaje m, viento km/h, visibilidad m`);
           const datos = respuesta.items.find(item => item.hora.slice(0, 13) === hora);
-          if (!datos) return;
+          if (!datos) { this.etiqueta.set('Pronóstico no disponible'); return; }
           const { oleaje, viento, visibilidad } = datos;
           if (oleaje === null || viento === null || visibilidad === null
               || ![oleaje, viento, visibilidad].every(Number.isFinite)
-              || oleaje < 0 || viento < 0 || visibilidad < 0) return;
+              || oleaje < 0 || viento < 0 || visibilidad < 0) {
+            this.etiqueta.set('Pronóstico parcial');
+            return;
+          }
           this.etiqueta.set(
             oleaje <= 1 && viento <= 20 && visibilidad >= 8000 ? 'Condiciones ideales'
             : oleaje <= 1.5 && viento <= 28 && visibilidad >= 5000 ? 'Mar favorable'

@@ -1,7 +1,7 @@
 <section aria-label="Comentarios de la experiencia" class="flex min-h-0 flex-1 flex-col">
   <ng-template #enviosLocales let-hilo="hilo">
     @if (provisionalDelHilo(hilo); as envio) {
-      <article #envioProvisional class="flex min-w-0 items-start gap-3" aria-label="Tu comentario provisional" aria-busy="true">
+      <article #envioProvisional animate.enter="comentario-entrada" class="flex min-w-0 items-start gap-3" aria-label="Tu comentario provisional" aria-busy="true">
         <app-avatar-usuario [usuarioId]="envio.autorId" [nombre]="envio.autorNombre" [tamano]="32" />
         <div class="min-w-0 flex-1">
           <p class="break-words text-xs font-semibold text-slate-900">{{ envio.autorNombre }}</p>
@@ -11,7 +11,7 @@
       </article>
     }
     @for (envio of privadosDelHilo(hilo); track envio.comentario.id) {
-      <article class="flex min-w-0 items-start gap-3" aria-label="Tu intervención provisional">
+      <article animate.enter="comentario-entrada" class="flex min-w-0 items-start gap-3" aria-label="Tu intervención provisional">
         <app-avatar-usuario [usuarioId]="envio.comentario.autorId" [nombre]="envio.comentario.autorNombre" [tamano]="32" />
         <div class="min-w-0 flex-1 space-y-2">
           <div class="flex flex-wrap items-baseline gap-2">
@@ -65,7 +65,7 @@
     }
 
     @for (comentario of comentarios(); track comentario.id) {
-      <article #mensaje [attr.data-comentario-id]="comentario.id" class="flex min-w-0 items-start gap-3">
+      <article #mensaje animate.enter="comentario-entrada" [attr.data-comentario-id]="comentario.id" class="flex min-w-0 items-start gap-3">
         <app-avatar-usuario [usuarioId]="comentario.autorId" [nombre]="comentario.autorNombre" [tamano]="32" />
 
         <!-- Contenido -->
@@ -177,7 +177,7 @@
             </div>
           @if (principalId() === null) {
             @if (respuestasAbiertas().has(comentario.id) || tieneEnviosEnHilo(comentario.id)) {
-              <div class="respuestas-comentario mt-3 border-l border-slate-200 pl-2">
+              <div animate.enter="respuestas-entrada" animate.leave="respuestas-salida" class="respuestas-comentario mt-3 border-l border-slate-200 pl-2">
                 <app-comentarios-experiencia [publicacionId]="publicacionId()" [autorPublicacionId]="autorPublicacionId()"
                   [principalId]="comentario.id" [respuestaPublicada]="publicadas()[comentario.id] ?? null"
                   [envioProvisionalVisible]="tieneEnviosEnHilo(comentario.id)"

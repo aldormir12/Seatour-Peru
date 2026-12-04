@@ -31,3 +31,6 @@ button:focus-visible, textarea:focus-visible, .chat-lista:focus-visible { outlin
 .chat-recientes { display: block; width: 100%; min-height: 44px; border: 0; background: #f0f9ff; color: #0369a1; font: inherit; font-size: 11px; }
 .chat-anuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 767.98px) { .chat-eliminar { min-width: 44px; min-height: 44px; } }
+.live-mensaje-entrada { animation: live-mensaje-aparecer 180ms ease-out; }
+@keyframes live-mensaje-aparecer { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .live-mensaje-entrada { animation: none; } }

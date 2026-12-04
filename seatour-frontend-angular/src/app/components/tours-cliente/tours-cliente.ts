@@ -1,4 +1,6 @@
 import { PreferenciasService } from '../../services/preferencias.service';
+import { ScrollReveal } from '../../directives/scroll-reveal';
+import { ContenidoCarga } from '../../directives/contenido-carga';
 import { ActivatedRoute } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { ToastService } from '../../services/toast.service';
@@ -28,7 +30,7 @@ import {
 
 @Component({
   selector: 'app-tours-cliente',
-  imports: [ResenasTour, UbicacionTour,
+  imports: [ContenidoCarga, ScrollReveal, ResenasTour, UbicacionTour,
     CurrencyPipe,
     RecomendacionesComponent
   ],

@@ -1,0 +1,160 @@
+<section class="music-selector" [class.music-integrada]="compacto()" aria-label="SeaTour Music">
+  @if (!compacto() || !seleccion()) {
+  <button type="button" class="music-cabecera" (click)="abierto() ? cerrar() : abrir()" [attr.aria-expanded]="abierto()">
+    <span class="music-insignia" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+    <span class="music-cabecera-texto"><strong>Agregar música</strong><span>Acompaña tu experiencia con una canción.</span></span>
+    <span class="music-opcional">Opcional</span>
+    <svg class="music-chevron music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+  }
+  @if (seleccion(); as actual) {
+    <div class="music-seleccion" role="group" aria-label="Música seleccionada">
+      @if (portadaSeleccionada(); as portada) {
+        <img class="music-seleccion-portada" [src]="portada" alt="" (error)="portadaSeleccionada.set(null)" />
+      } @else {
+        <span class="music-seleccion-portada music-seleccion-sin-portada" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      }
+      <div class="music-seleccion-datos"><strong [title]="actual.titulo">{{ actual.titulo }}</strong><span [title]="actual.artista">{{ actual.artista }}</span><small>{{ tiempo(actual.inicioSegundo) }} – {{ tiempo(actual.inicioSegundo + 30) }}@if (!compacto()) { <span aria-hidden="true">·</span> 30 segundos }</small></div>
+      <div class="music-seleccion-controles">
+        <button type="button" class="music-seleccion-play" (click)="escucharSeleccion()" [attr.aria-label]="(reproductor.propietario() === propietario && reproductor.sonando() ? 'Pausar fragmento de ' : 'Preescuchar fragmento de ') + actual.titulo" [attr.aria-pressed]="reproductor.propietario() === propietario && reproductor.sonando()">
+          <svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@if (reproductor.propietario() === propietario && reproductor.sonando()) { <g class="music-icono-estado"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></g> } @else { <g class="music-icono-estado"><path d="m8 5 12 7-12 7z"/></g> }</svg>
+        </button>
+        @if (compacto()) {
+          <button type="button" class="music-seleccion-cambiar" (click)="editarFragmento()" aria-label="Cambiar canción o editar su fragmento">Cambiar</button>
+        } @else {
+          <button type="button" class="music-seleccion-editar" (click)="editarFragmento()" aria-label="Editar selección musical"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 4 4M21 7a2.8 2.8 0 0 0-4-4L4 16l-1 5 5-1Z"/></svg></button>
+        }
+        <button type="button" class="music-seleccion-retirar" (click)="retirar()" aria-label="Retirar música"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    @if (!abierto() && reproductor.propietario() === propietario && reproductor.error()) { <p class="music-error music-seleccion-error" role="alert">{{ reproductor.error() }}</p> }
+  }
+  <dialog #dialogo class="music-dialogo" [class.music-dialogo-cerrando]="cerrando()" aria-label="Agregar música" (cancel)="$event.preventDefault(); $event.stopPropagation(); cerrar()" (keydown.escape)="$event.stopPropagation()">
+    @if (abierto()) {
+      <div class="music-modal music-distribucion" [attr.inert]="cerrando() ? '' : null" [class.music-etapa-fragmento]="mostrandoFragmento()">
+        @if (escritorio() || !mostrandoFragmento()) {
+        <section class="music-panel-catalogo music-catalogo" aria-label="Catálogo musical">
+        <header class="music-modal-cabecera">
+            <div class="music-modal-titulo"><span class="music-modal-icono" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><h2>Agregar música</h2><button type="button" class="music-cerrar" (click)="cerrar()" aria-label="Cerrar selector de música"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <p>Encuentra la canción perfecta para tu experiencia.</p>
+          @if (escritorio() || !mostrandoFragmento()) {
+            <label class="music-busqueda"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input autofocus type="search" maxlength="255" placeholder="Buscar canción o artista..." aria-label="Buscar canción o artista" (keydown.enter)="$event.preventDefault()" [(ngModel)]="busqueda" (ngModelChange)="buscar()" [ngModelOptions]="{standalone:true}" /></label>
+            @if (generos().length) {
+              <label class="music-generos">Género <select [(ngModel)]="genero" (ngModelChange)="buscar()" [ngModelOptions]="{standalone:true}"><option value="">Todos los géneros</option>@for (g of generos(); track g) { <option [value]="g">{{ g }}</option> }</select></label>
+            }
+          }
+        </header>
+        @if (error()) { <p class="music-error music-modal-error" role="alert">{{ error() }}</p> }
+          <div class="music-resultados" role="region" aria-label="Canciones disponibles" [attr.aria-busy]="cargando()" tabindex="0">
+            @for (c of resultados(); track c.id) {
+              <button type="button" class="music-fila" [class.music-fila-activa]="candidata()?.id === c.id"
+                (click)="elegirYReproducir(c)" [disabled]="c.duracionMs < 30000"
+                [attr.aria-pressed]="candidata()?.id === c.id"
+                [attr.aria-label]="(estaSonando(c) ? 'Pausar ' : 'Seleccionar y reproducir ') + c.titulo + ', ' + c.artista">
+                <span class="music-elegir">
+                  <span class="music-portada-contenedor">
+                    @if (c.portadaUrl) { <img [src]="api.urlRecurso(c.portadaUrl)" alt="" loading="lazy" /> } @else { <span class="music-portada" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> }
+                    @if (estaSonando(c)) {
+                      <span class="music-ecualizador" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                    }
+                  </span>
+                  <span class="music-cancion-texto"><strong [title]="c.titulo">{{ c.titulo }}</strong><span [title]="c.artista">{{ c.artista }}</span>@if (c.duracionMs < 30000) { <small>Se necesitan al menos 30 segundos</small> }</span>
+                  <span class="music-marca" aria-hidden="true">@if (candidata()?.id === c.id) { <svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg> }</span>
+                  <span class="music-duracion">{{ tiempo(c.duracionMs / 1000) }}</span>
+                </span>
+                <span aria-hidden="true" class="music-play" [class.music-play-sonando]="estaSonando(c)"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@if (estaSonando(c)) { <g class="music-icono-estado"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></g> } @else { <g class="music-icono-estado"><path d="m8 5 12 7-12 7z"/></g> }</svg></span>
+              </button>
+            }
+            @if (cargando()) { <p class="music-vacio" role="status">Buscando música…</p> }
+            @if (!cargando() && !resultados().length && !error()) { <p class="music-vacio" role="status">No hay canciones disponibles para esta búsqueda. Puedes publicar sin música.</p> }
+            @if (siguiente()) { <button type="button" class="music-enlace music-mas" (click)="mas()" [disabled]="cargando()">Mostrar más</button> }
+          </div>
+        @if (!escritorio()) {
+          <footer class="music-modal-pie">
+            <div class="music-resumen" aria-live="polite"><span>{{ candidata() ? 'Canción seleccionada' : 'Selecciona una canción' }}</span><strong>{{ candidata()?.titulo || 'Puedes preescuchar antes de elegir' }}</strong></div>
+            <button type="button" class="music-continuar" (click)="continuar()" [disabled]="!candidata()">Continuar <span aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></span></button>
+          </footer>
+        }
+        </section>
+        }
+        @if (editorVisible()) {
+        <section class="music-panel-editor" aria-label="Editor de fragmentos">
+          <header class="music-modal-cabecera">
+            <div class="music-modal-titulo">@if (!escritorio()) { <button type="button" class="music-volver" (click)="volverAlCatalogo()" aria-label="Volver al catálogo"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button> }<h2>Elige tu fragmento</h2>@if (!escritorio()) { <button type="button" class="music-cerrar" (click)="cerrar()" aria-label="Cerrar selector de música"><svg class="music-icono" focusable="false" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button> }</div>
+            <p>Elige los 30 segundos que acompañarán tu experiencia.</p>
+          </header>
+          <div class="music-fragmento-contenido">
+            @if (candidata(); as c) {
+              <div class="music-fragmento music-fragmento-profesional" tabindex="-1" role="group" aria-label="Seleccionar fragmento de 30 segundos">
+                @for (identidad of [c]; track identidad.id) {
+                <div class="music-fragmento-cancion">
+                  @if (c.portadaUrl) { <img [src]="api.urlRecurso(c.portadaUrl)" alt="" /> } @else { <span class="music-fragmento-portada" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span> }
+                  <div><strong>{{ c.titulo }}</strong><span>{{ c.artista }}</span><small>Duración total · {{ tiempo(c.duracionMs / 1000) }}</small></div>
+                  <button type="button" class="music-fragmento-play" (click)="elegirYReproducir(c)"
+                    [attr.aria-label]="(estaSonando(c) ? 'Pausar ' : 'Reproducir ') + c.titulo"
+                    [attr.aria-pressed]="estaSonando(c)">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+                      @if (estaSonando(c)) { <g class="music-icono-estado"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></g> }
+                      @else { <g class="music-icono-estado"><path d="M9 5.5a.8.8 0 0 0-1.2.7v11.6a.8.8 0 0 0 1.2.7l10-5.8a.8.8 0 0 0 0-1.4z"/></g> }
+                    </svg>
+                  </button>
+                </div>
+                }
+                <div class="music-onda-cabecera"><strong>Tu fragmento</strong><span class="music-fragmento-bucle" title="Al terminar el ajuste, el fragmento se reproduce en bucle">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
+                  Bucle · 30 s
+                </span></div>
+                <p class="music-onda-ayuda">Arrastra la selección o usa las flechas del teclado. Suelta para escuchar; Espacio para pausar o reproducir.</p>
+                @if (cargandoOnda()) { <p class="music-onda-carga-texto" role="status">Cargando onda del audio…</p> }
+                @if (errorOnda()) { <div class="music-onda-aviso"><p role="alert">{{ errorOnda() }}</p><button type="button" class="music-enlace" (click)="cargarOnda()">Reintentar análisis</button></div> }
+                  <div #onda class="music-onda" [class.music-onda-ajustando]="ajustando()" role="slider" tabindex="0" aria-label="Inicio del fragmento musical" aria-orientation="horizontal"
+                    [attr.aria-valuemin]="0" [attr.aria-valuemax]="maximo(c)" [attr.aria-valuenow]="inicio()"
+                    [attr.aria-valuetext]="'Inicio ' + tiempo(inicio()) + ', final ' + tiempo(inicio() + 30) + ', duración 30 segundos'"
+                    [attr.aria-busy]="cargandoOnda()" [attr.aria-disabled]="cargandoOnda() || !picos().length"
+                    (keydown)="tecladoOnda($event)" (keyup)="terminarTeclado($event)" (blur)="terminarTeclado()"
+                    (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrar($event)" (pointerup)="terminarArrastre(true)" (pointercancel)="terminarArrastre()" (lostpointercapture)="terminarArrastre()">
+                    @if (cargandoOnda()) { <div class="music-onda-skeleton" aria-hidden="true"><svg class="music-loader" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></svg></div> }
+                    @if (picos().length) {
+                    <svg aria-hidden="true" class="music-onda-base music-onda-entrada" [attr.viewBox]="'0 0 ' + (anchoOnda() || 1) + ' 120'" preserveAspectRatio="none" focusable="false">
+                      @for (barra of barrasOnda(); track $index) {
+                        <rect [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.ancho" [attr.height]="barra.alto" rx="1" fill="currentColor" />
+                      }
+                    </svg>
+                    <svg aria-hidden="true" class="music-onda-seleccionada music-onda-entrada" [attr.viewBox]="'0 0 ' + (anchoOnda() || 1) + ' 120'" preserveAspectRatio="none" focusable="false"
+                      [style.clip-path]="'inset(0 ' + (100 - (inicio() + 30) / (c.duracionMs / 1000) * 100) + '% 0 ' + inicio() / (c.duracionMs / 1000) * 100 + '%)'">
+                      @for (barra of barrasOnda(); track $index) {
+                        <rect [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.ancho" [attr.height]="barra.alto" rx="1" fill="currentColor" />
+                      }
+                    </svg>
+                    <div class="music-onda-region" [style.left.%]="inicio() / (c.duracionMs / 1000) * 100" [style.width.%]="30 / (c.duracionMs / 1000) * 100"><span></span><span></span></div>
+                    @if (estaSonando(c)) {
+                      <span #progresoOnda class="music-onda-progreso" aria-hidden="true"></span>
+                      <span #cursorOnda class="music-onda-cursor" aria-hidden="true"></span>
+                    }
+                    }
+                  </div>
+                  <div class="music-onda-escala" aria-hidden="true"><span>0:00</span><span>{{ tiempo(c.duracionMs / 4000) }}</span><span>{{ tiempo(c.duracionMs / 2000) }}</span><span>{{ tiempo(c.duracionMs * 3 / 4000) }}</span><span>{{ tiempo(c.duracionMs / 1000) }}</span></div>
+                @if (errorOnda()) {
+                  <label class="music-ajuste-alternativo">Inicio del fragmento ? {{ tiempo(inicio()) }}
+                    <input type="range" min="0" [max]="maximo(c)" step="1" [value]="inicio()"
+                      [attr.aria-valuetext]="'Inicio ' + tiempo(inicio()) + ', final ' + tiempo(inicio() + 30)"
+                      (input)="ajustarAlternativo($any($event.target).value)" (change)="terminarAlternativo()" (blur)="terminarAlternativo()" />
+                  </label>
+                }
+                <div class="music-fragmento-indicadores" aria-live="polite" aria-atomic="true"><div><span>Inicio</span><strong>{{ tiempo(inicio()) }}</strong></div><div><span>Final</span><strong>{{ tiempo(inicio() + 30) }}</strong></div><div><span>Duración</span><strong>0:30</strong></div></div>
+                @if (estaSonando(c)) { <p class="music-estado" role="status">Reproduciendo {{ tiempo(reproductor.posicion()) }} · {{ tiempo(inicio() + 30) }}</p> }
+              </div>
+            } @else {
+              <div class="music-editor-vacio" role="status"><strong>Selecciona una canción</strong><p>Elige una canción del catálogo para ajustar su fragmento de 30 segundos.</p></div>
+            }
+          </div>
+          <footer class="music-modal-pie">
+            <button type="button" class="music-continuar music-confirmar" [class.music-confirmada]="confirmado()" (click)="confirmar()" [disabled]="!candidata() || cerrando()">{{ confirmado() ? 'Fragmento elegido' : 'Usar fragmento' }} <span aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></span></button>
+          </footer>
+        </section>
+        }
+        @if (reproductor.propietario() === propietario && reproductor.error()) { <p class="music-error music-modal-error music-error-reproduccion" role="alert">{{ reproductor.error() }}</p> }
+      </div>
+    }
+  </dialog>
+</section>

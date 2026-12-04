@@ -2,7 +2,7 @@
   @if (esPreview) { <app-cabecera-cliente-mobile [inactiva]="true" /> }
 
   <main>
-    <section class="mobile-discovery" aria-labelledby="mobile-welcome">
+    <section data-entrada-seccion class="mobile-discovery" aria-labelledby="mobile-welcome">
       <p class="mobile-eyebrow">La costa tiene mucho que contar</p>
       <h1 id="mobile-welcome">Bienvenido a tu<br />próxima <em>aventura.</em></h1>
       <p class="mobile-discovery__intro">Descubre otra forma de vivir el mar del Perú.</p>
@@ -28,7 +28,7 @@
       </ul>
     </section>
 
-    <section class="mobile-hero" aria-labelledby="mobile-hero-title">
+    <section appScrollReveal class="mobile-hero" aria-labelledby="mobile-hero-title">
       <img src="/images/tours/ruta-costera.jpg" alt="Imagen ilustrativa de acantilados junto al mar turquesa" width="678" height="452" fetchpriority="high" />
       <div class="mobile-hero__content">
         <span class="mobile-hero__label">{{ esPreview ? 'INSPIRACIÓN · DEMO' : 'INSPIRACIÓN' }}</span>
@@ -39,11 +39,11 @@
     </section>
 
     <section class="mobile-tours" aria-labelledby="mobile-tours-title">
-      <div class="mobile-section-heading">
+      <div appScrollReveal class="mobile-section-heading">
         <div><p class="mobile-eyebrow">Encuentra tu inspiración</p><h2 id="mobile-tours-title">Experiencias destacadas</h2></div>
         @if (esPreview) { <span class="mobile-demo-badge">Tours de ejemplo</span> }
       </div>
-      <div id="mobile-tours-results" [attr.aria-busy]="cargando()">
+      <div id="mobile-tours-results" [appContenidoCarga]="cargando()" [attr.aria-busy]="cargando()">
         @if (esPreview) {
           <div class="mobile-tours__grid">
             @for (tour of toursDemo; track tour.imagen) {
@@ -72,12 +72,12 @@
             {{ busqueda() ? 'Ideas para tu búsqueda' : 'Una selección para empezar a descubrir' }} · {{ toursDestacados().length }} {{ toursDestacados().length === 1 ? 'experiencia' : 'experiencias' }}
           </p>
           <div class="mobile-tours__grid">
-            @for (tour of toursDestacados(); track tour.id) {
-              <article class="mobile-tour">
-                <a class="mobile-tour__link" routerLink="/app/tours" [queryParams]="{ tour: tour.id }" [attr.aria-label]="'Ver detalle de ' + tour.nombre">
+            @for (tour of toursDestacados(); track tour.id; let indice = $index) {
+              <article appScrollReveal [scrollRevealIndex]="indice % 3" class="seatour-tour-card mobile-tour">
+                <a class="seatour-tour-action mobile-tour__link" routerLink="/app/tours" [queryParams]="{ tour: tour.id }" [attr.aria-label]="'Ver detalle de ' + tour.nombre">
                   <div class="mobile-tour__photo">
                     @if (imagenTour(tour); as imagen) {
-                      <img [src]="imagen" [alt]="tour.nombre" width="600" height="450" loading="lazy" (error)="imagenFallida(tour.id)" />
+                      <img class="seatour-tour-photo" [src]="imagen" [alt]="tour.nombre" width="600" height="450" loading="lazy" (error)="imagenFallida(tour.id)" />
                     } @else {
                       <div class="mobile-tour__no-photo">Imagen no disponible</div>
                     }
@@ -99,7 +99,7 @@
                     </span>
                     <span class="mobile-tour__caption">{{ tour.duracionMinutos }} min · Precio base</span>
                     <strong class="mobile-tour__price">{{ tour.precioBase | currency:'PEN':'S/ ':'1.2-2' }}</strong>
-                    <span class="mobile-tour__caption mobile-tour__detail">Ver detalle <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+                    <span class="mobile-tour__caption mobile-tour__detail">Ver detalle <svg class="seatour-tour-arrow mobile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
                   </div>
                 </a>
               </article>
@@ -123,7 +123,7 @@
       }
     </section>
 
-    <section class="mobile-planning" aria-labelledby="mobile-planning-title">
+    <section appScrollReveal class="mobile-planning" aria-labelledby="mobile-planning-title">
       <div class="mobile-section-heading">
         <div><p class="mobile-eyebrow">Dale forma a tu aventura</p><h2 id="mobile-planning-title">Un poco de inspiración</h2></div>
       </div>

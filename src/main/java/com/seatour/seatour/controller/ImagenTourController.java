@@ -19,9 +19,12 @@ public class ImagenTourController {
     }
 
     @GetMapping("/api/tours/imagenes/{nombre}")
-    public ResponseEntity<Resource> mostrar(@PathVariable String nombre) {
-        Resource recurso = imagenes.leer(nombre);
-        String tipo = nombre.endsWith(".png") ? "image/png" : nombre.endsWith(".webp") ? "image/webp" : "image/jpeg";
+    public ResponseEntity<Resource> mostrar(@PathVariable String nombre,
+            @RequestParam(defaultValue = "false") boolean original) {
+        Resource recurso = original ? imagenes.leer(nombre) : imagenes.leerWeb(nombre);
+        String archivo = recurso.getFilename();
+        String tipo = archivo != null && archivo.endsWith(".png") ? "image/png"
+                : archivo != null && archivo.endsWith(".webp") ? "image/webp" : "image/jpeg";
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(tipo)).body(recurso);
     }
 }

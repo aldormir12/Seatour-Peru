@@ -10,7 +10,14 @@ public record EmbarcacionSolicitud(
         @NotBlank(message = "El tipo es obligatorio") @Size(max = 255) @Pattern(regexp = "LANCHA|LANCHA_RAPIDA|YATE|CATAMARAN|BOTE_PESCA|EMBARCACION_TURISTICA", message = "Tipo inválido. Valores permitidos: LANCHA, LANCHA_RAPIDA, YATE, CATAMARAN, BOTE_PESCA, EMBARCACION_TURISTICA") String tipo,
         @NotNull(message = "La capacidad es obligatoria") @Min(value = 1, message = "La capacidad debe estar entre 1 y 100 pasajeros") @Max(value = 100, message = "La capacidad debe estar entre 1 y 100 pasajeros") Integer capacidad,
         @NotNull(message = "El estado activo es obligatorio") Boolean activo,
-        @NotBlank(message = "La imagen es obligatoria") @Size(max = 2048) String imagenUrl) {
+        @NotBlank(message = "La imagen es obligatoria") @Size(max = 2048) String imagenUrl,
+        @Size(max = 4, message = "Solo se permiten cuatro imágenes adicionales")
+        java.util.List<@NotBlank @Size(max = 2048) String> imagenesAdicionales) {
+    // Clientes anteriores omiten la colección: al editar se conserva la existente.
+    public EmbarcacionSolicitud(String nombre, String matricula, String tipo, Integer capacidad,
+            Boolean activo, String imagenUrl) {
+        this(nombre, matricula, tipo, capacidad, activo, imagenUrl, null);
+    }
     public EmbarcacionSolicitud {
         nombre = normalizar(nombre);
         matricula = normalizar(matricula);

@@ -1,0 +1,63 @@
+<main class="legal-page">
+  <a class="legal-brand" routerLink="/">SeaTour Perú <span>Demostración académica</span></a>
+  <article aria-labelledby="legal-title">
+    <p class="legal-eyebrow">Información del proyecto</p>
+    <h1 id="legal-title">{{ privacidad ? 'Política de privacidad' : 'Términos y condiciones' }}</h1>
+    <p class="legal-intro">SeaTour es un proyecto académico. Las reservas y los pagos son simulados: no generan cobros reales ni la contratación de un servicio turístico.</p>
+
+    @if (privacidad) {
+      <section aria-labelledby="legal-datos">
+        <h2 id="legal-datos">Datos y finalidad</h2>
+        <p>La aplicación trata datos de cuenta y perfil —como nombre, correo, contraseña protegida mediante hash y fotografía—, preferencias, reservas simuladas, publicaciones, comentarios y registros de moderación. Se utilizan para permitir el acceso, personalizar recomendaciones, gestionar la demostración y revisar contenido denunciado o inapropiado.</p>
+        <p>Las publicaciones de Experiencias pueden ser visibles para otros visitantes. Publica únicamente contenido que puedas compartir y evita información sensible o fotografías de terceros sin su autorización.</p>
+        <p>En los pagos, utiliza solo los ejemplos ficticios facilitados. El formulario envía esos datos al servidor para validar la simulación; el registro de pago conserva, entre otros datos, método, importe, estado y, para tarjetas, marca y últimos cuatro dígitos. No conserva el número completo ni el CVV en el registro de pago.</p>
+      </section>
+      <section aria-labelledby="legal-navegador">
+        <h2 id="legal-navegador">Almacenamiento en tu navegador</h2>
+        <p>Se utiliza almacenamiento local para el token de acceso, datos básicos de sesión, zona marítima y fecha elegida del plan. Cerrar sesión elimina el token y los datos de sesión locales; las preferencias pueden permanecer. La sesión tiene vencimiento y se valida en el servidor. La aplicación no incorpora cookies publicitarias ni un sistema de analítica de navegación.</p>
+      </section>
+      <section aria-labelledby="legal-proveedores">
+        <h2 id="legal-proveedores">Servicios externos</h2>
+        <ul>
+          <li><strong>OpenAI:</strong> si se habilita la moderación con IA, recibe textos o fotografías que deban evaluarse.</li>
+          <li><strong>Groq:</strong> si se habilita la revisión contextual, recibe el texto consultado y el contexto aportado para esa revisión.</li>
+          <li><strong>LiveKit:</strong> el servidor configurado gestiona audio, video e identificadores de participación cuando utilizas las transmisiones.</li>
+          <li><strong>Servicio de correo configurado:</strong> si se habilita, procesa el destinatario y el contenido de las comunicaciones de reserva.</li>
+          <li><strong>Open-Meteo y Google Fonts:</strong> proporcionan pronósticos y fuentes. Las solicitudes directas desde el navegador comunican datos técnicos de conexión, como la dirección IP; los pronósticos consultan las coordenadas de las zonas marítimas.</li>
+          <li><strong>Oracle Cloud:</strong> en el entorno alojado allí, proporciona la infraestructura de la aplicación y su almacenamiento.</li>
+          <li><strong>WhatsApp y Facebook:</strong> al usar sus opciones de compartir, se abre el servicio elegido con el enlace o texto que se comparte.</li>
+        </ul>
+        <p>El uso de cada servicio depende de las funciones utilizadas y de la configuración del entorno. Los proveedores aplican sus propias políticas al recibir información.</p>
+      </section>
+      <section aria-labelledby="legal-conservacion">
+        <h2 id="legal-conservacion">Conservación y consultas</h2>
+        <p>No se establece aquí un plazo fijo de conservación ni se promete un borrado automático. Cerrar sesión no elimina los registros del servidor. Retirar una fotografía de una publicación puede conservar su original cuando forma parte de evidencia histórica de moderación.</p>
+        <p>La identificación del responsable y su canal de contacto están pendientes de publicación. Mientras no estén disponibles, utiliza exclusivamente datos ficticios para probar el proyecto. No se publica un nombre, correo ni plazo de conservación que no haya sido definido.</p>
+      </section>
+    } @else {
+      <section aria-labelledby="legal-alcance">
+        <h2 id="legal-alcance">Alcance académico</h2>
+        <p>Los tours, reservas, importes, confirmaciones y comprobantes se utilizan para demostrar el funcionamiento del proyecto. No constituyen una compra, un cargo bancario, una reserva turística real ni una autorización de embarque.</p>
+        <p>Los pronósticos y las recomendaciones son informativos dentro de la demostración; no sustituyen una evaluación profesional para una actividad marítima real.</p>
+      </section>
+      <section aria-labelledby="legal-pruebas">
+        <h2 id="legal-pruebas">Uso de la demostración</h2>
+        <p>Utiliza datos ficticios de prueba. No introduzcas números de tarjeta, CVV, códigos de aprobación ni credenciales bancarias reales. Los ejemplos de los formularios no realizan transferencias ni se conectan a tu aplicación bancaria o de Yape.</p>
+        <p>Los estados de pago aprobado o rechazado son resultados de la simulación. Una confirmación no genera un servicio turístico real ni un derecho a un reembolso monetario.</p>
+      </section>
+      <section aria-labelledby="legal-contenido">
+        <h2 id="legal-contenido">Contenido y disponibilidad</h2>
+        <p>Comparte únicamente contenido que tengas derecho a publicar. No publiques contenido sexual, gore, amenazas ni información privada de terceros. Las publicaciones pueden ser revisadas mediante herramientas automáticas y por la administración, y pueden ocultarse conforme al funcionamiento de la moderación.</p>
+        <p>El proyecto puede cambiar, interrumpirse o restablecer datos durante su evaluación académica. No se garantiza disponibilidad continua ni la conservación indefinida de información.</p>
+        <p>El tratamiento de datos se describe en la <a routerLink="/privacidad">política de privacidad</a>.</p>
+      </section>
+    }
+  </article>
+  <footer class="legal-footer">
+    <a routerLink="/">Volver al inicio</a>
+    <nav aria-label="Información legal">
+      <a routerLink="/privacidad" [attr.aria-current]="privacidad ? 'page' : null">Privacidad</a>
+      <a routerLink="/terminos" [attr.aria-current]="!privacidad ? 'page' : null">Términos y condiciones</a>
+    </nav>
+  </footer>
+</main>

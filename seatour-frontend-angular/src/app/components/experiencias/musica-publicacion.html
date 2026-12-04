@@ -1,0 +1,23 @@
+@if (musica(); as m) {
+  <div class="music-pie" [class.music-sin-foto]="!sobreFoto()" [class.music-solo-control]="soloControl()">
+    <button type="button" class="music-sonido" [class.music-sobre-foto]="sobreFoto()"
+      [style.right.px]="sobreFoto() ? posicionFoto()?.derecha : null"
+      [style.bottom]="sobreFoto() ? 'calc(100% + ' + (posicionFoto()?.inferior ?? 10) + 'px)' : null"
+      [style.visibility]="sobreFoto() && !posicionFoto() ? 'hidden' : null"
+      (click)="alternar($event)" [attr.aria-label]="reproductor.propietario() === propietario && reproductor.sonando() ? 'Silenciar música' : 'Activar música'"
+      [attr.aria-pressed]="reproductor.propietario() === propietario && reproductor.sonando()">
+      <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4z" />
+        @if (reproductor.propietario() === propietario && reproductor.sonando()) { <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /> } @else { <path d="m16 9 5 6m0-6-5 6" /> }
+      </svg>
+    </button>
+    @if (!soloControl()) {
+    <span class="music-nota" aria-hidden="true"><svg class="music-icono" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/></svg></span>
+    <div #nombre class="music-nombre" [attr.title]="m.titulo + ' · ' + m.artista">
+      <span #texto class="music-texto" [class.music-desplazar]="desplazamiento() > 0" [style.--music-desplazamiento]="'-' + desplazamiento() + 'px'" [style.animation-duration.s]="12 + desplazamiento() / 24"><strong>{{ m.titulo }}</strong><span class="music-separador" aria-hidden="true"> · </span><span class="music-artista">{{ m.artista }}</span></span>
+    </div>
+    }
+  </div>
+  @if (reproductor.propietario() === propietario && reproductor.error()) {
+    <p class="music-error" role="status">{{ reproductor.error() }}</p>
+  }
+}

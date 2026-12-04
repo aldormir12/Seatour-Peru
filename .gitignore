@@ -41,6 +41,17 @@ seatour-frontend-angular/dist/
 ### Base de datos local H2 ###
 data/
 uploads/
+local-media/music/inbox/*
+!local-media/music/inbox/.gitkeep
+local-media/music/covers/*
+!local-media/music/covers/.gitkeep
+local-media/music/processed/*
+!local-media/music/processed/.gitkeep
+local-media/music/cache-online/
+local-media/music/.enriquecimiento.lock
+local-media/music/asociaciones-portadas.csv
+local-media/music/revision-portadas.json
+*.[mM][pP]3
 *.mv.db
 *.trace.db
 
@@ -71,11 +82,19 @@ Codex TMP/
 codex-tmp/
 codex_tmp/
 codex-temp/
+**/.codex*/
+**/codex-tmp/
+**/codex_tmp/
+**/codex-temp/
+**/codex TMP/
+**/Codex TMP/
 # Diferenciales y reportes de trabajo; no excluir parches o documentacion del proyecto.
 codex-*.diff
 codex-*.patch
 codex-*-report.*
 codex-*-comparison.*
+codex-*-report/
+codex-*-comparison/
 *.codex.diff
 *.codex.patch
 
@@ -166,3 +185,30 @@ blob-report/
 .yarn/cache/
 *.pid
 *.hprof
+
+# Publicacion: conservar programa y operacion; pruebas y revisiones quedan locales.
+/src/test/
+*.spec.ts
+*.test.ts
+test_*.py
+*_test.py
+/pruebas/
+/pruebas-rendimiento/
+/validacion/
+/tools/calibracion-ia/
+/tools/calibracion-groq/
+/tools/auditar_persistencia_imagenes.py
+/auditar-galerias.ps1
+/scripts/demo/
+/INFORME_TECNICO_AVANCE_FINAL.md
+/deploy/production/CIERRE-MUSIC.txt
+/deploy/production/cierre-music.json
+/deploy/production/alcance-music.json
+/deploy/production/conciliacion-pendiente.json
+/deploy/production/auditar_galerias.py
+/deploy/production/probar_contenedores.py
+/deploy/production/probar_postgres.py
+/docs/*
+!/docs/docker.md
+!/docs/despliegue-docker-url-publica.md
+!/docs/persistencia-imagenes-20261026.md

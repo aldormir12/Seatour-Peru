@@ -1,4 +1,6 @@
 import { CurrencyPipe, DatePipe, isPlatformBrowser } from '@angular/common';
+import { ScrollReveal } from '../../directives/scroll-reveal';
+import { ContenidoCarga } from '../../directives/contenido-carga';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -15,7 +17,7 @@ import { contarSalidasReservables } from '../../components/tours-cliente/disponi
 @Component({
   selector: 'app-dashboard-mobile',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink, PlanDiaMobileComponent, CabeceraClienteMobile],
+  imports: [ContenidoCarga, ScrollReveal, CurrencyPipe, DatePipe, RouterLink, PlanDiaMobileComponent, CabeceraClienteMobile],
   templateUrl: './dashboard-mobile.html',
   styleUrl: './dashboard-mobile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -181,7 +183,7 @@ export class DashboardMobile implements OnInit {
   readonly toursDemo = [
     {
       titulo: 'Un encuentro con las tortugas', categoria: 'Vida marina',
-      imagen: '/images/tours/tortugas.jpg',
+      imagen: '/images/tours/tortugas.webp',
       alternativa: 'Fotografía ilustrativa de una tortuga bajo el agua'
     },
     {

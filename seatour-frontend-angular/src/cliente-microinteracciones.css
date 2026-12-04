@@ -7,30 +7,30 @@
   animation: cliente-seccion-entrada 220ms var(--cliente-ease);
 }
 
-.cliente-microinteracciones button:not(.inset-0):not(.maplibregl-ctrl button),
+.cliente-microinteracciones button:not(.inset-0):not(.seatour-tour-action):not(:where(.motion-accion, .motion-nav .nav-shell button)):not(.maplibregl-ctrl button),
 .cliente-microinteracciones a.cliente-boton {
   transition-property: transform, opacity, box-shadow, background-color, color, border-color !important;
   transition-duration: 120ms !important;
   transition-timing-function: var(--cliente-ease) !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  .cliente-microinteracciones button:not(:disabled):not(.inset-0):hover,
+  .cliente-microinteracciones button:not(:disabled):not(.inset-0):not(.seatour-tour-action):not(:where(.motion-accion, .motion-nav .nav-shell button)):hover,
   .cliente-microinteracciones a.cliente-boton:hover { transform: translateY(-1px); }
   .cliente-microinteracciones .cliente-card-interactiva:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgb(8 45 65 / .12);
   }
 }
-.cliente-microinteracciones button:not(:disabled):not(.inset-0):active,
+.cliente-microinteracciones button:not(:disabled):not(.inset-0):not(.seatour-tour-action):not(:where(.motion-accion, .motion-nav .nav-shell button)):active,
 .cliente-microinteracciones a.cliente-boton:active { transform: scale(.98); }
 .cliente-microinteracciones .cliente-card-interactiva {
   transition: transform 180ms var(--cliente-ease), box-shadow 180ms var(--cliente-ease) !important;
 }
 /* Una card con un botón interno no convierte toda la superficie en una acción. */
 .cliente-microinteracciones article[class*='hover:-translate'] { translate: none !important; }
-.cliente-microinteracciones article:not(.cliente-card-interactiva):hover { transform: none !important; translate: none !important; }
+.cliente-microinteracciones article:not(.cliente-card-interactiva):not(.seatour-tour-card):hover { transform: none !important; translate: none !important; }
 .cliente-microinteracciones button[class*='hover:-translate']:hover { translate: none !important; }
-.cliente-microinteracciones .group:hover img { transform: none !important; scale: none !important; }
+.cliente-microinteracciones .group:hover img:not(.seatour-tour-photo) { transform: none !important; scale: none !important; }
 
 .cliente-microinteracciones .cliente-modal-entrando { animation: cliente-fade-entrada 240ms var(--cliente-ease); }
 .cliente-microinteracciones .cliente-modal-saliendo {

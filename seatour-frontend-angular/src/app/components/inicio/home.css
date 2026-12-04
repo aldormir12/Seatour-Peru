@@ -3,6 +3,12 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.hero-demo-note { max-width: 430px; margin: 10px 0 0; color: #d4e8ee; font-size: 12px; line-height: 1.6; }
+.landing-legal { position: absolute; z-index: 30; bottom: 8px; left: 58px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.landing-legal a { display: inline-flex; align-items: center; min-height: 32px; color: #c3d6df; font-size: 11px; text-decoration: none; }
+.landing-legal a:hover { color: #fff; text-decoration: underline; }
+.landing-legal a:focus-visible { outline: 2px solid #79d9ea; outline-offset: 3px; }
+
 /* =========================================================
    BASE
    ========================================================= */

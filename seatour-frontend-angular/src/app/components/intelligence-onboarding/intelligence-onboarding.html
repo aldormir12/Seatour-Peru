@@ -422,7 +422,7 @@
       >
         <div class="text-center">
           <div class="relative mx-auto h-20 w-20">
-            <div class="absolute inset-0 animate-ping rounded-full bg-teal-400/20"></div>
+            <div class="absolute inset-0 rounded-full bg-teal-400/20"></div>
 
             <div
               class="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/20 bg-white/10 text-cyan-300 shadow-2xl"
@@ -446,14 +446,17 @@
             Personalizando tu experiencia
           </h2>
 
-          <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
-            Estamos preparando SeaTour según tus intereses, tiempo y forma de viajar.
+          <p id="personalizacion-estado" role="status" aria-live="polite" aria-atomic="true"
+            class="onboarding-espera-mensaje mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
+            @for (mensaje of [mensajesPersonalizacion[mensajePersonalizacion()]]; track mensaje) {
+              <span animate.enter="onboarding-mensaje-entrada">{{ mensaje }}</span>
+            }
           </p>
 
-          <div class="mx-auto mt-6 h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
-            <div
-              class="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400"
-            ></div>
+          <div class="onboarding-progreso mx-auto mt-6 h-1.5 w-56 overflow-hidden rounded-full"
+            role="progressbar" aria-label="Guardando tus preferencias" aria-describedby="personalizacion-estado" aria-busy="true">
+            <span class="onboarding-progreso-tramo" aria-hidden="true"></span>
+            <span class="onboarding-progreso-tramo onboarding-progreso-segundo" aria-hidden="true"></span>
           </div>
         </div>
       </div>

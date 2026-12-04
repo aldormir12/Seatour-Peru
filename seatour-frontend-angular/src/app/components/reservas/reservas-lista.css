@@ -4,7 +4,7 @@
   inset: 0 0 auto;
   z-index: -1;
   height: 680px;
-  background: linear-gradient(90deg, rgba(2,20,33,.72), rgba(3,28,43,.48) 42%, rgba(3,31,44,.12) 74%, rgba(0,0,0,.02)), url('/images/dashboard/hero-cliente.png') center 80% / cover no-repeat;
+  background: linear-gradient(90deg, rgba(2,20,33,.72), rgba(3,28,43,.48) 42%, rgba(3,31,44,.12) 74%, rgba(0,0,0,.02)), url('/images/dashboard/hero-cliente.webp') center 80% / cover no-repeat;
 }
 :host ::ng-deep .itinerario-calificacion .rate-action { color: #526577; }
 :host ::ng-deep .itinerario-calificacion .rate-action:hover { color: #102d41; }

@@ -2,7 +2,7 @@ package com.seatour.seatour.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.PathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -61,6 +61,7 @@ public class ImagenTourService {
             Files.createDirectories(directorio);
             String generado = UUID.randomUUID() + "." + (extension.equals("jpeg") ? "jpg" : extension);
             Files.write(directorio.resolve(generado), datos, StandardOpenOption.CREATE_NEW);
+            OptimizadorImagenWeb.paraVisualizacion(new FileSystemResource(directorio.resolve(generado)));
             return urlPublica(generado);
         } catch (IOException error) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo guardar la imagen");
@@ -80,7 +81,18 @@ public class ImagenTourService {
         if (!archivo.startsWith(directorio) || !Files.isRegularFile(archivo)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Imagen no encontrada");
         }
-        return new PathResource(archivo);
+        return new FileSystemResource(archivo);
+    }
+
+    public Resource leerWeb(String nombre) {
+        return OptimizadorImagenWeb.paraVisualizacion(leer(nombre));
+    }
+
+    public void validarUrl(String url) {
+        String prefijo = "/api/tours/imagenes/";
+        if (url == null || !url.startsWith(prefijo)) throw invalido("Debes subir una imagen de tour antes de guardar");
+        try { leer(url.substring(prefijo.length())); }
+        catch (ResponseStatusException error) { throw invalido("La imagen indicada no existe; sube una imagen válida"); }
     }
 
     private static String texto(byte[] datos, int inicio, int longitud) {

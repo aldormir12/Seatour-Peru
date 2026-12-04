@@ -18,13 +18,20 @@ public class PublicacionRespuestaService {
     private final FotografiaExperienciaRepository fotos;
     private final MeGustaExperienciaRepository meGusta;
     private final ComentarioExperienciaRepository comentarios;
+    private final com.seatour.seatour.repository.music.CancionRepository canciones;
     public PublicacionRespuestaService(FotografiaExperienciaRepository fotos,
-            MeGustaExperienciaRepository meGusta, ComentarioExperienciaRepository comentarios) {
+            MeGustaExperienciaRepository meGusta, ComentarioExperienciaRepository comentarios,
+            com.seatour.seatour.repository.music.CancionRepository canciones) {
         this.fotos = fotos; this.meGusta = meGusta; this.comentarios = comentarios;
+        this.canciones = canciones;
     }
     public List<PublicacionRespuesta> convertir(List<PublicacionExperiencia> publicaciones) {
         if (publicaciones.isEmpty()) return List.of();
         var ids = publicaciones.stream().map(PublicacionExperiencia::getId).toList();
+        var idsMusica = publicaciones.stream().map(PublicacionExperiencia::getCancionMusic).filter(Objects::nonNull)
+                .map(com.seatour.seatour.model.music.Cancion::getId).collect(Collectors.toSet());
+        var musica = idsMusica.isEmpty() ? Map.<Long, com.seatour.seatour.model.music.Cancion>of()
+                : canciones.findAllById(idsMusica).stream().collect(Collectors.toMap(com.seatour.seatour.model.music.Cancion::getId, c -> c));
         var fotografias = fotos.findByPublicacion_IdInOrderByPublicacion_IdAscPosicionAsc(ids).stream()
                 .collect(Collectors.groupingBy(f -> f.getPublicacion().getId()));
         var likes = conteos(meGusta.contarPorPublicaciones(ids));
@@ -36,11 +43,15 @@ public class PublicacionRespuestaService {
         return publicaciones.stream().map(p -> {
             var reserva = p.getReserva();
             var tour = reserva.getSalida().getTour();
+            var cancion = p.getCancionMusic() == null ? null : musica.get(p.getCancionMusic().getId());
+            var pista = cancion == null || !cancion.isActiva() ? null : new com.seatour.seatour.dto.music.MusicaPublicacionRespuesta(
+                    cancion.getId(), cancion.getTitulo(), cancion.getArtista(), cancion.getDuracionMs(),
+                    p.getInicioMusicaSegundo(), "/api/music/canciones/" + cancion.getId() + "/audio");
             return new PublicacionRespuesta(p.getId(), reserva.getCliente().getNombre(), tour.getId(),
                     tour.getNombre(), p.getDescripcion(), p.getCreadaEn(), p.getActualizadaEn(),
                     fotografias.getOrDefault(p.getId(), List.of()).stream().map(PublicacionRespuestaService::foto).toList(),
                     likes.getOrDefault(p.getId(), 0L), respuestas.getOrDefault(p.getId(), 0L), p.getVersion(),
-                    reserva.getCliente().getId(), nombreZona(tour.getZonaMaritima()), likesUsuario.contains(p.getId()), p.getEstadoPublicacionIA());
+                    reserva.getCliente().getId(), nombreZona(tour.getZonaMaritima()), likesUsuario.contains(p.getId()), p.getEstadoPublicacionIA(), pista);
         }).toList();
     }
     private static String nombreZona(ZonaMaritima zona) {

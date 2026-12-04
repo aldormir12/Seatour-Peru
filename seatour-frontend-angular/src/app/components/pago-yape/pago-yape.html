@@ -23,7 +23,7 @@
     <div class="yape-telefono" [class.yape-invalido]="invalido(celular())">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>
       <span class="yape-prefijo" aria-hidden="true">+51</span>
-      <input [id]="identificador + '-celular'" type="tel" inputmode="numeric" autocomplete="tel-national"
+      <input [id]="identificador + '-celular'" type="tel" inputmode="numeric" autocomplete="off"
         placeholder="987 654 321" [value]="celularVisible()" [disabled]="deshabilitado(celular())"
         (input)="escribirCelular($event)" (keydown)="borrarSeparador($event)" (beforeinput)="antesDeEscribirCelular($event)" (blur)="celular().markAsTouched()"
         [attr.aria-invalid]="invalido(celular())" [attr.aria-describedby]="identificador + '-celular-ayuda'" />
@@ -47,7 +47,7 @@
         }
       </div>
       <input class="yape-input-codigo" [id]="identificador + '-codigo'" type="text" inputmode="numeric"
-        autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+        autocomplete="off" autocapitalize="off" spellcheck="false"
         [value]="digitos()" [disabled]="deshabilitado(codigo())"
         (input)="escribirCodigo($event)" (focus)="codigoEnfocado.set(true); actualizarCursor($event)"
         (blur)="codigoEnfocado.set(false); codigo().markAsTouched()"
@@ -86,3 +86,5 @@
     </div>
   }
 </section>
+
+<p class="yape-legal-links"><a href="/privacidad" target="_blank" rel="noopener noreferrer">Privacidad</a> · <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos de uso</a></p>

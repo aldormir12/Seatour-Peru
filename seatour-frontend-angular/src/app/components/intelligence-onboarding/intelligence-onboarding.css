@@ -1,3 +1,28 @@
 :host {
   display: contents;
 }
+
+.onboarding-espera-mensaje { min-height: 3rem; }
+.onboarding-espera-mensaje > span { display: block; }
+.onboarding-mensaje-entrada { animation: onboarding-mensaje-aparecer 180ms ease-out; }
+.onboarding-progreso { position: relative; background: rgb(21 159 225 / 22%); }
+.onboarding-progreso-tramo {
+  position: absolute; inset-block: 0; left: 0; width: 45%; border-radius: inherit;
+  background: #159fe1; transform-origin: left center;
+  animation: onboarding-espera 1600ms cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.onboarding-progreso-segundo { background: #0877c6; animation-delay: -800ms; }
+@keyframes onboarding-espera {
+  0% { transform: translateX(-110%) scaleX(.45); }
+  50% { transform: translateX(100%) scaleX(1); }
+  100% { transform: translateX(330%) scaleX(.45); }
+}
+@keyframes onboarding-mensaje-aparecer {
+  from { opacity: 0; translate: 0 2px; }
+  to { opacity: 1; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-mensaje-entrada, .onboarding-progreso-tramo { animation: none; }
+  .onboarding-progreso-tramo { transform: none; }
+  .onboarding-progreso-segundo { display: none; }
+}

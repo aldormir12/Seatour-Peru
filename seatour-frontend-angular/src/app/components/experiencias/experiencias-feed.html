@@ -251,16 +251,16 @@
           }
         </section>
 
-        <nav class="flex flex-wrap items-center gap-1 border-b border-slate-200" aria-label="Vista de experiencias">
+        <nav data-entrada-seccion appIndicadorSeleccion='[aria-pressed="true"]' indicadorGrosor="2" style="--motion-indicador-color: #0877c6" class="flex flex-wrap items-center gap-1 border-b border-slate-200" aria-label="Vista de experiencias">
           <button type="button" (click)="cambiarVista(false)" [attr.aria-pressed]="!soloMias() && !actividadAbierta()"
-            class="experiencias-vista" [class.experiencias-vista-activa]="!soloMias() && !actividadAbierta()">Feed</button>
+            class="motion-accion experiencias-vista" [class.experiencias-vista-activa]="!soloMias() && !actividadAbierta()">Feed</button>
           @if (!permisos.usuario() || permisos.esCliente()) {
             <button type="button" (click)="cambiarVista(true)" [attr.aria-pressed]="soloMias() && !actividadAbierta()"
-              class="experiencias-vista" [class.experiencias-vista-activa]="soloMias() && !actividadAbierta()">Mis publicaciones</button>
+              class="motion-accion experiencias-vista" [class.experiencias-vista-activa]="soloMias() && !actividadAbierta()">Mis publicaciones</button>
           }
           @if (permisos.esCliente()) {
             <button type="button" (click)="abrirActividad()" [attr.aria-pressed]="actividadAbierta()"
-              class="experiencias-vista" [class.experiencias-vista-activa]="actividadAbierta()">Mi actividad</button>
+              class="motion-accion experiencias-vista" [class.experiencias-vista-activa]="actividadAbierta()">Mi actividad</button>
           }
         </nav>
 
@@ -343,17 +343,17 @@
             @for (item of [1, 2]; track item) {
               <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div class="flex items-center gap-3 p-4">
-                  <div class="h-10 w-10 animate-pulse rounded-full bg-slate-200"></div>
+                  <div class="h-10 w-10 seatour-skeleton rounded-full bg-slate-200"></div>
                   <div class="space-y-2">
-                    <div class="h-3 w-32 animate-pulse rounded bg-slate-200"></div>
-                    <div class="h-2 w-44 animate-pulse rounded bg-slate-100"></div>
+                    <div class="h-3 w-32 seatour-skeleton rounded bg-slate-200"></div>
+                    <div class="h-2 w-44 seatour-skeleton rounded bg-slate-100"></div>
                   </div>
                 </div>
-                <div class="aspect-[16/10] animate-pulse bg-slate-100"></div>
+                <div class="aspect-[16/10] seatour-skeleton bg-slate-100"></div>
                 <div class="space-y-3 p-5">
-                  <div class="h-3 w-24 animate-pulse rounded bg-slate-200"></div>
-                  <div class="h-3 w-4/5 animate-pulse rounded bg-slate-100"></div>
-                  <div class="h-3 w-2/3 animate-pulse rounded bg-slate-100"></div>
+                  <div class="h-3 w-24 seatour-skeleton rounded bg-slate-200"></div>
+                  <div class="h-3 w-4/5 seatour-skeleton rounded bg-slate-100"></div>
+                  <div class="h-3 w-2/3 seatour-skeleton rounded bg-slate-100"></div>
                 </div>
               </div>
             }

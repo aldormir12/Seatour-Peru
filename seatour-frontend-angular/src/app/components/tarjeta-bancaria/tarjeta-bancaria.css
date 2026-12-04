@@ -45,3 +45,6 @@ input:disabled { opacity: .55; cursor: not-allowed; }
 .bank-error { margin: 6px 0 0; color: #a34d48; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 @media (max-width: 359px) { .bank-front { padding: 14px; } .bank-number { margin: 8px 0; } .bank-chip { width: 30px; height: 24px; } }
 @media (prefers-reduced-motion: reduce) { .bank-card, input { transition: none; } }
+
+.bank-legal-links { margin: 12px 0 0; font-size: 11px; line-height: 1.6; }
+.bank-legal-links a { color: inherit; text-underline-offset: 3px; }

@@ -93,6 +93,15 @@ public class EmbarcacionService {
         boolean duplicada = embarcaciones.contarMatriculaEquivalente(datos.matricula(), embarcacion.getId()) > 0;
         if (duplicada) throw conflicto("Ya existe una embarcación con esa matrícula");
         imagenes.validarUrl(datos.imagenUrl());
+        var adicionales = datos.imagenesAdicionales() == null
+                ? embarcacion.getImagenesAdicionales() : datos.imagenesAdicionales();
+        if (adicionales.size() > 4 || new java.util.HashSet<>(adicionales).size() != adicionales.size()
+                || adicionales.contains(datos.imagenUrl())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Selecciona hasta cuatro imágenes adicionales distintas de la principal y entre sí");
+        }
+        for (String url : adicionales) imagenes.validarUrl(url);
+        if (datos.imagenesAdicionales() != null) embarcacion.setImagenesAdicionales(adicionales);
         embarcacion.setNombre(datos.nombre());
         // No reescribir matrículas históricas al editar otros datos.
         if (!conservaMatricula) embarcacion.setMatricula(datos.matricula());

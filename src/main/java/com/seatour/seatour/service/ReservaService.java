@@ -27,21 +27,31 @@ public class ReservaService {
     private static final ZoneId ZONA = ZoneId.of("America/Lima");
 
     public ReservaService(ReservaRepository reservas, SalidaProgramadaRepository salidas, UsuarioRepository usuarios,
-            TourRepository tours, EmbarcacionRepository embarcaciones, TarifasPasajerosService tarifas, AdicionalService adicionales, NotificacionService notificaciones, ResenaRepository resenas, PagoRepository pagos, ModificacionReservaRepository modificaciones) {
-        this.reservas = reservas; this.salidas = salidas; this.usuarios = usuarios;
-        this.tours = tours; this.embarcaciones = embarcaciones; this.tarifas = tarifas; this.adicionales = adicionales;
+            TourRepository tours, EmbarcacionRepository embarcaciones, TarifasPasajerosService tarifas,
+            AdicionalService adicionales, NotificacionService notificaciones, ResenaRepository resenas,
+            PagoRepository pagos, ModificacionReservaRepository modificaciones) {
+        this.reservas = reservas;
+        this.salidas = salidas;
+        this.usuarios = usuarios;
+        this.tours = tours;
+        this.embarcaciones = embarcaciones;
+        this.tarifas = tarifas;
+        this.adicionales = adicionales;
         this.notificaciones = notificaciones;
         this.resenas = resenas;
-        this.pagos = pagos; this.modificaciones = modificaciones;
+        this.pagos = pagos;
+        this.modificaciones = modificaciones;
     }
 
     @Transactional
     public ReservaRespuesta crear(ReservaCreacion datos, LoginRespuesta actor) {
-        if (!"CLIENTE".equals(actor.rol())) throw error(HttpStatus.FORBIDDEN, "Solo un cliente puede reservar");
+        if (!"CLIENTE".equals(actor.rol()))
+            throw error(HttpStatus.FORBIDDEN, "Solo un cliente puede reservar");
         if (datos == null || datos.salidaId() == null || datos.salidaId() <= 0
                 || !datos.composicion().esValida())
             throw error(HttpStatus.BAD_REQUEST, "Indica cantidades enteras no negativas y al menos un pasajero");
-        // Toda escritura de cupos (incluida la gestion de salidas) usa el mismo bloqueo.
+        // Toda escritura de cupos (incluida la gestion de salidas) usa el mismo
+        // bloqueo.
         SalidaProgramada salida = bloquearSalida(datos.salidaId());
         if (reservas.existsByClienteIdAndSalidaIdAndEstadoIn(actor.id(), salida.getId(),
                 List.of(EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA)))
@@ -50,12 +60,15 @@ public class ReservaService {
         VentanaReservas.validar(salida);
         if (datos.totalPasajeros() > salida.getCuposDisponibles())
             throw error(HttpStatus.CONFLICT, "No hay suficientes cupos disponibles");
-        var cliente = usuarios.findById(actor.id()).orElseThrow(() -> error(HttpStatus.UNAUTHORIZED, "Sesion invalida"));
+        var cliente = usuarios.findById(actor.id())
+                .orElseThrow(() -> error(HttpStatus.UNAUTHORIZED, "Sesion invalida"));
         var precio = salida.getTour().getPrecioBase();
-        if (precio == null || precio.signum() <= 0) throw error(HttpStatus.CONFLICT, "El tour no tiene un precio valido");
+        if (precio == null || precio.signum() <= 0)
+            throw error(HttpStatus.CONFLICT, "El tour no tiene un precio valido");
         var total = tarifas.total(precio, datos.ninos(), datos.adultos(), datos.adultosMayores());
         var nueva = new Reserva(cliente, salida, precio, datos.ninos(), datos.adultos(), datos.adultosMayores(), total);
-        nueva.agregarAdicionales(adicionales.seleccionar(salida.getTour().getId(), datos.totalPasajeros(), datos.adicionalesIds()));
+        nueva.agregarAdicionales(
+                adicionales.seleccionar(salida.getTour().getId(), datos.totalPasajeros(), datos.adicionalesIds()));
         if (datos.precioEsperado() != null && nueva.getPrecioTotal().compareTo(datos.precioEsperado()) != 0)
             throw error(HttpStatus.CONFLICT, "El precio cambio. Revisa el nuevo resumen antes de reservar");
         VentanaReservas.validar(salida); // Revalidar después de esperas en bloqueos de recursos/adicionales.
@@ -80,30 +93,39 @@ public class ReservaService {
 
     @Transactional
     public PlanReservaResumen resumenPlan(PlanReservaSeleccion seleccion, LoginRespuesta actor) {
-        return resumenPlanBloqueado(bloquearPlan(seleccion, actor), seleccion.composicion(), seleccion.adicionalesIds());
+        return resumenPlanBloqueado(bloquearPlan(seleccion, actor), seleccion.composicion(),
+                seleccion.adicionalesIds());
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     List<SalidaProgramada> bloquearPlan(PlanReservaSeleccion seleccion, LoginRespuesta actor) {
-        if (!"CLIENTE".equals(actor.rol())) throw error(HttpStatus.FORBIDDEN, "Solo un cliente puede reservar");
+        if (!"CLIENTE".equals(actor.rol()))
+            throw error(HttpStatus.FORBIDDEN, "Solo un cliente puede reservar");
         if (seleccion == null || seleccion.composicion() == null || !seleccion.composicion().esValida()
                 || seleccion.items() == null || seleccion.items().isEmpty()
-                || seleccion.items().size() > 20 || seleccion.items().stream().anyMatch(i -> i == null || i.salidaId() == null || i.salidaId() <= 0))
+                || seleccion.items().size() > 20
+                || seleccion.items().stream().anyMatch(i -> i == null || i.salidaId() == null || i.salidaId() <= 0))
             throw error(HttpStatus.BAD_REQUEST, "Indica las experiencias y una cantidad válida de pasajeros");
         var ids = seleccion.items().stream().map(PlanReservaSeleccion.Item::salidaId).distinct().sorted().toList();
-        if (ids.size() != seleccion.items().size()) throw error(HttpStatus.BAD_REQUEST, "El plan contiene salidas repetidas");
+        if (ids.size() != seleccion.items().size())
+            throw error(HttpStatus.BAD_REQUEST, "El plan contiene salidas repetidas");
         var lista = ids.stream().map(this::bloquearSalida).toList();
-        // Adquirir todos los bloqueos antes de crear evita inversión de orden entre planes.
-        lista.stream().map(s -> s.getTour().getId()).distinct().sorted().forEach(id -> tours.bloquearPorId(id).orElseThrow());
-        lista.stream().map(s -> s.getEmbarcacion().getId()).distinct().sorted().forEach(id -> embarcaciones.bloquearPorId(id).orElseThrow());
+        // Adquirir todos los bloqueos antes de crear evita inversión de orden entre
+        // planes.
+        lista.stream().map(s -> s.getTour().getId()).distinct().sorted()
+                .forEach(id -> tours.bloquearPorId(id).orElseThrow());
+        lista.stream().map(s -> s.getEmbarcacion().getId()).distinct().sorted()
+                .forEach(id -> embarcaciones.bloquearPorId(id).orElseThrow());
         var primera = lista.get(0);
         if (lista.stream().anyMatch(s -> !s.getFecha().equals(primera.getFecha())
                 || s.getTour().getZonaMaritima() != primera.getTour().getZonaMaritima()))
             throw error(HttpStatus.BAD_REQUEST, "Todas las experiencias deben pertenecer al mismo día y zona");
-        var cronologico = lista.stream().sorted(java.util.Comparator.comparing(SalidaProgramada::getHoraSalida)).toList();
+        var cronologico = lista.stream().sorted(java.util.Comparator.comparing(SalidaProgramada::getHoraSalida))
+                .toList();
         for (int i = 1; i < cronologico.size(); i++) {
             var anterior = cronologico.get(i - 1);
-            var fin = LocalDateTime.of(anterior.getFecha(), anterior.getHoraSalida()).plusMinutes(anterior.getTour().getDuracionMinutos());
+            var fin = LocalDateTime.of(anterior.getFecha(), anterior.getHoraSalida())
+                    .plusMinutes(anterior.getTour().getDuracionMinutos());
             if (fin.isAfter(LocalDateTime.of(cronologico.get(i).getFecha(), cronologico.get(i).getHoraSalida())))
                 throw error(HttpStatus.CONFLICT, "Las experiencias del plan se superponen");
         }
@@ -112,7 +134,8 @@ public class ReservaService {
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    PlanReservaResumen resumenPlanBloqueado(List<SalidaProgramada> lista, ComposicionPasajeros composicion, List<Long> adicionalesIds) {
+    PlanReservaResumen resumenPlanBloqueado(List<SalidaProgramada> lista, ComposicionPasajeros composicion,
+            List<Long> adicionalesIds) {
         int pasajeros = composicion.totalPasajeros();
         var items = new java.util.ArrayList<PlanReservaResumen.Item>();
         var extras = new java.util.LinkedHashMap<Long, ReservaAdicionalRespuesta>();
@@ -123,13 +146,17 @@ public class ReservaService {
                 validarSalidaReservable(salida);
                 VentanaReservas.validar(salida);
                 var precio = salida.getTour().getPrecioBase();
-                if (precio == null || precio.signum() <= 0) throw error(HttpStatus.CONFLICT, "El tour no tiene un precio válido");
-                subtotal = tarifas.total(precio, composicion.ninos(), composicion.adultos(), composicion.adultosMayores());
-                if (pasajeros > salida.getCuposDisponibles()) problema = "Cupos insuficientes";
+                if (precio == null || precio.signum() <= 0)
+                    throw error(HttpStatus.CONFLICT, "El tour no tiene un precio válido");
+                subtotal = tarifas.total(precio, composicion.ninos(), composicion.adultos(),
+                        composicion.adultosMayores());
+                if (pasajeros > salida.getCuposDisponibles())
+                    problema = "Cupos insuficientes";
             } catch (ResponseStatusException e) {
                 problema = e.getReason();
             }
-            // Usar el cálculo y las validaciones individuales, una vez por reserva del plan.
+            // Usar el cálculo y las validaciones individuales, una vez por reserva del
+            // plan.
             for (var adicional : adicionales.seleccionar(salida.getTour().getId(), pasajeros, adicionalesIds)) {
                 var detalle = ReservaAdicionalRespuesta.desde(adicional);
                 extras.merge(detalle.adicionalId(), detalle, (a, b) -> new ReservaAdicionalRespuesta(
@@ -148,7 +175,8 @@ public class ReservaService {
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     List<ReservaRespuesta> reservasDelPlan(java.util.UUID operacionId, LoginRespuesta actor) {
-        // El usuario se bloquea después de salidas/tours/embarcaciones, igual que al notificar reservas.
+        // El usuario se bloquea después de salidas/tours/embarcaciones, igual que al
+        // notificar reservas.
         usuarios.bloquearPorId(actor.id()).orElseThrow(() -> error(HttpStatus.UNAUTHORIZED, "Sesión inválida"));
         return reservas.findByClienteIdAndPlanOperacionIdOrderByIdAsc(actor.id(), operacionId.toString())
                 .stream().map(r -> respuesta(r, actor)).toList();
@@ -159,15 +187,17 @@ public class ReservaService {
         var reserva = reservas.findById(reservaId).orElseThrow(this::noEncontrada);
         reserva.asociarPlan(operacionId);
         reserva.guardarSeleccionOriginalPlan(seleccionPlan(reserva.getNinos(), reserva.getAdultos(),
-                reserva.getAdultosMayores(), reserva.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList()));
+                reserva.getAdultosMayores(),
+                reserva.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList()));
     }
 
     public List<ReservaRespuesta> listar(LoginRespuesta actor, boolean soloMias) {
-        if (!soloMias && !gestor(actor)) throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
+        if (!soloMias && !gestor(actor))
+            throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
         var lista = soloMias ? reservas.findByClienteIdOrderByCreadaEnDescIdDesc(actor.id())
                 : "OPERADOR".equals(actor.rol())
-                    ? reservas.findBySalida_Operador_IdOrderByCreadaEnDescIdDesc(actor.id())
-                    : reservas.findAllByOrderByCreadaEnDescIdDesc();
+                        ? reservas.findBySalida_Operador_IdOrderByCreadaEnDescIdDesc(actor.id())
+                        : reservas.findAllByOrderByCreadaEnDescIdDesc();
         return lista.stream().map(r -> respuesta(r, actor)).toList();
     }
 
@@ -180,14 +210,16 @@ public class ReservaService {
 
     @Transactional
     public ReservaRespuesta confirmar(Long id, LoginRespuesta actor) {
-        if (!gestor(actor)) throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
+        if (!gestor(actor))
+            throw error(HttpStatus.FORBIDDEN, "Acceso denegado");
         Reserva reserva = bloquearReserva(id);
         autorizar(reserva, actor);
         confirmarValidada(reserva);
         return respuesta(reserva, actor);
     }
 
-    // Solo se invoca desde PagoService dentro de su transaccion y con la reserva bloqueada.
+    // Solo se invoca desde PagoService dentro de su transaccion y con la reserva
+    // bloqueada.
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     void confirmarPorPago(Reserva reserva) {
         confirmarValidada(reserva);
@@ -209,7 +241,8 @@ public class ReservaService {
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Tour no encontrado")));
         salida.setEmbarcacion(embarcaciones.bloquearPorId(salida.getEmbarcacion().getId())
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Embarcación no encontrada")));
-        if (!Boolean.TRUE.equals(salida.getTour().getActivo()) || !Boolean.TRUE.equals(salida.getEmbarcacion().getActivo()))
+        if (!Boolean.TRUE.equals(salida.getTour().getActivo())
+                || !Boolean.TRUE.equals(salida.getEmbarcacion().getActivo()))
             throw error(HttpStatus.CONFLICT, "No se puede confirmar una reserva con tour o embarcación inactivos");
         validarOcupacion(salida);
         reserva.confirmar();
@@ -221,12 +254,16 @@ public class ReservaService {
     public ReservaRespuesta cancelar(Long id, LoginRespuesta actor) {
         Reserva reserva = bloquearReserva(id);
         autorizar(reserva, actor);
-        // Reintentos y cancelaciones concurrentes son idempotentes: nunca reintegran dos veces.
-        if (reserva.getEstado() == EstadoReserva.CANCELADA) return respuesta(reserva, actor);
+        // Reintentos y cancelaciones concurrentes son idempotentes: nunca reintegran
+        // dos veces.
+        if (reserva.getEstado() == EstadoReserva.CANCELADA)
+            return respuesta(reserva, actor);
         validarPlazoCancelacionCliente(reserva, actor);
-        if (!cancelable(reserva)) throw error(HttpStatus.CONFLICT, "No se puede cancelar una reserva cuya salida ya comenzo");
+        if (!cancelable(reserva))
+            throw error(HttpStatus.CONFLICT, "No se puede cancelar una reserva cuya salida ya comenzo");
         var salida = reserva.getSalida();
-        if (reserva.getPasajeros() <= 0) throw error(HttpStatus.CONFLICT, "La reserva tiene una cantidad inválida de pasajeros");
+        if (reserva.getPasajeros() <= 0)
+            throw error(HttpStatus.CONFLICT, "La reserva tiene una cantidad inválida de pasajeros");
         validarOcupacion(salida);
         salida.setCuposDisponibles(Math.addExact(salida.getCuposDisponibles(), reserva.getPasajeros()));
         reserva.cancelar();
@@ -242,7 +279,8 @@ public class ReservaService {
         autorizar(reserva, actor);
         validarPlazoCliente(reserva, actor);
         if (reserva.getEstado() == EstadoReserva.CANCELADA || !abierta(reserva.getSalida()))
-            throw error(HttpStatus.CONFLICT, "Solo se pueden modificar reservas activas de una salida futura PROGRAMADA");
+            throw error(HttpStatus.CONFLICT,
+                    "Solo se pueden modificar reservas activas de una salida futura PROGRAMADA");
         if (datos == null || !datos.composicion().esValida() || datos.revisionEsperada() == null)
             throw error(HttpStatus.BAD_REQUEST, "Indica una composición válida y la revisión de la reserva");
         if (datos.revisionEsperada() != reserva.getRevision())
@@ -253,20 +291,24 @@ public class ReservaService {
         if (diferencia > salida.getCuposDisponibles())
             throw error(HttpStatus.CONFLICT, "No hay suficientes cupos para aumentar los pasajeros");
         var base = salida.getTour().getPrecioBase();
-        if (base == null || base.signum() <= 0) throw error(HttpStatus.CONFLICT, "El tour no tiene un precio válido");
+        if (base == null || base.signum() <= 0)
+            throw error(HttpStatus.CONFLICT, "El tour no tiene un precio válido");
         var subtotal = tarifas.total(base, datos.ninos(), datos.adultos(), datos.adultosMayores());
-        var extras = adicionales.seleccionar(salida.getTour().getId(), datos.composicion().totalPasajeros(), datos.adicionalesIds());
+        var extras = adicionales.seleccionar(salida.getTour().getId(), datos.composicion().totalPasajeros(),
+                datos.adicionalesIds());
         var nuevoTotal = subtotal.add(extras.stream().map(ReservaAdicional::getSubtotal)
                 .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add));
         if (datos.precioEsperado() == null || nuevoTotal.compareTo(datos.precioEsperado()) != 0)
             throw error(HttpStatus.CONFLICT, "Las tarifas cambiaron. Actualiza el resumen antes de guardar");
         var totalAnterior = reserva.getPrecioTotal();
         String anterior = detalleEconomico(reserva);
-        if (reserva.perteneceAPlan()) reserva.guardarSeleccionOriginalPlan(seleccionPlan(reserva.getNinos(),
-                reserva.getAdultos(), reserva.getAdultosMayores(),
-                reserva.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList()));
+        if (reserva.perteneceAPlan())
+            reserva.guardarSeleccionOriginalPlan(seleccionPlan(reserva.getNinos(),
+                    reserva.getAdultos(), reserva.getAdultosMayores(),
+                    reserva.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList()));
         boolean pagada = pagos.existsByReservaIdAndEstado(id, EstadoPago.APROBADO);
-        // Borrar y hacer flush antes de insertar: evita colisión del índice reserva/adicional.
+        // Borrar y hacer flush antes de insertar: evita colisión del índice
+        // reserva/adicional.
         validarPlazoCliente(reserva, actor); // Revalidar si hubo espera al bloquear tarifas o adicionales.
         reserva.limpiarAdicionalesParaModificacion();
         reservas.flush();
@@ -284,43 +326,54 @@ public class ReservaService {
         return "CLIENTE".equals(actor.rol()) && !LocalDateTime.of(reserva.getSalida().getFecha(),
                 reserva.getSalida().getHoraSalida()).isAfter(LocalDateTime.now(ZONA).plusHours(24));
     }
+
     private void validarPlazoCliente(Reserva reserva, LoginRespuesta actor) {
         if (bloqueadaPorPlazo(reserva, actor))
             throw error(HttpStatus.CONFLICT, "No puedes modificar cuando faltan 24 horas o menos para la salida");
     }
+
     private boolean bloqueadaParaCancelar(Reserva reserva, LoginRespuesta actor) {
-        if (!"CLIENTE".equals(actor.rol())) return false;
+        if (!"CLIENTE".equals(actor.rol()))
+            return false;
         var inicio = LocalDateTime.of(reserva.getSalida().getFecha(), reserva.getSalida().getHoraSalida());
         var ahora = LocalDateTime.now(ZONA);
         var excepcional = reserva.getCancelacionExcepcionalHasta();
         if (excepcional != null && !reserva.getSalida().isEsDemo()) {
-            // Nunca permitir después del cierre real, incluso si existieran datos desactualizados.
+            // Nunca permitir después del cierre real, incluso si existieran datos
+            // desactualizados.
             var cierreActual = inicio.minusHours(2);
             var limite = excepcional.isBefore(cierreActual) ? excepcional : cierreActual;
             return !ahora.isBefore(limite);
         }
         return !inicio.isAfter(ahora.plusHours(24));
     }
+
     private void validarPlazoCancelacionCliente(Reserva reserva, LoginRespuesta actor) {
         if (bloqueadaParaCancelar(reserva, actor))
             throw error(HttpStatus.CONFLICT, reserva.getCancelacionExcepcionalHasta() != null
                     ? "El plazo excepcional de cancelación terminó 2 horas antes de la salida reprogramada"
                     : "No puedes cancelar cuando faltan 24 horas o menos para la salida");
     }
+
     private String detalleEconomico(Reserva r) {
         return "Niños=" + r.getNinos() + "; adultos=" + r.getAdultos() + "; adultos mayores=" + r.getAdultosMayores()
                 + "; pasajeros=" + r.getPasajeros() + "; tarifa base=" + r.getPrecioUnitario()
                 + "; adicionales=" + r.getAdicionales().stream().map(ReservaAdicionalRespuesta::desde).toList()
-                + "; subtotal adicionales=" + r.getSubtotalAdicionales() + "; total=" + r.getPrecioTotal() + "; moneda=PEN";
+                + "; subtotal adicionales=" + r.getSubtotalAdicionales() + "; total=" + r.getPrecioTotal()
+                + "; moneda=PEN";
     }
+
     private String seleccionPlan(Integer ninos, Integer adultos, Integer mayores, List<Long> ids) {
-        return ninos + "|" + adultos + "|" + mayores + "|" + (ids == null ? List.<Long>of() : ids).stream().sorted().toList();
+        return ninos + "|" + adultos + "|" + mayores + "|"
+                + (ids == null ? List.<Long>of() : ids).stream().sorted().toList();
     }
+
     public boolean coincideSeleccionOriginalPlan(Long id, PlanReservaSeleccion seleccion) {
         var r = reservas.findById(id).orElseThrow(this::noEncontrada);
         String original = r.getPlanSeleccionOriginal();
-        if (original == null) original = seleccionPlan(r.getNinos(), r.getAdultos(), r.getAdultosMayores(),
-                r.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList());
+        if (original == null)
+            original = seleccionPlan(r.getNinos(), r.getAdultos(), r.getAdultosMayores(),
+                    r.getAdicionales().stream().map(ReservaAdicional::getAdicionalId).toList());
         return original.equals(seleccionPlan(seleccion.composicion().ninos(), seleccion.composicion().adultos(),
                 seleccion.composicion().adultosMayores(), seleccion.adicionalesIds()));
     }
@@ -333,28 +386,43 @@ public class ReservaService {
     private Reserva bloquearReserva(Long id) {
         validarId(id);
         Long salidaId = reservas.buscarSalidaId(id).orElseThrow(this::noEncontrada);
-        // Orden fijo salida -> reserva evita interbloqueos entre reservar, confirmar y cancelar.
+        // Orden fijo salida -> reserva evita interbloqueos entre reservar, confirmar y
+        // cancelar.
         bloquearSalida(salidaId);
         return reservas.bloquearPorId(id).orElseThrow(this::noEncontrada);
     }
+
     private SalidaProgramada bloquearSalida(Long id) {
         validarId(id);
         var salida = salidas.bloquearPorId(id).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Salida no encontrada"));
-        if (salida.isEsDemo()) throw error(HttpStatus.NOT_FOUND, "Salida no encontrada");
+        if (salida.isEsDemo())
+            throw error(HttpStatus.NOT_FOUND, "Salida no encontrada");
         return salida;
     }
+
     private boolean futura(SalidaProgramada s) {
         return LocalDateTime.of(s.getFecha(), s.getHoraSalida()).isAfter(LocalDateTime.now(ZONA));
     }
-    private boolean abierta(SalidaProgramada s) { return s.getEstado() == EstadoSalida.PROGRAMADA && futura(s); }
+
+    private boolean abierta(SalidaProgramada s) {
+        return s.getEstado() == EstadoSalida.PROGRAMADA && futura(s);
+    }
+
     private boolean cancelable(Reserva r) {
         return r.getEstado() != EstadoReserva.CANCELADA && futura(r.getSalida())
-                && (r.getSalida().getEstado() == EstadoSalida.PROGRAMADA || r.getSalida().getEstado() == EstadoSalida.CANCELADA);
+                && (r.getSalida().getEstado() == EstadoSalida.PROGRAMADA
+                        || r.getSalida().getEstado() == EstadoSalida.CANCELADA);
     }
-    private boolean gestor(LoginRespuesta a) { return "ADMIN".equals(a.rol()) || "OPERADOR".equals(a.rol()); }
+
+    private boolean gestor(LoginRespuesta a) {
+        return "ADMIN".equals(a.rol()) || "OPERADOR".equals(a.rol());
+    }
+
     private void validarId(Long id) {
-        if (id == null || id <= 0) throw error(HttpStatus.BAD_REQUEST, "El ID debe ser un entero positivo");
+        if (id == null || id <= 0)
+            throw error(HttpStatus.BAD_REQUEST, "El ID debe ser un entero positivo");
     }
+
     private void validarOcupacion(SalidaProgramada salida) {
         Integer cupos = salida.getCuposDisponibles();
         Integer capacidad = salida.getEmbarcacion().getCapacidad();
@@ -363,11 +431,15 @@ public class ReservaService {
                 || pasajeros < 0 || cupos + pasajeros > capacidad)
             throw error(HttpStatus.CONFLICT, "Los cupos y reservas no corresponden a la capacidad de la embarcación");
     }
+
     private void autorizar(Reserva r, LoginRespuesta a) {
-        if ("ADMIN".equals(a.rol())) return;
+        if ("ADMIN".equals(a.rol()))
+            return;
         if ("OPERADOR".equals(a.rol()) && r.getSalida().getOperador() != null
-                && r.getSalida().getOperador().getId().equals(a.id())) return;
-        if ("CLIENTE".equals(a.rol()) && r.getCliente().getId().equals(a.id())) return;
+                && r.getSalida().getOperador().getId().equals(a.id()))
+            return;
+        if ("CLIENTE".equals(a.rol()) && r.getCliente().getId().equals(a.id()))
+            return;
         throw noEncontrada();
     }
 
@@ -381,8 +453,15 @@ public class ReservaService {
         return reservas.findBySalidaIdOrderByIdAsc(salidaId).stream()
                 .map(r -> respuesta(r, actor)).toList();
     }
-    private ResponseStatusException noEncontrada() { return error(HttpStatus.NOT_FOUND, "Reserva no encontrada"); }
-    private ResponseStatusException error(HttpStatus estado, String mensaje) { return new ResponseStatusException(estado, mensaje); }
+
+    private ResponseStatusException noEncontrada() {
+        return error(HttpStatus.NOT_FOUND, "Reserva no encontrada");
+    }
+
+    private ResponseStatusException error(HttpStatus estado, String mensaje) {
+        return new ResponseStatusException(estado, mensaje);
+    }
+
     private ReservaRespuesta respuesta(Reserva r, LoginRespuesta a) {
         var s = r.getSalida();
         var resena = resenas.findByReserva_Id(r.getId()).map(ResenaRespuesta::desde).orElse(null);
@@ -393,21 +472,25 @@ public class ReservaService {
                 r.getConfirmadaEn(), r.getCanceladaEn(), s.getCuposDisponibles(),
                 gestor(a) && r.getEstado() == EstadoReserva.PENDIENTE && abierta(s)
                         && Boolean.TRUE.equals(s.getTour().getActivo())
-                        && Boolean.TRUE.equals(s.getEmbarcacion().getActivo()), cancelable(r) && !bloqueadaParaCancelar(r, a),
+                        && Boolean.TRUE.equals(s.getEmbarcacion().getActivo()),
+                cancelable(r) && !bloqueadaParaCancelar(r, a),
                 r.getNinos(), r.getAdultos(), r.getAdultosMayores(), r.getPasajeros(), r.getSubtotalAdicionales(),
                 r.getAdicionales().stream().map(ReservaAdicionalRespuesta::desde).toList(),
                 s.getTour().getId(), s.getEstado(), "CLIENTE".equals(a.rol())
                         && r.getCliente().getId().equals(a.id()) && r.getEstado() == EstadoReserva.CONFIRMADA
-                        && s.getEstado() == EstadoSalida.COMPLETADA && resena == null, resena,
+                        && s.getEstado() == EstadoSalida.COMPLETADA && resena == null,
+                resena,
                 abierta(s) && r.getEstado() != EstadoReserva.CANCELADA && !bloqueadaPorPlazo(r, a),
                 bloqueadaPorPlazo(r, a), r.getRevision(),
                 pagos.existsByReservaIdAndEstado(r.getId(), EstadoPago.APROBADO),
-                modificaciones.findByReservaIdOrderByIdAsc(r.getId()).stream().map(ModificacionReservaRespuesta::desde).toList(),
+                modificaciones.findByReservaIdOrderByIdAsc(r.getId()).stream().map(ModificacionReservaRespuesta::desde)
+                        .toList(),
                 r.getCancelacionExcepcionalHasta(), r.getVenceEn(), r.isVencida(),
                 "CLIENTE".equals(a.rol()) && r.getCliente().getId().equals(a.id())
                         && r.getEstado() == EstadoReserva.PENDIENTE && !r.isVencida() && abierta(s)
                         && (r.getVenceEn() == null || Instant.now().isBefore(r.getVenceEn()))
-                        && Boolean.TRUE.equals(s.getTour().getActivo()) && Boolean.TRUE.equals(s.getEmbarcacion().getActivo())
+                        && Boolean.TRUE.equals(s.getTour().getActivo())
+                        && Boolean.TRUE.equals(s.getEmbarcacion().getActivo())
                         && !pagos.existsByReservaIdAndEstado(r.getId(), EstadoPago.APROBADO),
                 pagos.findFirstByReservaIdOrderByCreadoEnDescIdDesc(r.getId()).map(Pago::getEstado).orElse(null));
     }

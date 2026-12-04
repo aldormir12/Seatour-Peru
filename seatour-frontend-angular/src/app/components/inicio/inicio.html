@@ -2,18 +2,25 @@
   <main class="hero-layout max-[1024px]:!h-auto md:max-[1024px]:!min-h-svh max-[1024px]:!flex-col max-[1024px]:!items-start md:max-[1024px]:!justify-center max-md:!justify-start md:max-[1024px]:!gap-6 max-md:!gap-0 max-md:!p-0 md:max-[1024px]:!px-8 md:max-[1024px]:!pb-8 md:max-[1024px]:!pt-28">
     <div class="contents max-md:relative max-md:isolate max-md:flex max-md:min-h-svh max-md:w-full max-md:flex-col">
   <!-- VIDEO DE FONDO -->
+  @if (reproducirVideo() && videoDisponible()) {
   <video
+    #videoBienvenida
     class="hero-video max-[1024px]:!object-[60%_center]"
     autoplay
     muted
     loop
     playsinline
     preload="auto"
+    poster="/images/inicio/hero-seatour.jpg"
     (canplay)="ensureVideoPlays($event)"
     (ended)="restartVideo($event)"
   >
     <source src="/videos/hero-seatour.mp4" type="video/mp4" />
   </video>
+  } @else {
+    <img class="hero-video max-[1024px]:!object-[60%_center]"
+      src="/images/inicio/hero-seatour.jpg" alt="" fetchpriority="high" />
+  }
 
   <!-- CAPAS VISUALES -->
   <div class="hero-overlay"></div>
@@ -84,13 +91,7 @@
        ========================= -->
     <div class="contents max-md:relative max-md:z-20 max-md:flex max-md:flex-1 max-md:items-center max-md:px-5 max-md:py-10">
     <!-- CONTENIDO PRINCIPAL -->
-    <section class="hero-content max-[1024px]:min-w-0 max-[1024px]:!transform-none">
-      <!-- KICKER -->
-      <div class="hero-kicker max-[639px]:!gap-2 max-[639px]:[&_span]:!tracking-[0.2em] max-[639px]:[&_div]:!w-8">
-        <span>Naturaleza que inspira</span>
-        <div></div>
-      </div>
-
+    <section data-entrada-seccion class="hero-content max-[1024px]:min-w-0 max-[1024px]:!transform-none">
       <!-- TÍTULO -->
       <h1 class="hero-title md:max-[1024px]:!text-[56px] max-[1024px]:!leading-[1.03] max-md:!text-[clamp(40px,10.7vw,48px)] max-md:!mt-4">
         Explora el norte
@@ -276,4 +277,8 @@
       </div>
     </section>
   </main>
+  <footer class="landing-legal" aria-label="Información legal">
+    <a routerLink="/privacidad">Privacidad</a>
+    <a routerLink="/terminos">Términos y condiciones</a>
+  </footer>
 </div>

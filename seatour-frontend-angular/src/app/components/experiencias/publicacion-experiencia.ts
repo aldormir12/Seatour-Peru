@@ -1,8 +1,10 @@
+import { EncabezadoMusical } from './encabezado-musical';
 import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { fechaRelativaExperiencia } from './fecha-relativa-experiencia';
 import { afterEveryRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { CarruselExperiencia } from './carrusel-experiencia';
+import { MusicaPublicacionComponent } from './musica-publicacion';
 import { MeGustaExperiencia } from './me-gusta-experiencia';
 import { ComentariosExperiencia } from './comentarios-experiencia';
 import { PublicacionExperiencia as Publicacion, MeGustaRespuesta } from '../../services/experiencias/experiencias.models';
@@ -11,7 +13,7 @@ import { ReportarExperiencia } from './reportar-experiencia';
 
 @Component({
   selector: 'app-publicacion-experiencia', standalone: true,
-  imports: [AvatarUsuario, CarruselExperiencia, MeGustaExperiencia, ComentariosExperiencia, ReportarExperiencia],
+  imports: [EncabezadoMusical, AvatarUsuario, CarruselExperiencia, MusicaPublicacionComponent, MeGustaExperiencia, ComentariosExperiencia, ReportarExperiencia],
   templateUrl: './publicacion-experiencia.html',
   styleUrls: ['./publicacion-experiencia.css', './publicacion-experiencia.responsive.scss']
 })

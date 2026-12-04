@@ -40,6 +40,7 @@ services:
       SEATOUR_IMAGENES_DIRECTORIO: /app/uploads/tours
       SEATOUR_EMBARCACIONES_IMAGENES_DIRECTORIO: /app/uploads/embarcaciones
       SEATOUR_EXPERIENCIAS_IMAGENES_DIRECTORIO: /app/uploads/experiencias
+      SEATOUR_MUSIC_DIRECTORIO: /app/uploads/music
       # Solo variables del backend; no incluir estos valores en frontend ni argumentos de build.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       SEATOUR_IA_HABILITADA: ${SEATOUR_IA_HABILITADA:-false}

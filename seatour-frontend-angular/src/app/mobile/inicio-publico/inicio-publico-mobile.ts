@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ScrollReveal } from '../../directives/scroll-reveal';
 
 @Component({
   selector: 'app-inicio-publico-mobile',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ScrollReveal],
   templateUrl: './inicio-publico-mobile.html',
   styleUrl: './inicio-publico-mobile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

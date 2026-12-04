@@ -21,7 +21,14 @@ public record TourActualizacion(
         @Size(max = 2048) String imagenUrl,
         @NotNull(message = "La ubicación es obligatoria.") ZonaMaritima zonaMaritima,
         @Pattern(regexp = "[A-Z][A-Z0-9_]{0,63}", message = "El código de actividad marítima no es válido")
-        String actividadMaritimaCodigo) {
+        String actividadMaritimaCodigo,
+        @Size(max = 4, message = "Solo se permiten cuatro imágenes adicionales")
+        java.util.List<@NotBlank @Size(max = 2048) String> imagenesAdicionales) {
+    public TourActualizacion(String nombre, String descripcion, Integer duracionMinutos, BigDecimal precioBase,
+            Boolean activo, Long categoriaId, String imagenUrl, ZonaMaritima zonaMaritima, String actividadMaritimaCodigo) {
+        this(nombre, descripcion, duracionMinutos, precioBase, activo, categoriaId, imagenUrl, zonaMaritima, actividadMaritimaCodigo, null);
+    }
+
     public TourActualizacion(String nombre, String descripcion, Integer duracionMinutos, BigDecimal precioBase,
             Boolean activo, Long categoriaId, String imagenUrl, ZonaMaritima zonaMaritima) {
         this(nombre, descripcion, duracionMinutos, precioBase, activo, categoriaId, imagenUrl, zonaMaritima, null);

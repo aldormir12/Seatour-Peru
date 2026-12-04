@@ -35,36 +35,38 @@
           @default { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h3"/></svg> }
         }
       </span>
-      <input appNumeroTarjeta [id]="identificador + '-numero'" [formControl]="numero()" type="text" inputmode="numeric" maxlength="23" autocomplete="cc-number" placeholder="0000 0000 0000 0000"
+      <input appNumeroTarjeta [id]="identificador + '-numero'" [formControl]="numero()" type="text" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="0000 0000 0000 0000"
         [class.bank-invalid]="invalido(numero())" [attr.aria-invalid]="invalido(numero())" [attr.aria-describedby]="invalido(numero()) ? identificador + '-numero-error' : null" />
     </div>
     @if (invalido(numero())) { <p class="bank-error" [id]="identificador + '-numero-error'">Revisa el número de tu tarjeta.</p> }
   </div>
   <div class="bank-field">
     <label [for]="identificador + '-titular'">Titular de la tarjeta</label>
-    <input [id]="identificador + '-titular'" [formControl]="titular()" type="text" autocomplete="cc-name" [maxlength]="limiteTitular()" placeholder="Nombre como aparece en la tarjeta"
+    <input [id]="identificador + '-titular'" [formControl]="titular()" type="text" autocomplete="off" [maxlength]="limiteTitular()" placeholder="Nombre como aparece en la tarjeta"
       [class.bank-invalid]="invalido(titular())" [attr.aria-invalid]="invalido(titular())" [attr.aria-describedby]="invalido(titular()) ? identificador + '-titular-error' : null" />
     @if (invalido(titular())) { <p class="bank-error" [id]="identificador + '-titular-error'">Revisa el nombre del titular.</p> }
   </div>
   <div class="bank-dates">
     <div class="bank-field">
       <label [for]="identificador + '-mes'">Mes</label>
-      <input [id]="identificador + '-mes'" [formControl]="mes()" type="text" inputmode="numeric" maxlength="2" autocomplete="cc-exp-month" placeholder="MM"
+      <input [id]="identificador + '-mes'" [formControl]="mes()" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="MM"
         [class.bank-invalid]="invalido(mes())" [attr.aria-invalid]="invalido(mes())" [attr.aria-describedby]="invalido(mes()) ? identificador + '-mes-error' : null" />
       @if (invalido(mes())) { <p class="bank-error" [id]="identificador + '-mes-error'">Mes de 1 a 12.</p> }
     </div>
     <div class="bank-field">
       <label [for]="identificador + '-anio'">Año</label>
-      <input [id]="identificador + '-anio'" [formControl]="anio()" type="text" inputmode="numeric" maxlength="4" autocomplete="cc-exp-year" placeholder="AAAA"
+      <input [id]="identificador + '-anio'" [formControl]="anio()" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="AAAA"
         [class.bank-invalid]="invalido(anio())" [attr.aria-invalid]="invalido(anio())" [attr.aria-describedby]="invalido(anio()) ? identificador + '-anio-error' : null" />
       @if (invalido(anio())) { <p class="bank-error" [id]="identificador + '-anio-error'">Usa cuatro dígitos.</p> }
     </div>
     <div class="bank-field">
       <label [for]="identificador + '-cvv'">CVV</label>
-      <input [id]="identificador + '-cvv'" [formControl]="cvv()" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="•••" (focus)="reverso.set(true)" (blur)="reverso.set(false)"
+      <input [id]="identificador + '-cvv'" [formControl]="cvv()" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="•••" (focus)="reverso.set(true)" (blur)="reverso.set(false)"
         [class.bank-invalid]="invalido(cvv())" [attr.aria-invalid]="invalido(cvv())" [attr.aria-describedby]="invalido(cvv()) ? identificador + '-cvv-error' : null" />
       @if (invalido(cvv())) { <p class="bank-error" [id]="identificador + '-cvv-error'">Tres o cuatro dígitos.</p> }
     </div>
   </div>
   @if (vencida() && (mes().touched || anio().touched)) { <p class="bank-error" role="alert">La tarjeta está vencida. Revisa el mes y el año.</p> }
 </div>
+
+<p class="bank-legal-links"><a href="/privacidad" target="_blank" rel="noopener noreferrer">Privacidad</a> · <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos de uso</a></p>

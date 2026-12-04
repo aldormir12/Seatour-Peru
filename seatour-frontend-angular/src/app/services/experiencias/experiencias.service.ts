@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_URL } from '../auth.service';
 import { ReservasService } from '../reservas.service';
+import { MusicaPublicacionCambio } from '../music/music.models';
 import { forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { PublicacionExperiencia, PublicacionesPagina, TourMasCompartido, EstadoPreventivoRespuesta } from './experiencias.models';
 
@@ -38,12 +39,12 @@ export class ExperienciasService {
         : throwError(() => new Error('PUBLICACION_PROPIA_NO_DISPONIBLE'));
     }));
   }
-  crear(reservaId: number, descripcion: string) {
-    return this.http.post<PublicacionExperiencia>(this.base, { reservaId, descripcion: descripcion.trim() });
+  crear(reservaId: number, descripcion: string, musica?: MusicaPublicacionCambio) {
+    return this.http.post<PublicacionExperiencia>(this.base, { reservaId, descripcion: descripcion.trim(), musica });
   }
-  editar(publicacion: PublicacionExperiencia, descripcion: string) {
+  editar(publicacion: PublicacionExperiencia, descripcion: string, musica?: MusicaPublicacionCambio) {
     return this.http.put<PublicacionExperiencia>(this.base + '/' + publicacion.id,
-      { descripcion: descripcion.trim(), version: publicacion.version });
+      { descripcion: descripcion.trim(), version: publicacion.version, musica });
   }
   eliminar(id: number) { return this.http.delete<void>(this.base + '/' + id); }
   subirFoto(id: number, archivo: File) {

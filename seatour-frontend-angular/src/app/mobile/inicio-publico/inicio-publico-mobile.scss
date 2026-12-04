@@ -5,6 +5,7 @@ $muted: #607887;
 $line: #e2eaee;
 
 :host { display: none; }
+.public-demo-note { margin: 10px 0; color: #526577; font-size: 12px; line-height: 1.6; }
 
 @media (width < 1024px) {
   :host { display: block; color: $ink; background: #fff; font-family: 'DM Sans', sans-serif; }

@@ -200,7 +200,20 @@ export const routes: Routes = [
   {
     path: '',
     component: PublicLayout,
+    title: 'SeaTour',
     children: [
+      {
+        path: 'privacidad',
+        title: 'Privacidad · SeaTour Perú',
+        data: { documento: 'privacidad' },
+        loadComponent: () => import('./components/informacion-legal/informacion-legal').then(m => m.InformacionLegal)
+      },
+      {
+        path: 'terminos',
+        title: 'Términos y condiciones · SeaTour Perú',
+        data: { documento: 'terminos' },
+        loadComponent: () => import('./components/informacion-legal/informacion-legal').then(m => m.InformacionLegal)
+      },
       {
         path: 'reserva/consulta',
         title: 'Consulta de reserva · SeaTour',
@@ -252,6 +265,7 @@ export const routes: Routes = [
 
   {
     path: 'app',
+    title: 'SeaTour',
 
     canActivate: [
       authGuard
@@ -401,6 +415,7 @@ export const routes: Routes = [
 
               {
                 path: 'tours/:id',
+                data: { entradaSeccion: true },
                 loadComponent: () =>
                   import('./components/tour-detalle/tour-detalle')
                     .then(m => m.TourDetalle)

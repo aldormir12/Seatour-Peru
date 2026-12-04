@@ -5,7 +5,7 @@
 
   <header class="tours-hero relative min-h-[460px] overflow-hidden">
     <div
-      class="absolute left-0 top-0 h-full min-h-[680px] w-full bg-cover bg-no-repeat [background-image:url('/images/dashboard/hero-cliente.png')] [background-position:center_80%]"
+      class="absolute left-0 top-0 h-full min-h-[680px] w-full bg-cover bg-no-repeat [background-image:url('/images/dashboard/hero-cliente.webp')] [background-position:center_80%]"
     ></div>
 
     <!-- Mismo overlay EXACTO del Dashboard -->
@@ -42,7 +42,7 @@
               aria-label="Buscar tours por nombre, descripción o categoría" enterkeyhint="search"
               [value]="busqueda()" (input)="buscar(busquedaMovil.value)" />
           </label>
-          <button #filtrosMoviles class="tours-mobile-filters" type="button"
+          <button #filtrosMoviles class="motion-accion tours-mobile-filters" type="button"
             [attr.aria-expanded]="filtrosMovilesAbiertos()"
             aria-controls="filtro-fecha-tours filtro-horario-tours filtro-intereses-tours"
             (click)="filtrosMovilesAbiertos.set(!filtrosMovilesAbiertos())">
@@ -69,7 +69,7 @@
 @for (categoria of categoriasDisponibles(); track categoria.id) { <option [value]="categoria.id">{{ categoria.nombre }}</option> }
 </select></span>
           </label>
-          <button class="tours-search-button bg-sky-600 hover:bg-sky-700" type="submit" [disabled]="cargando() || consultandoDisponibilidad()" [attr.aria-busy]="consultandoDisponibilidad()">
+          <button class="motion-accion tours-search-button bg-sky-600 hover:bg-sky-700" type="submit" [disabled]="cargando() || consultandoDisponibilidad()" [attr.aria-busy]="consultandoDisponibilidad()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
             Buscar experiencias
           </button>
@@ -88,12 +88,12 @@
   <!-- ================================================== -->
 
   <section
-    data-entrada-seccion
     class="mx-auto w-[min(1200px,calc(100%-64px))] pt-6 pb-12 sm:pt-7 sm:pb-14 lg:pb-16"
     aria-label="Catálogo de tours"
+    [appContenidoCarga]="cargandoResultados()"
     [attr.aria-busy]="cargandoResultados()"
   >
-    <header class="mb-5 flex items-center gap-3 sm:mb-6 sm:gap-4">
+    <header appScrollReveal class="mb-5 flex items-center gap-3 sm:mb-6 sm:gap-4">
       <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600" aria-hidden="true">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1" />
@@ -221,8 +221,8 @@
           <p role="status" class="text-sm text-slate-500">{{ errorAfinidades() }}</p>
         }
         @for (tour of toursFiltrados(); track tour.id; let indice = $index) {
-          <article [id]="'tour-' + tour.id"
-            class="flex w-full flex-col overflow-hidden rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_8px_28px_rgba(15,45,62,0.07)] transition-shadow duration-300 hover:shadow-[0_12px_34px_rgba(15,45,62,0.10)] md:min-h-[240px] md:flex-row md:items-stretch md:gap-7 lg:[&:nth-child(even)]:flex-row-reverse"
+          <article appScrollReveal [scrollRevealIndex]="indice % 3" [id]="'tour-' + tour.id"
+            class="seatour-tour-card flex w-full flex-col overflow-hidden rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_8px_28px_rgba(15,45,62,0.07)] md:min-h-[240px] md:flex-row md:items-stretch md:gap-7 lg:[&:nth-child(even)]:flex-row-reverse"
           >
             <!-- ================================================== -->
             <!-- IMAGEN -->
@@ -238,7 +238,7 @@
                     [alt]="tour.nombre"
                     loading="lazy"
                     (error)="imagenFallida(tour.id)"
-                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    class="seatour-tour-photo h-full w-full object-cover"
                   />
                 } @else {
                   <div
@@ -424,7 +424,7 @@
                   type="button"
                   (click)="abrirTour(tour)"
                   [attr.aria-label]="'Ver experiencia: ' + tour.nombre"
-                  class="group mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full border-0 bg-sky-600 hover:bg-sky-700 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(8,45,65,0.16)] outline-none transition hover:-translate-y-0.5 hover:shadow-[0_9px_22px_rgba(8,45,65,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  class="seatour-tour-action mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-full border-0 bg-sky-600 hover:bg-sky-700 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(8,45,65,0.16)] outline-none hover:shadow-[0_9px_22px_rgba(8,45,65,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                 >
                   <span> Ver experiencia </span>
 
@@ -432,7 +432,7 @@
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    class="seatour-tour-arrow h-3.5 w-3.5"
                     aria-hidden="true"
                   >
                     <path
@@ -452,4 +452,4 @@
   </section>
 </main>
 
-<app-recomendaciones #detalleTour [soloDetalle]="true" />
+<app-recomendaciones #detalleTour [soloDetalle]="true" [mostrarGaleriaTour]="true" />

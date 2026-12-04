@@ -3,6 +3,8 @@
 .vscode
 node_modules
 dist
+local-media
+**/*.[mM][pP]3
 .env
 .env.*
 *.log

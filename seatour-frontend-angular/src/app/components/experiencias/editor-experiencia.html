@@ -2,7 +2,7 @@
   #dialogo
   (cancel)="cancelarDialogo($event)"
   aria-labelledby="titulo-editor-experiencia"
-  class="fixed inset-0 m-auto h-auto max-h-[94dvh] w-[calc(100%-24px)] max-w-[920px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_28px_90px_rgba(15,23,42,0.28)] backdrop:bg-slate-950/65 backdrop:backdrop-blur-[5px]"
+  class="editor-social-modal fixed inset-0 m-auto h-auto max-h-[94dvh] w-[calc(100%-24px)] max-w-[920px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-0 text-slate-900 shadow-[0_28px_90px_rgba(15,23,42,0.28)] backdrop:bg-slate-950/65 backdrop:backdrop-blur-[5px]"
 >
   @if (avisoContenido(); as aviso) {
     <div class="absolute right-3 top-3 z-50 flex w-[calc(100%-24px)] max-w-sm items-start gap-3 rounded-xl border border-amber-100 bg-white p-4 text-sm leading-5 text-slate-700 shadow-xl" role="alert" aria-atomic="true">
@@ -50,7 +50,7 @@
     </header>
 
     <!-- CUERPO DESPLAZABLE -->
-    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div class="editor-cuerpo min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <fieldset class="min-w-0 border-0 p-0" [disabled]="guardando()">
       @if (error()) {
         <div
@@ -78,7 +78,7 @@
       <div class="grid min-h-0 grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <!-- IZQUIERDA: FOTOGRAFÍAS -->
         <section
-          class="flex min-h-[320px] flex-col bg-[#F1F5F9] md:min-h-[490px] md:border-r md:border-slate-200"
+          class="editor-fotos flex min-h-[320px] flex-col bg-[#F1F5F9] md:min-h-[490px] md:border-r md:border-slate-200"
           aria-label="Fotografías de la publicación"
         >
           <!-- BARRA DE FOTOS -->
@@ -109,8 +109,62 @@
             </span>
           </div>
 
+          @if (galeriaEscritorio()) {
+            <div class="editor-galeria">
+              <div class="editor-foto-principal" role="group" aria-label="Vista principal de fotografías">
+                @if (fotoActiva(); as principal) {
+                  @for (foto of fotosGaleria(); track foto.clave; let i = $index) {
+                    @if (foto.url) {
+                      <img class="editor-foto-imagen" [class.editor-foto-activa]="foto.clave === principal.clave" [attr.aria-hidden]="foto.clave !== principal.clave" [src]="foto.url" [alt]="'Fotografía ' + (i + 1) + ' de ' + fotosGaleria().length" decoding="async" />
+                    } @else if (foto.clave === principal.clave) {
+                      <p class="editor-foto-reservada">Fotografía disponible tras su publicación.</p>
+                    }
+                  }
+                  @if (fotosGaleria().length > 1) {
+                    <button type="button" class="editor-foto-flecha editor-foto-anterior" aria-label="Fotografía anterior"
+                      (click)="navegarFotos(-1)" [disabled]="guardando() || indiceFotoActiva() === 0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                    </button>
+                    <button type="button" class="editor-foto-flecha editor-foto-siguiente" aria-label="Fotografía siguiente"
+                      (click)="navegarFotos(1)" [disabled]="guardando() || indiceFotoActiva() === fotosGaleria().length - 1">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+                    </button>
+                  }
+                  <span class="editor-foto-contador" aria-live="polite" aria-atomic="true">{{ indiceFotoActiva() + 1 }} / {{ fotosGaleria().length }}</span>
+                } @else {
+                  <div class="editor-galeria-vacia">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m3 17 5-5 4 4 4-6 5 7" /></svg>
+                    <strong>Revive ese momento</strong>
+                    <p>Añade las fotografías que cuenten la historia de tu viaje.</p>
+                  </div>
+                }
+              </div>
+              <div class="editor-miniaturas" role="group" aria-label="Fotografías seleccionadas">
+                @for (foto of fotosGaleria(); track foto.clave; let i = $index) {
+                  <div class="editor-miniatura-contenedor">
+                    <button type="button" class="editor-miniatura" [class.editor-miniatura-activa]="fotoActiva()?.clave === foto.clave"
+                      [attr.aria-pressed]="fotoActiva()?.clave === foto.clave" [attr.aria-label]="'Mostrar fotografía ' + (i + 1)"
+                      (click)="seleccionarFotoGaleria(foto.clave)" [disabled]="guardando()">
+                      @if (foto.url) { <img [src]="foto.url" alt="" /> }
+                      @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m3 17 5-5 4 4 4-6 5 7" /></svg> }
+                    </button>
+                    <button type="button" class="editor-miniatura-eliminar" [attr.aria-label]="'Eliminar fotografía ' + (i + 1)"
+                      (click)="quitarFotoGaleria(foto)" [disabled]="guardando()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                    </button>
+                  </div>
+                }
+                @if (cuposFotos() > 0) {
+                  <button type="button" class="editor-miniatura editor-miniatura-agregar" aria-label="Añadir fotografías" (click)="archivoFotos.click()" [disabled]="guardando()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
           <!-- SIN FOTOGRAFÍAS -->
-          @if (fotografias().length === 0 && pendientes().length === 0) {
+          @if (!galeriaEscritorio() && fotografias().length === 0 && pendientes().length === 0) {
             <div class="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
               <div
                 class="flex h-[88px] w-[88px] items-center justify-center rounded-[24px] bg-white text-sky-600 shadow-[0_8px_30px_rgba(15,23,42,0.05)]"
@@ -160,7 +214,7 @@
           }
 
           <!-- FOTOGRAFÍAS SELECCIONADAS -->
-          @if (fotografias().length > 0 || pendientes().length > 0) {
+          @if (!galeriaEscritorio() && (fotografias().length > 0 || pendientes().length > 0)) {
             <div class="flex-1 space-y-4 px-4 pb-5 sm:px-5">
               <div class="grid grid-cols-2 gap-3">
                 <!-- FOTOGRAFÍAS GUARDADAS -->
@@ -232,7 +286,7 @@
           }
 
           <!-- AÑADIR MÁS FOTOS -->
-          @if (cuposFotos() > 0 && (fotografias().length > 0 || pendientes().length > 0)) {
+          @if (!galeriaEscritorio() && cuposFotos() > 0 && (fotografias().length > 0 || pendientes().length > 0)) {
             <div class="px-5 pb-5">
               <label
                 for="fotos-experiencia"
@@ -258,6 +312,7 @@
 
           <!-- INPUT COMPARTIDO -->
           <input
+            #archivoFotos
             id="fotos-experiencia"
             type="file"
             accept="image/jpeg,image/png"
@@ -273,9 +328,23 @@
         </section>
 
         <!-- DERECHA: HISTORIA Y RESERVA -->
-        <section class="flex min-w-0 flex-col px-5 py-6 sm:px-6">
+        <section class="editor-historia flex min-w-0 flex-col px-5 py-6 sm:px-6">
+          @if (galeriaEscritorio()) {
+            @if (permisos.usuario(); as usuario) {
+              <div class="editor-autor">
+                <app-avatar-usuario [usuarioId]="usuario.id" [nombre]="usuario.nombre" [tamano]="40" />
+                <div class="editor-autor-datos">
+                  <strong>{{ usuario.nombre }}</strong>
+                  @if (experienciaVinculada()) {
+                    <span class="editor-verificada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>Experiencia verificada</span>
+                  }
+                </div>
+              </div>
+            }
+          }
           <!-- EXPERIENCIA VINCULADA -->
-          <div>
+          <div class="editor-viaje">
+            @if (!galeriaEscritorio()) {
             <div class="mb-4 flex items-center gap-2">
               <span
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"
@@ -301,12 +370,13 @@
               </div>
             </div>
 
+            }
             @if (!esEdicion()) {
               <label
                 for="reserva-experiencia"
-                class="mb-2 block text-xs font-semibold text-slate-600"
+                class="editor-viaje-etiqueta mb-2 block text-xs font-semibold text-slate-600"
               >
-                Selecciona tu viaje
+                {{ galeriaEscritorio() ? 'Excursión vinculada' : 'Selecciona tu viaje' }}
               </label>
 
               <div class="relative">
@@ -339,7 +409,8 @@
                 </svg>
               </div>
             } @else {
-              <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3">
+              @if (galeriaEscritorio()) { <p class="editor-viaje-etiqueta">Excursión vinculada</p> }
+              <div class="editor-excursion-guardada rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3">
                 <p class="text-sm font-semibold text-slate-800">
                   {{ publicacion()?.tourNombre }}
                 </p>
@@ -348,13 +419,13 @@
             }
           </div>
 
-          <div class="my-6 h-px bg-slate-100"></div>
+          <div class="editor-separador my-6 h-px bg-slate-100"></div>
 
           <!-- DESCRIPCIÓN -->
-          <div class="flex min-h-[220px] flex-1 flex-col">
+          <div class="editor-escritura flex min-h-[220px] flex-1 flex-col">
             <label
               for="descripcion-experiencia"
-              class="mb-3 block text-sm font-semibold text-slate-900"
+              class="editor-escritura-etiqueta mb-3 block text-sm font-semibold text-slate-900"
             >
               ¿Qué te gustaría contar?
             </label>
@@ -364,6 +435,7 @@
               #campoDescripcion
               name="descripcion"
               [(ngModel)]="descripcion"
+              (input)="ajustarDescripcion()"
               [disabled]="guardando()"
               maxlength="1000"
               rows="8"
@@ -383,8 +455,11 @@
             </div>
           </div>
 
+          @if (abierto()) {
+            <app-selector-musica class="editor-musica" [class.editor-musica-elegida]="!!musica()" [compacto]="galeriaEscritorio()" [seleccion]="musica()" (seleccionada)="musica.set($event)" />
+          }
           <!-- NOTA -->
-          <div class="mt-5 flex items-start gap-2 rounded-xl bg-sky-50/70 px-3 py-3">
+          <div class="editor-nota mt-5 flex items-start gap-2 rounded-xl bg-sky-50/70 px-3 py-3">
             <svg
               class="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
               viewBox="0 0 24 24"
@@ -418,7 +493,7 @@
           type="button"
           (click)="cerrar()"
           [disabled]="guardando()"
-          class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40"
+          class="editor-accion-secundaria rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40"
         >
           Cancelar
         </button>
@@ -427,7 +502,7 @@
           type="button"
           (click)="guardar()"
           [disabled]="guardando() || !descripcion.trim() || (!esEdicion() && !reservaId)"
-          class="inline-flex min-w-[130px] items-center justify-center gap-2 rounded-xl bg-[#0877C6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0669AE] disabled:cursor-not-allowed disabled:bg-slate-300"
+          class="editor-accion-principal inline-flex min-w-[130px] items-center justify-center gap-2 rounded-xl bg-[#0877C6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0669AE] disabled:cursor-not-allowed disabled:bg-slate-300"
         >
           @if (guardando()) {
             Guardando…

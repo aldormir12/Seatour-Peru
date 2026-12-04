@@ -1,4 +1,5 @@
 import { ExperienciasTourService } from './experiencias-tour.service';
+import { IndicadorSeleccion } from '../../directives/indicador-seleccion';
 import { Tours } from '../../services/tours';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +20,7 @@ import { LateralExperiencias } from './lateral-experiencias';
 import { MiActividadExperiencias } from './mi-actividad-experiencias';
 
 @Component({
-  selector: 'app-experiencias-feed', standalone: true, imports: [EditorExperiencia, PublicacionExperiencia, ExperienciaDetalle, RouterLink, AvatarUsuario, LateralExperiencias, MiActividadExperiencias, ProgresoPublicacion],
+  selector: 'app-experiencias-feed', standalone: true, imports: [IndicadorSeleccion, EditorExperiencia, PublicacionExperiencia, ExperienciaDetalle, RouterLink, AvatarUsuario, LateralExperiencias, MiActividadExperiencias, ProgresoPublicacion],
   templateUrl: './experiencias-feed.html',
   styleUrls: ['./experiencias-feed.css', './experiencias-feed.responsive.scss']
 })

@@ -20,3 +20,19 @@
 .campo-comentario::-webkit-scrollbar { display: none; }
 
 :host-context(.respuestas-comentario) .comentarios-desplazables { overflow: visible; padding: 8px 0; }
+
+/* Opacity does not move the reader's anchor or reanimate existing tracked rows. */
+.comentario-entrada { animation: comentario-aparecer 180ms ease-out; }
+.respuestas-entrada { animation: respuestas-abrir 180ms ease-out; }
+.respuestas-salida { animation: respuestas-cerrar 150ms ease-in; pointer-events: none; }
+@keyframes comentario-aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes respuestas-abrir { from { opacity: 0; translate: 0 -3px; } to { opacity: 1; translate: none; } }
+@keyframes respuestas-cerrar { from { opacity: 1; translate: none; } to { opacity: 0; translate: 0 -3px; } }
+button { transition: scale 170ms ease-out, color 170ms ease, background-color 170ms ease; }
+button:active:not(:disabled) { scale: .96; }
+button svg { transition: transform 170ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .comentario-entrada, .respuestas-entrada, .respuestas-salida { animation: none; }
+  button, button svg { transition: none; }
+  button:active:not(:disabled) { scale: 1; }
+}

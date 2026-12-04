@@ -5,11 +5,16 @@ import { PreferenciasService } from '../../../services/preferencias.service';
 import { cantidadPasajero, cambiarComposicionPasajeros } from '../../../services/composicion-pasajeros';
 import { validarLuhn } from './pago-validadores';
 import { ReservaPlanComponent } from './reserva-plan';
+import { CacheGaleria } from './cache-galeria';
+import { ScrollReveal } from '../../../directives/scroll-reveal';
+import { ContenidoCarga } from '../../../directives/contenido-carga';
+import { FotoGaleria } from './foto-galeria';
 import { ResenasTour } from '../../resenas/resenas-tour';
 import { UbicacionTour } from '../../ubicacion-tour/ubicacion-tour';
 import { OPCIONES_ZONAS } from '../zonas-maritimas';
 import {
   Component,
+  computed,
   effect,
   untracked,
   DestroyRef,
@@ -49,6 +54,7 @@ import {
 } from '@angular/core/rxjs-interop';
 
 import {
+  Observable,
   Subscription,
   TimeoutError,
   catchError,
@@ -94,7 +100,7 @@ import {
   PagosService
 } from '../../../services/pagos.service';
 
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../services/toast.service';
 import { errorCheckoutHttp, mensajeCheckout } from './checkout-mensajes';
 
@@ -111,6 +117,7 @@ interface TourDestacadoConSalida {
   activo: boolean;
   categoriaId: number;
   imagenUrl: string | null;
+  imagenesAdicionales?: string[];
 
   categoria?: {
     id: number;
@@ -128,7 +135,7 @@ interface TourDestacadoConSalida {
   selector: 'app-recomendaciones',
   standalone: true,
 
-  imports: [PagoYape, TarjetaBancaria, ReservaPlanComponent, ResenasTour, UbicacionTour,
+  imports: [ContenidoCarga, FotoGaleria, ScrollReveal, PagoYape, TarjetaBancaria, ReservaPlanComponent, ResenasTour, UbicacionTour,
     MejorOpcionHoyComponent,
     RouterLink,
     PronosticoMarino,
@@ -144,6 +151,58 @@ export class RecomendacionesComponent {
 
   @Input() soloDetalle = false;
   @Input() modoConsulta = false;
+  @Input() mostrarGaleriaTour = false;
+  readonly indiceFotoTour = signal(0);
+  readonly errorFotoTour = signal(false);
+  readonly galeriaTour = computed(() => {
+    const tour = this.tourSeleccionado();
+    return [...new Set([tour?.imagenUrl, ...(tour?.imagenesAdicionales ?? [])]
+      .filter((url): url is string => !!url))];
+  });
+  private readonly fotoTourCargada = signal<string | null>(null);
+  private readonly cacheFotosTour = new CacheGaleria();
+  private cargaFotoTour = 0;
+  private sesionFotosTour = 0;
+  private readonly httpImagenes = inject(HttpClient);
+  readonly fotoDetalleTour = computed(() => this.mostrarGaleriaTour
+    ? this.fotoTourCargada() : this.tourSeleccionado()?.imagenUrl);
+
+  seleccionarFotoTour(indice: number): void {
+    const url = this.galeriaTour()[indice];
+    if (!url) return;
+    this.indiceFotoTour.set(indice);
+    this.errorFotoTour.set(false);
+    const carga = ++this.cargaFotoTour;
+    const sesion = this.sesionFotosTour;
+    this.cacheFotosTour.cargar(this.toursService.urlImagen(url), this.descargaFotoTour(url)).subscribe({
+      next: foto => {
+        if (sesion !== this.sesionFotosTour) return;
+        if (carga === this.cargaFotoTour) this.fotoTourCargada.set(foto);
+        if (indice === 0) {
+          this.galeriaTour().slice(1).forEach(adicional => this.cacheFotosTour.precargar(
+            this.toursService.urlImagen(adicional), this.descargaFotoTour(adicional)));
+        }
+      },
+      error: () => {
+        if (carga === this.cargaFotoTour && !this.fotoTourCargada()) this.errorFotoTour.set(true);
+      }
+    });
+  }
+
+  private descargaFotoTour(url: string): (() => Observable<Blob>) | undefined {
+    // Las URL externas anteriores conservan su carga nativa, sin exigir CORS.
+    return url.startsWith('/api/tours/imagenes/')
+      ? () => this.httpImagenes.get(this.toursService.urlImagen(url), { responseType: 'blob' })
+      : undefined;
+  }
+
+  private limpiarFotosTour(): void {
+    ++this.sesionFotosTour;
+    ++this.cargaFotoTour;
+    this.cacheFotosTour.limpiar();
+    this.fotoTourCargada.set(null);
+  }
+
   readonly detalleCerrado = output<void>();
   readonly pagoReservaActualizada = output<Reserva>();
   readonly errorRecuperacionPago = output<string>();
@@ -775,6 +834,41 @@ private consultaPlanDia?: Subscription;
   readonly imagenEmbarcacionFallida =
     signal(false);
 
+  readonly galeriaEmbarcacion = signal<string[]>([]);
+  readonly indiceImagenEmbarcacion = signal(0);
+  private consultaEmbarcacion = 0;
+  private cargaFotoEmbarcacion = 0;
+  private readonly fotosEmbarcacion = new CacheGaleria();
+  private readonly liberarFotos = this.destroyRef.onDestroy(() => {
+    this.limpiarImagenEmbarcacion();
+    this.limpiarFotosTour();
+  });
+  private focoAnteriorEmbarcacion: HTMLElement | null = null;
+
+  seleccionarImagenEmbarcacion(indice: number): void {
+    const url = this.galeriaEmbarcacion()[indice];
+    if (!url) return;
+    this.indiceImagenEmbarcacion.set(indice);
+    this.imagenEmbarcacionFallida.set(false);
+    const carga = ++this.cargaFotoEmbarcacion;
+    const consulta = this.consultaEmbarcacion;
+    this.fotosEmbarcacion.cargar(url, () => this.embarcacionesService.obtenerImagen(url)).subscribe({
+      next: local => {
+        if (consulta !== this.consultaEmbarcacion || !this.fichaEmbarcacionAbierta()) return;
+        if (carga === this.cargaFotoEmbarcacion) this.imagenEmbarcacion.set(local);
+        if (indice === 0) {
+          this.galeriaEmbarcacion().slice(1).forEach(adicional => this.fotosEmbarcacion.precargar(
+            adicional, () => this.embarcacionesService.obtenerImagen(adicional)));
+        }
+      },
+      error: () => {
+        if (carga === this.cargaFotoEmbarcacion && this.fichaEmbarcacionAbierta()
+            && !this.imagenEmbarcacion()) this.imagenEmbarcacionFallida.set(true);
+      }
+    });
+  }
+
+
 
   // =========================================================
   // INIT
@@ -1135,10 +1229,13 @@ ringOffset(score: number): number {
   abrirDetalle(
     tour: TourDestacadoConSalida
   ): void {
-
+    this.limpiarFotosTour();
+    this.indiceFotoTour.set(0);
+    this.errorFotoTour.set(false);
     this.tourSeleccionado.set(
       tour
     );
+    if (this.mostrarGaleriaTour) this.seleccionarFotoTour(0);
 
     this.salidaSeleccionada.set(
       null
@@ -1278,6 +1375,8 @@ ringOffset(score: number): number {
     if (this.procesandoPago()) {
       return;
     }
+
+    this.limpiarFotosTour();
 
     this.modalAbierto.set(
       false
@@ -1803,7 +1902,10 @@ ringOffset(score: number): number {
   ): void {
 
     event?.stopPropagation();
-
+    const consulta = ++this.consultaEmbarcacion;
+    this.focoAnteriorEmbarcacion = (event?.currentTarget as HTMLElement | null) ?? null;
+    this.galeriaEmbarcacion.set([]);
+    this.indiceImagenEmbarcacion.set(0);
     this.limpiarImagenEmbarcacion();
 
     this.embarcacion.set(
@@ -1838,6 +1940,7 @@ ringOffset(score: number): number {
       .subscribe({
 
         next: embarcacion => {
+          if (consulta !== this.consultaEmbarcacion || !this.fichaEmbarcacionAbierta()) return;
 
           this.embarcacion.set(
             embarcacion
@@ -1847,17 +1950,14 @@ ringOffset(score: number): number {
             false
           );
 
-          if (
-            embarcacion.imagenUrl
-          ) {
-
-            this.cargarImagenEmbarcacion(
-              embarcacion.imagenUrl
-            );
-          }
+          this.galeriaEmbarcacion.set([...new Set([
+            embarcacion.imagenUrl, ...(embarcacion.imagenesAdicionales ?? [])
+          ].filter((url): url is string => !!url))]);
+          this.seleccionarImagenEmbarcacion(0);
         },
 
         error: () => {
+          if (consulta !== this.consultaEmbarcacion || !this.fichaEmbarcacionAbierta()) return;
 
           this.errorEmbarcacion.set(
             'No pudimos cargar la información de esta embarcación.'
@@ -1872,44 +1972,12 @@ ringOffset(score: number): number {
   }
 
 
-  private cargarImagenEmbarcacion(
-    imagenUrl: string
-  ): void {
-
-    this.embarcacionesService
-      .obtenerImagen(
-        imagenUrl
-      )
-      .pipe(
-        takeUntilDestroyed(
-          this.destroyRef
-        )
-      )
-      .subscribe({
-
-        next: blob => {
-
-          this.limpiarImagenEmbarcacion();
-
-          this.imagenEmbarcacion.set(
-            URL.createObjectURL(
-              blob
-            )
-          );
-        },
-
-        error: () => {
-
-          this.imagenEmbarcacionFallida.set(
-            true
-          );
-        }
-
-      });
-  }
-
-
   cerrarFichaEmbarcacion(): void {
+    ++this.consultaEmbarcacion;
+    this.galeriaEmbarcacion.set([]);
+    this.indiceImagenEmbarcacion.set(0);
+    this.focoAnteriorEmbarcacion?.focus();
+    this.focoAnteriorEmbarcacion = null;
 
     this.fichaEmbarcacionAbierta.set(
       false
@@ -1936,20 +2004,9 @@ ringOffset(score: number): number {
 
 
   private limpiarImagenEmbarcacion(): void {
-
-    const actual =
-      this.imagenEmbarcacion();
-
-    if (actual) {
-
-      URL.revokeObjectURL(
-        actual
-      );
-    }
-
-    this.imagenEmbarcacion.set(
-      null
-    );
+    ++this.cargaFotoEmbarcacion;
+    this.fotosEmbarcacion.limpiar();
+    this.imagenEmbarcacion.set(null);
   }
 
 
@@ -2084,8 +2141,10 @@ ringOffset(score: number): number {
 
   @HostListener('document:keydown', ['$event'])
   mantenerFocoConsulta(evento: KeyboardEvent): void {
-    if (!this.modoConsulta || !this.modalAbierto() || evento.key !== 'Tab') return;
-    const dialogo = this.host.nativeElement.querySelector<HTMLElement>('[data-consulta-tour]');
+    if (evento.key !== 'Tab') return;
+    if (!this.fichaEmbarcacionAbierta() && (!this.modoConsulta || !this.modalAbierto())) return;
+    const dialogo = this.host.nativeElement.querySelector<HTMLElement>(
+      this.fichaEmbarcacionAbierta() ? '[data-ficha-embarcacion]' : '[data-consulta-tour]');
     if (!dialogo) return;
     const elementos = Array.from(dialogo.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]'))
       .filter(elemento => elemento.getClientRects().length > 0);
@@ -2093,7 +2152,7 @@ ringOffset(score: number): number {
     const ultimo = elementos[elementos.length - 1];
     if (!primero) { evento.preventDefault(); return; }
     const actual = dialogo.ownerDocument.activeElement;
-    if (evento.shiftKey && (actual === primero || actual === dialogo)) {
+    if (evento.shiftKey && (actual === primero || actual === dialogo || !dialogo.contains(actual))) {
       evento.preventDefault(); ultimo.focus();
     } else if (!evento.shiftKey && (actual === ultimo || !dialogo.contains(actual))) {
       evento.preventDefault(); primero.focus();

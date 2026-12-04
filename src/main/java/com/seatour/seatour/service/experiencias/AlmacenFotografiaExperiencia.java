@@ -33,11 +33,15 @@ public class AlmacenFotografiaExperiencia {
         return url.substring(url.lastIndexOf('/') + 1);
     }
     public Resource leer(String archivo) { return imagenes.leer(archivo); }
+    public Resource leerWeb(String archivo) { return imagenes.leerWeb(archivo); }
     public void eliminarSinFallar(String archivo) {
         if (archivo == null || !archivo.matches("[a-f0-9-]{36}\\.(jpg|png)")) return;
         try {
             Path destino = directorio.resolve(archivo).normalize();
-            if (destino.startsWith(directorio)) Files.deleteIfExists(destino);
+            if (destino.startsWith(directorio)) {
+                Files.deleteIfExists(destino);
+                com.seatour.seatour.service.OptimizadorImagenWeb.eliminar(destino);
+            }
         } catch (IOException error) {
             log.warn("No se pudo limpiar una fotografía de Experiencias: {}", archivo, error);
         }

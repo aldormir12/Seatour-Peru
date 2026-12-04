@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { ScrollReveal } from '../../../directives/scroll-reveal';
 import {
   ClienteLiveSalidasService,
   LiveSalida
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-live-resumen',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ScrollReveal],
   templateUrl: './live-resumen.html'
 })
 export class LiveResumen implements OnInit, OnDestroy {

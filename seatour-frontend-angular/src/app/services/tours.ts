@@ -28,6 +28,7 @@ export interface Tour {
   activo: boolean;
   categoriaId: number;
   imagenUrl: string | null;
+  imagenesAdicionales?: string[];
 }
 
 export interface TourDestacado extends Tour {
@@ -44,6 +45,7 @@ export interface TourCreacion {
   activo: boolean;
   categoriaId: number;
   imagenUrl: string | null;
+  imagenesAdicionales?: string[];
 }
 
 export interface TourActualizacion {
@@ -56,6 +58,7 @@ export interface TourActualizacion {
   activo: boolean;
   categoriaId: number;
   imagenUrl: string | null;
+  imagenesAdicionales?: string[];
 }
 
 @Injectable({

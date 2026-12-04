@@ -1,13 +1,13 @@
 <div class="flex min-w-0 flex-col gap-1">
   <div class="flex items-center gap-2">
-    <button
+    <button #botonMeGusta
       type="button"
       (click)="alternar()"
       [disabled]="ocupado()"
       [attr.aria-label]="estado() === true ? 'Quitar me gusta' : 'Dar me gusta'"
       [attr.aria-pressed]="estado() === true"
       [title]="estado() === true ? 'Quitar me gusta' : 'Dar me gusta'"
-      class="group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-700 transition-all duration-200 hover:bg-slate-100 hover:text-rose-500 active:scale-75 disabled:cursor-wait disabled:opacity-60"
+      class="motion-accion group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-rose-500 disabled:cursor-wait disabled:opacity-60"
     >
       @if (ocupado()) {
         <svg
@@ -26,7 +26,7 @@
         </svg>
       } @else {
         <svg
-          class="h-[23px] w-[23px] transition-transform duration-200 group-hover:scale-110"
+          class="corazon-icono h-[23px] w-[23px]" [class.corazon-confirmado]="celebrar()"
           [class.fill-rose-500]="estado() === true"
           [class.text-rose-500]="estado() === true"
           viewBox="0 0 24 24"

@@ -1,0 +1,37 @@
+/* Explicit opt-in: no selectors reach payment, social or music controls. */
+.cliente-microinteracciones .seatour-tour-card {
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease, border-color 260ms ease;
+}
+.cliente-microinteracciones .seatour-tour-photo {
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 500ms cubic-bezier(.22, 1, .36, 1);
+}
+.cliente-microinteracciones .seatour-tour-arrow {
+  transform: none;
+  translate: none;
+  transition: transform 180ms ease-out;
+}
+.cliente-microinteracciones .seatour-tour-action {
+  scale: 1;
+  transition: scale 170ms ease-out, background-color 180ms ease, box-shadow 180ms ease !important;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cliente-microinteracciones .seatour-tour-card:hover {
+    transform: translateY(-3px);
+    border-color: #c4dbe9;
+    box-shadow: 0 12px 30px rgb(15 45 62 / 12%);
+  }
+  .cliente-microinteracciones .seatour-tour-card:hover .seatour-tour-photo { transform: scale(1.06); }
+  .cliente-microinteracciones .seatour-tour-action:is(:hover, :focus-visible) .seatour-tour-arrow { transform: translateX(3px); }
+}
+.cliente-microinteracciones .seatour-tour-action:active:not(:disabled) { scale: .96; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cliente-microinteracciones .seatour-tour-card,
+  .cliente-microinteracciones .seatour-tour-photo,
+  .cliente-microinteracciones .seatour-tour-arrow,
+  .cliente-microinteracciones .seatour-tour-action { transition: none !important; }
+  .cliente-microinteracciones .seatour-tour-card:hover,
+  .cliente-microinteracciones .seatour-tour-photo,
+  .cliente-microinteracciones .seatour-tour-action:active:not(:disabled) { transform: none; scale: 1; }
+}

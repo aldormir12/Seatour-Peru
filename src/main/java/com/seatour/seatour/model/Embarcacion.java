@@ -39,6 +39,19 @@ public class Embarcacion {
     @Column(name = "imagen_url", length = 2048)
     private String imagenUrl;
 
+    @ElementCollection
+    @CollectionTable(name = "embarcacion_imagenes_adicionales", joinColumns = @JoinColumn(name = "embarcacion_id"))
+    @OrderColumn(name = "orden")
+    @Column(name = "imagen_url", nullable = false, length = 2048)
+    private java.util.List<String> imagenesAdicionales = new java.util.ArrayList<>();
+
+    public java.util.List<String> getImagenesAdicionales() { return imagenesAdicionales; }
+    public void setImagenesAdicionales(java.util.List<String> urls) {
+        var copia = new java.util.ArrayList<>(urls);
+        imagenesAdicionales.clear();
+        imagenesAdicionales.addAll(copia);
+    }
+
     public String getTipo() { return tipo; }
     public void setTipo(String tipo) { this.tipo = tipo; }
     public Boolean getActivo() {

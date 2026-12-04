@@ -62,6 +62,15 @@ export class IntelligenceOnboarding
   readonly personalizando =
     signal(false);
 
+  // Only saving is observable here; these are waiting messages, not simulated stages.
+  readonly mensajesPersonalizacion = [
+    'Guardando tus preferencias…',
+    'Tus intereses nos ayudarán a encontrar experiencias para ti…',
+    'Pronto podrás explorar destinos que te encantarán…',
+    'Tus próximas aventuras empiezan con tus preferencias…'
+  ];
+  readonly mensajePersonalizacion = signal(0);
+
   readonly paso =
     signal(1);
 
@@ -161,6 +170,14 @@ export class IntelligenceOnboarding
 
   constructor() {
     const document = inject(DOCUMENT);
+    effect(onCleanup => {
+      if (!this.personalizando()) return;
+      this.mensajePersonalizacion.set(0);
+      // Change copy only during a real pending request; never hold completion for it.
+      const mensajes = this.mensajesPersonalizacion.slice(1).map((_, indice) =>
+        setTimeout(() => this.mensajePersonalizacion.set(indice + 1), (indice + 1) * 4500));
+      onCleanup(() => mensajes.forEach(mensaje => clearTimeout(mensaje)));
+    });
     effect(onCleanup => {
       if (!this.visible()) return;
 
@@ -468,6 +485,7 @@ export class IntelligenceOnboarding
 
 
     this.guardando.set(true);
+    this.personalizando.set(true);
 
 
     this.preferenciasService
@@ -478,31 +496,16 @@ export class IntelligenceOnboarding
 
           this.guardando.set(false);
 
-          this.personalizando.set(
-            true
-          );
-
-
-          window.setTimeout(
-            () => {
-
-              this.personalizando.set(
-                false
-              );
-
-              this.visible.set(
-                false
-              );
-
-            },
-            1800
-          );
+          this.personalizando.set(false);
+          this.visible.set(false);
+          this.toast.success('¡Todo listo para comenzar!');
         },
 
 
         error: error => {
 
           this.guardando.set(false);
+          this.personalizando.set(false);
 
           this.toast.error(
             this.mensajeError(

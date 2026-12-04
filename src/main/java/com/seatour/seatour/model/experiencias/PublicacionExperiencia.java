@@ -16,6 +16,11 @@ public class PublicacionExperiencia {
     @NotBlank @Size(max = 1000)
     @Column(nullable = false, length = 1000)
     private String descripcion;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "music_cancion_id", foreignKey = @ForeignKey(name = "fk_publicacion_music"))
+    private com.seatour.seatour.model.music.Cancion cancionMusic;
+    @Column(name = "music_inicio_segundo")
+    private Integer inicioMusicaSegundo;
     @Column(nullable = false, updatable = false)
     private Instant creadaEn;
     @Column(nullable = false)
@@ -65,6 +70,13 @@ public class PublicacionExperiencia {
     public EstadoPublicacionIA getEstadoPublicacionIA() { return estadoPublicacionIA; }
     public boolean isRetenidaIA() { return estadoPublicacionIA != EstadoPublicacionIA.PUBLICADO; }
     public Long getId() { return id; }
+    public com.seatour.seatour.model.music.Cancion getCancionMusic() { return cancionMusic; }
+    public Integer getInicioMusicaSegundo() { return inicioMusicaSegundo; }
+    public void cambiarMusica(com.seatour.seatour.model.music.Cancion cancion, Integer inicio) {
+        cancionMusic = cancion;
+        inicioMusicaSegundo = inicio;
+        actualizadaEn = Instant.now();
+    }
     public Reserva getReserva() { return reserva; }
     public String getDescripcion() { return descripcion; }
     public Instant getCreadaEn() { return creadaEn; }

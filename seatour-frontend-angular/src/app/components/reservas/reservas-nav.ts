@@ -31,6 +31,7 @@ interface NavLink {
     '[class.nav-solido]': "variante() === 'solido'",
     '[class.cabecera-externa]': 'cabeceraExternaActiva()',
     '[class.navegacion-cliente]': "auth.usuario()?.rol === 'CLIENTE'",
+    '[class.motion-nav]': "!auth.usuario() || auth.usuario()?.rol === 'CLIENTE'",
     '[class.menu-cliente-abierto]': 'menuClienteAbierto()',
     '[style.--notificaciones-externas-top.px]': 'cabeceraExternaActiva() ? posicionPanelExterno() : null'
   },
@@ -104,6 +105,7 @@ interface NavLink {
           ) {
 
             <a
+              [class.motion-enlace]="!auth.usuario() || auth.usuario()?.rol === 'CLIENTE'"
               [routerLink]="link.route"
               routerLinkActive="active-link"
               [routerLinkActiveOptions]="{

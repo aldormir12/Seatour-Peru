@@ -11,6 +11,7 @@ import { ComentariosLive } from '../../services/comentarios-live';
 })
 export class LiveChat {
   readonly servicio = input.required<ComentariosLive>();
+  readonly animarMensajes = input(false);
   readonly seguirFinal = signal(true);
   private readonly lista = viewChild<ElementRef<HTMLUListElement>>('lista');
   borrador = '';

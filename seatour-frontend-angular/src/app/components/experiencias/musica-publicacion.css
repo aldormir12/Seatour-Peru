@@ -1,0 +1,26 @@
+:host{display:block;min-width:0}
+.music-pie{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;box-sizing:border-box;padding:8px 14px;background:#f8fbfd;color:#254b62;font-size:.75rem;line-height:1.5}
+.music-nota{flex-shrink:0;color:#0877c6;font-size:1rem;line-height:1}
+.music-nombre{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.music-texto{display:inline-block;white-space:nowrap;vertical-align:middle;letter-spacing:.005em}
+.music-desplazar{animation:music-nombre 12s ease-in-out infinite alternate}
+.music-sonido{position:relative;display:grid;place-items:center;flex-shrink:0;box-sizing:border-box;width:34px;height:34px;padding:0;border:1px solid #ffffff26;border-radius:50%;background:#0009;box-shadow:0 2px 8px #0002;color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:background-color 150ms ease}
+.music-sonido svg{width:18px;height:18px}
+/* El borde superior del pie coincide con el borde inferior de la fotografia. */
+.music-sobre-foto{position:absolute;right:10px;bottom:calc(100% + 10px);z-index:30}
+.music-sonido:hover{background:#000c}
+.music-sonido:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #0877c6}
+.music-error{margin:0;padding:.5rem 1rem;background:#fff5f5;color:#a72b3b;font-size:.75rem}
+.music-sin-foto{border-radius:12px}
+@keyframes music-nombre{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--music-desplazamiento))}}
+@media(pointer:coarse){.music-sonido::before{content:"";position:absolute;inset:-5px;border-radius:50%}}
+@media(prefers-reduced-motion:reduce){.music-desplazar{animation:none}.music-nombre{overflow-x:auto}.music-sonido{transition:none}}
+
+.music-nota{display:flex;align-items:center}.music-nota svg{display:block;width:16px;height:16px}
+
+.music-texto strong{font-weight:600;color:#254b62}.music-artista{font-weight:400;color:#526b7d}.music-separador{color:#8ba1b0}
+@media(hover:hover){.music-nombre:hover .music-desplazar{animation-play-state:paused}}
+
+/* Sin franja bajo la foto: conserva el anclaje y el control de audio. */
+.music-solo-control{min-height:0;padding:0;background:transparent}
+.music-solo-control.music-sin-foto{display:flex;justify-content:flex-end;padding:0 14px 10px}

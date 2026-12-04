@@ -1,7 +1,7 @@
 import { inicioPorRol, reservasPorRol } from '../../navigation';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, HostListener, inject, input, OnDestroy, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timeout } from 'rxjs';
 import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
@@ -13,11 +13,13 @@ import { ExperienciasService } from '../../services/experiencias/experiencias.se
   templateUrl: './inicio.html',
   styleUrl: './home.css'
 })
-export class Inicio {
+export class Inicio implements OnDestroy {
   readonly inicioPorRol = inicioPorRol;
   readonly reservasPorRol = reservasPorRol;
   readonly auth = inject(AuthService);
-  protected readonly title = signal('seatour-frontend-angular');
+  readonly reproducirVideo = input(false);
+  readonly videoDisponible = signal(true);
+  @ViewChild('videoBienvenida') private videoBienvenida?: ElementRef<HTMLVideoElement>;
   readonly autoresExperiencias = signal<{ id: number; nombre: string }[]>([]);
   private readonly experiencias = inject(ExperienciasService);
   private readonly destroyRef = inject(DestroyRef);
@@ -53,6 +55,7 @@ export class Inicio {
   }
 
   ensureVideoPlays(event: Event): void {
+    if (!this.videoDisponible()) return;
     const video = event.target as HTMLVideoElement;
 
     video.muted = true;
@@ -62,9 +65,26 @@ export class Inicio {
   }
 
   restartVideo(event: Event): void {
+    if (!this.videoDisponible()) return;
     const video = event.target as HTMLVideoElement;
 
     video.currentTime = 0;
     video.play().catch(() => {});
+  }
+
+  @HostListener('window:pagehide')
+  detenerVideo(): void {
+    this.videoDisponible.set(false);
+    const video = this.videoBienvenida?.nativeElement;
+    if (!video) return;
+    video.pause();
+    video.removeAttribute('src');
+    video.querySelectorAll('source').forEach(source => source.removeAttribute('src'));
+    // Reinicia la selección sin fuentes: aborta la descarga y libera el medio.
+    video.load();
+  }
+
+  ngOnDestroy(): void {
+    this.detenerVideo();
   }
 }

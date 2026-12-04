@@ -6,6 +6,7 @@ import { ExperienciasService } from './experiencias.service';
 import { ExperienciasPermisosService } from './experiencias-permisos.service';
 import { ExperienciasPrivadasService } from './experiencias-privadas.service';
 import { PublicacionExperiencia } from './experiencias.models';
+import { MusicaPublicacion } from '../music/music.models';
 
 export type FaseEnvio = 'cargando' | 'revisando' | 'lista' | 'revision' | 'bloqueada' | 'error';
 export interface EnvioExperiencia {
@@ -13,6 +14,7 @@ export interface EnvioExperiencia {
   fase: FaseEnvio; envioCompleto: boolean; mensaje?: string;
 }
 export interface GuardarExperiencia {
+  musica?: MusicaPublicacion | null;
   publicacion: PublicacionExperiencia | null; reservaId: number | null; descripcion: string;
   archivos: File[]; eliminarFotos: number[];
 }
@@ -77,9 +79,14 @@ export class ExperienciasEnviosService {
       fase: 'cargando', envioCompleto: false };
     this.registros.update(lista => [envio, ...lista]);
     const operaciones: (() => Observable<PublicacionExperiencia>)[] = [];
-    if (!datos.publicacion) operaciones.push(() => this.api.crear(datos.reservaId!, datos.descripcion));
-    else if (datos.publicacion.descripcion !== datos.descripcion.trim())
-      operaciones.push(() => this.api.editar(envio.publicacion!, datos.descripcion));
+    const cambiaMusica = datos.musica !== undefined && ((datos.musica?.cancionId ?? null) !== (datos.publicacion?.musica?.cancionId ?? null)
+      || (datos.musica?.inicioSegundo ?? null) !== (datos.publicacion?.musica?.inicioSegundo ?? null));
+    const musica = datos.musica === undefined ? undefined : {
+      cancionId: datos.musica?.cancionId ?? null, inicioSegundo: datos.musica?.inicioSegundo ?? null
+    };
+    if (!datos.publicacion) operaciones.push(() => this.api.crear(datos.reservaId!, datos.descripcion, musica));
+    else if (datos.publicacion.descripcion !== datos.descripcion.trim() || cambiaMusica)
+      operaciones.push(() => this.api.editar(envio.publicacion!, datos.descripcion, cambiaMusica ? musica : undefined));
     datos.eliminarFotos.forEach(id => operaciones.push(() => this.api.eliminarFoto(envio.publicacion!.id, id)));
     datos.archivos.forEach(archivo => operaciones.push(() => this.api.subirFoto(envio.publicacion!.id, archivo)));
     try {

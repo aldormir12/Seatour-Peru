@@ -7,25 +7,24 @@
       </span>
       <span>SeaTour<small>PERÚ · VIVE EL MAR</small></span>
     </a>
-    <details #menu class="public-menu" [open]="menuAbierto()" (focusout)="alSalirDelMenu($event)"
+    <details #menu class="motion-menu public-menu" [open]="menuAbierto()" (focusout)="alSalirDelMenu($event)"
       (keydown.escape)="cerrarMenu(true); $event.stopPropagation()">
-      <summary #botonMenu aria-label="Menú de SeaTour" aria-controls="public-mobile-navigation"
+      <summary #botonMenu class="motion-accion" aria-label="Menú de SeaTour" aria-controls="public-mobile-navigation"
         [attr.aria-expanded]="menuAbierto()" (click)="alternarMenu($event)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </summary>
       <nav #enlaces id="public-mobile-navigation" aria-label="Navegación principal">
-        <a routerLink="/app/tours" (click)="cerrarMenu()">Tours</a>
-        <a href="#naturaleza" (click)="cerrarMenu(true)">Naturaleza</a>
-        <a routerLink="/experiencias" (click)="cerrarMenu()">Experiencias</a>
-        <a routerLink="/login" (click)="cerrarMenu()">Iniciar sesión</a>
-        <a routerLink="/registro" (click)="cerrarMenu()">Registrarse</a>
+        <a class="motion-enlace motion-accion" routerLink="/app/tours" (click)="cerrarMenu()">Tours</a>
+        <a class="motion-enlace motion-accion" href="#naturaleza" (click)="cerrarMenu(true)">Naturaleza</a>
+        <a class="motion-enlace motion-accion" routerLink="/experiencias" (click)="cerrarMenu()">Experiencias</a>
+        <a class="motion-enlace motion-accion" routerLink="/login" (click)="cerrarMenu()">Iniciar sesión</a>
+        <a class="motion-enlace motion-accion" routerLink="/registro" (click)="cerrarMenu()">Registrarse</a>
       </nav>
     </details>
   </header>
 
   <main id="portada-contenido" tabindex="-1">
-    <section class="public-hero" aria-labelledby="public-mobile-title">
-      <p class="public-eyebrow">Tu próxima historia empieza en el mar</p>
+    <section data-entrada-seccion class="public-hero" aria-labelledby="public-mobile-title">
       <h1 id="public-mobile-title">Descubre la costa.<br /><em>Vive SeaTour.</em></h1>
       <p class="public-intro">Tours marítimos, naturaleza y recuerdos para llevar contigo. Encuentra otra forma de vivir el Perú.</p>
       <a class="public-primary" routerLink="/login">Explorar experiencias
@@ -44,7 +43,7 @@
       <a routerLink="/experiencias"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m14 8-2 4-4 2 2-4 4-2Z" /></svg><span>Experiencias</span></a>
     </nav>
 
-    <section id="naturaleza" class="public-nature" tabindex="-1" aria-labelledby="public-nature-title">
+    <section appScrollReveal id="naturaleza" class="public-nature" tabindex="-1" aria-labelledby="public-nature-title">
       <p class="public-eyebrow">Una costa para descubrir</p>
       <h2 id="public-nature-title">Naturaleza que inspira</h2>
       <p>El océano, sus paisajes y la vida marina son parte de cada nueva historia. Descubre las experiencias de SeaTour y elige cómo quieres vivir el mar.</p>
@@ -55,5 +54,6 @@
   <footer class="public-footer">
     <span>SeaTour Perú</span>
     <div><a routerLink="/login">Iniciar sesión</a><a routerLink="/registro">Registrarse</a></div>
+    <div aria-label="Información legal"><a routerLink="/privacidad">Privacidad</a><a routerLink="/terminos">Términos y condiciones</a></div>
   </footer>
 </div>

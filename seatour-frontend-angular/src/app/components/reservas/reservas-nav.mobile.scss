@@ -7,6 +7,21 @@
 }
 
 @media (width < 1024px) {
+  :host.motion-nav:not(.cabecera-externa) .nav-links {
+    opacity: 0;
+    translate: 0 -3px;
+    transition: opacity 170ms ease, translate 170ms ease, display 170ms allow-discrete;
+  }
+  :host.motion-nav.menu-cliente-abierto:not(.cabecera-externa) .nav-links { opacity: 1; translate: none; }
+  @starting-style {
+    :host.motion-nav.menu-cliente-abierto:not(.cabecera-externa) .nav-links { opacity: 0; translate: 0 -3px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host.motion-nav:not(.cabecera-externa) .nav-links { transition: none; translate: none; }
+}
+
+@media (width < 1024px) {
   :host.navegacion-cliente:not(.cabecera-externa),
   :host(#experiencias-navbar).navegacion-cliente:not(.cabecera-externa) {
     // Experiencias ya reserva la altura de su cabecera fija mediante su layout.

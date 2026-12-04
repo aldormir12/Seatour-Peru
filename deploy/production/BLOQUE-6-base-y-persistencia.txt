@@ -1,0 +1,223 @@
+SeaTour Peru - bloque 6: base nueva y persistencia
+
+PREPARADO POR LECTURA, NO EJECUTADO. Este documento y los archivos nuevos no
+modifican el entorno local. Ningun comando de este documento se ha ejecutado.
+Los comandos son para un bloque futuro autorizado en el servidor Ubuntu ARM64,
+con las imagenes YA construidas. No incluyen builds, restauraciones ni borrados.
+Este documento actualiza las decisiones operativas del README del bloque 5;
+los archivos aprobados de ese bloque se conservan sin modificaciones.
+
+1. CREDENCIALES Y ENTORNO
+
+Por instruccion del usuario se reutilizaran las credenciales locales actuales:
+PostgreSQL, JWT, ADMIN, SMTP, LiveKit, OpenAI y Groq. No se generan sustitutos,
+no se rotan ni se cambia ninguna credencial local. Los comentarios de la plantilla
+del bloque 5 que proponen secretos nuevos quedan sustituidos por esta decision.
+No se han copiado secretos a ningun archivo nuevo en este bloque.
+
+En otro bloque se completara /etc/seatour/.env.production directamente en el
+servidor con esos mismos valores, conservando interruptores, politicas y cuotas.
+No copiar ciegamente el .env local: incluir los ajustes del contenedor de la
+plantilla y fijar origen/CORS a https://seatour.duckdns.org. Activar AMBAS entradas
+ADMIN con las credenciales actuales; no dejarlas comentadas ni vacias para el
+primer arranque. Archivo privado fuera del repositorio, modo 600, directorio 700,
+propiedad de la cuenta operadora. No mostrar ni registrar sus contenidos.
+No alterar variables permanentes, archivos ni contenedores de la computadora.
+
+Compose y backend usaran el MISMO /etc/seatour/.env.production. Todos los comandos
+Compose siguientes se lanzan desde la raiz del checkout de produccion y con
+entorno limpio. La cuenta operadora debe tener acceso a Docker y a ese archivo.
+No usar el Compose local, .env local, -p, Quick Tunnel ni iniciar-seatour.bat.
+
+2. SECUENCIA Y AISLAMIENTO
+
+A. Confirmar que es el primer despliegue: volumen y carpeta de produccion nuevos,
+   sin registros ni ficheros importados. Si ya hay datos, detenerse y revisar.
+   Conservar el HTTPS existente sin publicar trafico a la aplicacion incompleta.
+   Mantener frontend detenido. No apuntar aun el proxy publico a esta aplicacion.
+   Los certificados y Certbot siguen operativos durante esta preparacion.
+
+B. Preparar directorios segun el apartado 5 y el entorno privado segun apartado 1.
+   Las imagenes se prepararan en otro bloque. No instalar Java/Node/PostgreSQL en
+   el host ni usar un dump local o pruebas-rendimiento/estructura.sql como base.
+
+C. Arrancar SOLO postgres y backend con la configuracion temporal:
+
+env -i PATH="$PATH" HOME="$HOME" docker compose --env-file /etc/seatour/.env.production -f compose.production.yaml -f deploy/production/compose.database-preparation.yaml up -d --no-build --wait postgres backend
+
+   PostgreSQL inicializa seatour_db y seatour_user en su volumen NUEVO usando la
+   contrasena actual. Hibernate update crea todas las entidades actuales y las
+   claves anotadas. El parametro halt_on_error hace fallar el DDL con errores.
+   El override suspende solo correo/OpenAI/Groq durante el bootstrap privado;
+   no toca el archivo de entorno ni cambia sus flags, reglas o cuotas normales.
+   No basta spring.task.scheduling.enabled: la aplicacion usa @EnableScheduling.
+   Las otras tareas permanecen como estan; con la base vacia no hay operaciones
+   de negocio por procesar. El backend no publica puertos del host.
+
+D. Debe finalizar correctamente el arranque Java y sus runners. Esto crea roles,
+   ADMIN y adicionales (apartado 4). Ante error, no ejecutar SQL ni arrancar frontend.
+   Detener el backend ANTES de completar el esquema, conservando postgres:
+
+env -i PATH="$PATH" HOME="$HOME" docker compose --env-file /etc/seatour/.env.production -f compose.production.yaml -f deploy/production/compose.database-preparation.yaml stop backend
+
+E. Ejecutar UNA secuencia explicita con psql del contenedor, sin password en CLI:
+
+env -i PATH="$PATH" HOME="$HOME" docker compose --env-file /etc/seatour/.env.production -f compose.production.yaml -f deploy/production/compose.database-preparation.yaml exec -T postgres psql -X -U seatour_user -d seatour_db -v ON_ERROR_STOP=1 -f /opt/seatour/deploy/production/inicializar-base-nueva.psql
+
+   El override monta sql y deploy/production en SOLO LECTURA. psql \ir resuelve
+   los scripts originales sin copiarlos ni modificarlos. No usar docker-entrypoint-
+   initdb.d: los scripts requieren tablas que solo crea Hibernate despues.
+   El maestro rechaza datos operativos y exige un unico ADMIN activo.
+   ON_ERROR_STOP detiene al primer error. Los scripts tienen transacciones propias:
+   NO existe una transaccion global; si falla, conservar la base y revisar el paso
+   exacto antes de reanudar. No ejecutar una lista distinta ni borrar el volumen.
+   No usar --single-transaction: los originales ya contienen BEGIN/COMMIT.
+
+F. Si SQL termina correctamente, volver al Compose normal SIN override:
+
+env -i PATH="$PATH" HOME="$HOME" docker compose --env-file /etc/seatour/.env.production -f compose.production.yaml up -d --no-build --wait postgres backend frontend
+
+   Esta operacion recrea los servicios cuya configuracion temporal cambia,
+   conservando el volumen y uploads. Restablece los flags del archivo privado,
+   el command normal y restart:unless-stopped; elimina los mounts temporales SQL.
+   No usar restart para este cambio: no sustituye la configuracion del contenedor.
+   No lanzar una segunda terminal con el override en paralelo. Nunca usar down -v.
+   Antes de abrir acceso publico, falta revisar arranque e integraciones en el
+   bloque de verificacion autorizado. /api/tours no valida todo el esquema.
+
+3. SCRIPTS EXISTENTES Y ORDEN
+
+Siempre DESPUES de Hibernate y con backend parado:
+
+01 sql/20261018_fotos_perfil.sql
+02 sql/20261018_ampliar_foto_perfil_5mb.sql
+03 sql/20261018_experiencias_respuestas.sql
+04 sql/20261019_reservas_vencimiento.sql
+05 sql/20261021_experiencias_denuncias_incidentes.sql
+06 sql/20261021_experiencias_destinatario_respuesta.sql
+07 sql/20261021_experiencias_moderacion_ia_preparacion.sql
+08 sql/20261021_experiencias_moderacion_ia_ejecucion.sql
+09 sql/20261022_experiencias_contextual_groq.sql
+10 sql/20261022_experiencias_contextual_groq_ajuste.sql
+11 sql/20261022_experiencias_evidencia_revelada.sql
+12 sql/20261116_actividades_maritimas_tours.sql
+13 sql/20261117_zona_maritima_el_nuro.sql
+14 deploy/production/restricciones-post-hibernate.sql (nuevo complemento)
+
+Indispensables que Hibernate no sustituye por completo: indices de respuestas y
+vencimientos; indices parciales de incidentes/auditoria; cola y cuota IA con su
+fila id=1; indice de retry contextual; checks complementarios y catalogo de cuatro
+actividades. Los pasos 07 -> 08 -> 09 -> 10 siguen dependencias expresas del SQL.
+
+02 es redundante para una base nueva si se instalan los checks finales, pero se
+incluye para fijar explicitamente el limite vigente de 5 MB. 11 y 13 convergen los
+checks a los valores actuales; pueden coincidir ya con los enums de Hibernate.
+El maestro protege 13 frente a la ausencia del nombre de constraint esperado,
+preparando la misma expresion final antes del DROP/ADD original. No elimina otras
+restricciones ni amplifica reglas distintas de las que ya existen en el proyecto.
+
+Se OMITE sql/20261022_experiencias_publicacion_condicionada.sql porque su contenido
+ya esta incorporado a 09. No es una funcionalidad omitida ni desactivada.
+No ordenar scripts alfabeticamente: ejecucion IA apareceria antes de preparacion.
+El UPDATE de vencimientos del paso 04 no afecta registros de una base nueva.
+
+CREATE TABLE IF NOT EXISTS no anade checks a una tabla preexistente. Por eso el
+nuevo complemento reproduce los checks originales de foto, incidentes, denuncias,
+evaluacion IA/categorias y contextual, solo cuando falta su nombre. Las PK/FK y
+restricciones unicas anotadas las crea Hibernate; los originales agregan sus
+indices y FK explicitas. El complemento no cambia logica de negocio ni inventa
+limites, categorias o decisiones nuevas. No es un migrador para bases en uso.
+
+No puede afirmarse que el DDL efectivo sea correcto sin construir/arrancar esa
+version y revisar el esquema en un bloque autorizado. Se requiere revisar entonces
+PK/FK/unicas, checks e indices, y que Hibernate no haya omitido ningun DDL.
+No se han ejecutado las comprobaciones incluidas en el maestro psql.
+
+4. ROLES, ADMINISTRADOR Y CATALOGOS
+
+RolesIniciales.java (@Order(0)): inserta CLIENTE, OPERADOR y ADMIN si faltan.
+AdminInicial.java (@Order(1)): crea ADMIN activo con el correo/password actuales
+del entorno cuando no hay ninguno. Valida correo, password 12-1024 caracteres y
+ausencia de correo duplicado; codifica con PasswordConfig (PBKDF2). No insertar
+usuarios ni hashes por SQL. En el siguiente arranque no cambia un ADMIN existente,
+incluso inactivo. No se ha modificado ninguno de estos mecanismos.
+
+AdicionalesIniciales.java y AdicionalesBaseService.java crean los tres adicionales
+base mediante su runner existente: Traslado desde hotel, Almuerzo y Fotografia
+profesional, con precios y tipos de cobro definidos en el codigo. En base vacia
+no hay tours a asociar; TourService los asocia al crear posteriormente un tour.
+No copiar adicionales de la base local ni duplicar su insercion en SQL.
+
+El SQL 12 incorpora AVISTAMIENTO_FAUNA_MARINA, PASEO_EMBARCACION,
+PESCA_RECREATIVA y OTRA_ACTIVIDAD mediante INSERT ON CONFLICT DO NOTHING.
+Las zonas maritimas proceden del enum actual; no necesitan una tabla semilla.
+
+No existe un seed general de categorias turisticas, operadores, embarcaciones,
+tours o salidas. Se cargan luego con las pantallas/acciones ADMIN existentes:
+categorias y operadores/embarcaciones, despues tours y salidas. No inventar
+catalogos ni publicar reservas sin esa carga. El despliegue conserva esos flujos.
+
+5. VOLUMENES, DIRECTORIOS Y PERMISOS
+
+PostgreSQL: volumen administrado por Docker seatour-production_postgres_data en
+/var/lib/postgresql/data del contenedor. Se crea al levantar postgres por primera
+vez; el entrypoint oficial gestiona permisos e inicializa DB/usuario. No aplicar
+el UID de Java al volumen PostgreSQL ni chmod/chown sobre /var/lib/docker.
+POSTGRES_PASSWORD solo inicializa la contrasena en el primer uso del volumen.
+
+Multimedia nueva: /var/lib/seatour/uploads -> /app/uploads, con subcarpetas tours,
+embarcaciones y experiencias VACIAS. El backend ejecuta como usuario seatour.
+El propietario debe ser su UID/GID efectivo en la imagen ARM64 utilizada.
+No asumir 1000 ni usar el usuario ubuntu como propietario por conveniencia.
+
+Comandos de referencia FUTUROS para obtener el UID/GID desde la imagen ya creada
+sin cargar el entorno privado ni montar uploads (requieren permisos de Docker):
+
+docker run --rm --network none --read-only --entrypoint id seatour-production-backend -u seatour
+docker run --rm --network none --read-only --entrypoint id seatour-production-backend -g seatour
+
+El nombre anterior es el tag de build por defecto del proyecto seatour-production.
+Si se usa una imagen etiquetada de otra manera, usar su referencia exacta. Anotar
+solo los identificadores numericos devueltos. Luego, con privilegios del host:
+
+sudo install -d -o root -g root -m 0755 /var/lib/seatour
+sudo install -d -o <UID_SEATOUR> -g <GID_SEATOUR> -m 0750 /var/lib/seatour/uploads /var/lib/seatour/uploads/tours /var/lib/seatour/uploads/embarcaciones /var/lib/seatour/uploads/experiencias
+
+Sustituir los marcadores antes de ejecutar. Estos comandos se limitan a directorios
+nuevos: si existen con contenido, propietarios inesperados o enlaces simbolicos,
+detenerse y revisar; no usar chown recursivo, chmod 777 ni borrar contenido.
+Si Docker tiene userns-remap/rootless, determinar primero los UID/GID mapeados del
+host; no aplicar directamente los identificadores internos. Revisar espacio libre.
+El Nginx externo no necesita leer uploads: las imagenes se sirven por la API.
+
+DB tambien conserva fotos de perfil y QR, ademas de relaciones/colas/auditoria.
+Los archivos de tours/embarcaciones/experiencias viven en uploads. Respaldar ambos
+almacenes de forma coordinada y proteger respaldos con credenciales reutilizadas.
+No importar registros ni imagenes antiguas. El video estatico de portada no es un
+upload y sigue siendo un recurso que debe acompanarse con el build posterior.
+
+6. HTTPS Y CERTBOT
+
+Rutas confirmadas POR EL USUARIO:
+/etc/letsencrypt/live/seatour.duckdns.org/fullchain.pem
+/etc/letsencrypt/live/seatour.duckdns.org/privkey.pem
+
+Coinciden con las referencias preparadas en seatour.nginx.conf del bloque 5.
+No requieren modificar ese archivo por las rutas. Conservar certificados, enlaces
+de /etc/letsencrypt, timer/cron, configuracion de renovacion y hooks existentes.
+El usuario confirma renovacion automatica y simulacion exitosa; no se repite.
+
+No reemplazar el vhost operativo por el archivo completo de ejemplo sin revisar
+el mecanismo ACME actual. La excepcion /var/www/letsencrypt del ejemplo NO demuestra
+que ese sea el webroot existente. Mantener el bloque 80, opciones/includes TLS y
+configuracion Certbot actuales; en una activacion futura integrar solo el proxy
+a 127.0.0.1:8088 y las cabeceras preparadas dentro del vhost HTTPS vigente.
+No reemitir certificados ni modificar el metodo de renovacion. No instalar el
+override de preparacion SQL como configuracion normal de produccion.
+
+7. ESTADO DE ENTREGA
+
+Solo se crearon archivos independientes. No se han iniciado contenedores,
+obtenido UID/GID, creado volumenes/directorios remotos, copiado credenciales,
+ejecutado SQL, builds, pruebas ni conexiones SSH. El esquema y la integracion se
+revisaron estaticamente. La ejecucion y la verificacion requieren otro bloque.

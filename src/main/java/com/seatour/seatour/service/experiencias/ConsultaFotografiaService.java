@@ -40,7 +40,7 @@ public class ConsultaFotografiaService {
                 .orElseThrow(PropiedadPublicacionService::noEncontrada);
         var foto = fotos.findByIdAndPublicacion_Id(fotoId, id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Fotografía no encontrada"));
-        return respuesta(foto);
+        return respuesta(foto, false, true);
     }
 
     public List<FotografiaAdminRespuesta> listarAdmin(Long id, LoginRespuesta actor) {
@@ -96,11 +96,16 @@ public class ConsultaFotografiaService {
         return respuesta(foto, false);
     }
     private ResponseEntity<byte[]> respuesta(FotografiaExperiencia foto, boolean protegida) {
+        return respuesta(foto, protegida, false);
+    }
+    private ResponseEntity<byte[]> respuesta(FotografiaExperiencia foto, boolean protegida, boolean web) {
         try {
-            byte[] contenido = almacen.leer(foto.getArchivo()).getContentAsByteArray();
+            var recurso = web && !protegida ? almacen.leerWeb(foto.getArchivo()) : almacen.leer(foto.getArchivo());
+            byte[] contenido = recurso.getContentAsByteArray();
             if (protegida) contenido = PreviaFotografiaModerada.pixelar(contenido);
-            MediaType tipo = foto.getArchivo().endsWith(".png") ? MediaType.IMAGE_PNG
-                    : foto.getArchivo().endsWith(".webp") ? MediaType.parseMediaType("image/webp") : MediaType.IMAGE_JPEG;
+            String archivo = web ? recurso.getFilename() : foto.getArchivo();
+            MediaType tipo = archivo != null && archivo.endsWith(".png") ? MediaType.IMAGE_PNG
+                    : archivo != null && archivo.endsWith(".webp") ? MediaType.parseMediaType("image/webp") : MediaType.IMAGE_JPEG;
             if (protegida) tipo = MediaType.IMAGE_PNG;
             return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                     .header("X-Content-Type-Options", "nosniff").contentType(tipo).body(contenido);

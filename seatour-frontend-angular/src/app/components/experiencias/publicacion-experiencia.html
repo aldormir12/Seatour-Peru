@@ -33,6 +33,12 @@
         </span>
       </div>
 
+      @if (publicacion().musica; as musica) {
+        <app-encabezado-musical [musica]="musica" [tour]="publicacion().tourNombre"
+          [ubicacion]="publicacion().zonaMaritima" [creadaEn]="publicacion().creadaEn"
+          [fecha]="fechaPublicacion().texto" [fechaCompleta]="fechaPublicacion().completa"
+          (abrirTour)="consultaTour.abrir(publicacion().tourId)" />
+      } @else {
       <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
         <button type="button"
           (click)="consultaTour.abrir(publicacion().tourId)"
@@ -66,6 +72,7 @@
           {{ fechaPublicacion().texto }}
         </time>
       </div>
+      }
     </div>
 
     <app-reportar-experiencia [publicacionId]="publicacion().id" [autorId]="publicacion().autorId" />
@@ -121,8 +128,9 @@
   <!-- FOTOGRAFÍAS -->
   @if (publicacion().fotografias.length > 0) {
     <div class="bg-[#EAF2F7]">
-      <app-carrusel-experiencia [fotografias]="publicacion().fotografias"
-        (meGustaSolicitado)="reaccion()?.dar()" />
+      <app-carrusel-experiencia [fotografias]="publicacion().fotografias" [musica]="publicacion().musica"
+        [destinoMeGusta]="reaccion()?.destinoCorazon() ?? null"
+        (corazonLlegado)="reaccion()?.pulsarLlegada()" (meGustaSolicitado)="reaccion()?.dar()" />
     </div>
   } @else {
     <div
@@ -147,6 +155,9 @@
     </div>
   }
 
+  @if (!publicacion().fotografias.length) {
+    <app-musica-publicacion [musica]="publicacion().musica" [sobreFoto]="false" [soloControl]="true" />
+  }
   <!-- INTERACCIONES Y CONTENIDO -->
   <div class="px-4 pb-5 pt-4 sm:px-6">
     <div class="publicacion-acciones flex items-center justify-between gap-2">

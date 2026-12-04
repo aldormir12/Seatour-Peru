@@ -1,0 +1,12 @@
+.corazon-icono { transform-origin: center; transition: scale 170ms ease; }
+.corazon-confirmado { animation: corazon-confirmar 300ms ease-out; }
+@keyframes corazon-confirmar {
+  0% { scale: .88; }
+  45% { scale: 1.12; }
+  75% { scale: .98; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corazon-icono { transition: none; }
+  .corazon-confirmado { animation: none; }
+}

@@ -1,0 +1,27 @@
+# Uso temporal, DESPUES de compose.production.yaml. Nunca usar solo.
+# Ejecutar unicamente postgres y backend hasta completar la preparacion SQL.
+services:
+  postgres:
+    volumes:
+      - type: bind
+        source: ./sql
+        target: /opt/seatour/sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./deploy/production
+        target: /opt/seatour/deploy/production
+        read_only: true
+        bind:
+          create_host_path: false
+  backend:
+    restart: "no"
+    # Hibernate debe fallar ante un error DDL; no cambiar update por create.
+    command: ["--spring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true"]
+    environment:
+      # Solo durante el bootstrap aislado; el archivo privado no se modifica.
+      # El arranque normal sin este override restaura todos los ajustes vigentes.
+      SEATOUR_CORREO_HABILITADO: "false"
+      SEATOUR_IA_HABILITADA: "false"
+      SEATOUR_GROQ_CONTEXTUAL_HABILITADO: "false"

@@ -26,6 +26,19 @@ public class Tour {
     @Column(length = 2048)
     private String imagenUrl;
 
+    @ElementCollection
+    @CollectionTable(name = "tour_imagenes_adicionales", joinColumns = @JoinColumn(name = "tour_id"))
+    @OrderColumn(name = "orden")
+    @Column(name = "imagen_url", nullable = false, length = 2048)
+    private java.util.List<String> imagenesAdicionales = new java.util.ArrayList<>();
+
+    public java.util.List<String> getImagenesAdicionales() { return imagenesAdicionales; }
+    public void setImagenesAdicionales(java.util.List<String> urls) {
+        var copia = new java.util.ArrayList<>(urls);
+        imagenesAdicionales.clear();
+        imagenesAdicionales.addAll(copia);
+    }
+
     // Nullable para conservar tours anteriores; los DTO exigen ubicación al guardar.
     @Enumerated(EnumType.STRING)
     @Column(name = "zona_maritima", length = 30)

@@ -1,7 +1,7 @@
 .tarjeta-comunidad {
   background-image:
     linear-gradient(180deg, rgba(4, 35, 57, 0.55), rgba(5, 48, 75, 0.4)),
-    url('/images/experiencias/comunidad-experiencias-bg.png');
+    url('/images/experiencias/comunidad-experiencias-bg.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -34,7 +34,7 @@
 .tarjeta-historia {
   background-image:
     linear-gradient(90deg, rgba(5, 32, 52, 0.65), rgba(5, 32, 52, 0.12)),
-    url('/images/experiencias/historia-mar.jpg');
+    url('/images/experiencias/historia-mar.webp');
   background-size: cover;
   background-position: 65% center;
   background-repeat: no-repeat;

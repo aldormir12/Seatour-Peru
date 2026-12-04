@@ -1,4 +1,6 @@
+import { EncabezadoMusical } from './encabezado-musical';
 import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
+import { ReproductorMusicService } from '../../services/music/reproductor-music.service';
 import { ExperienciasTourService } from './experiencias-tour.service';
 import { fechaRelativaExperiencia } from './fecha-relativa-experiencia';
 import { DOCUMENT } from '@angular/common';
@@ -14,12 +16,13 @@ import { ExperienciasEnviosService } from '../../services/experiencias/experienc
 import { errorExperiencias } from '../../services/experiencias/experiencias-error';
 import { EditorExperiencia } from './editor-experiencia';
 import { CarruselExperiencia } from './carrusel-experiencia';
+import { MusicaPublicacionComponent } from './musica-publicacion';
 import { ComentariosExperiencia } from './comentarios-experiencia';
 import { MeGustaExperiencia } from './me-gusta-experiencia';
 import { ReportarExperiencia } from './reportar-experiencia';
 
 @Component({
-  selector: 'app-experiencia-detalle', standalone: true, imports: [AvatarUsuario, EditorExperiencia, CarruselExperiencia, ComentariosExperiencia, MeGustaExperiencia, ReportarExperiencia],
+  selector: 'app-experiencia-detalle', standalone: true, imports: [EncabezadoMusical, AvatarUsuario, EditorExperiencia, CarruselExperiencia, MusicaPublicacionComponent, ComentariosExperiencia, MeGustaExperiencia, ReportarExperiencia],
   templateUrl: './experiencia-detalle.html',
   styleUrls: ['./experiencia-detalle.css', './experiencia-detalle.responsive.scss']
 })
@@ -52,6 +55,7 @@ export class ExperienciaDetalle implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly recargas = new Subject<void>();
   constructor() {
+    inject(ReproductorMusicService).detener();
     this.destroyRef.onDestroy(() => this.lecturaEstado?.unsubscribe());
     afterNextRender(() => {
       const body = this.document.body;

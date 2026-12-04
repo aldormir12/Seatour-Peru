@@ -10,7 +10,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system seatour \
     && useradd --system --gid seatour --home-dir /app seatour \
-    && mkdir -p /app/uploads/tours /app/uploads/embarcaciones \
+    && mkdir -p /app/uploads/tours /app/uploads/embarcaciones /app/uploads/music/audio /app/uploads/music/covers \
     && chown -R seatour:seatour /app
 WORKDIR /app
 COPY --from=build --chown=seatour:seatour /workspace/target/*.jar /app/seatour.jar

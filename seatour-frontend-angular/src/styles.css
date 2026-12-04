@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap');
 @import 'maplibre-gl/dist/maplibre-gl.css';
 @import './cliente-microinteracciones.css';
+@import './scroll-reveal.css';
+@import './tour-motion.css';
+@import './cliente-acciones-motion.css';
+@import './cliente-carga-motion.css';
 
 html,
 body {

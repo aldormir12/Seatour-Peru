@@ -12,6 +12,9 @@ seatour-frontend-angular
 target
 data
 uploads
+local-media
+scripts/music
+**/*.[mM][pP]3
 docs
 .env
 .env.*

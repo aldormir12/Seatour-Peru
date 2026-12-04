@@ -1,0 +1,3895 @@
+{
+  "version": 2,
+  "alcance": "Version completa actual: galerias de tours y embarcaciones, SeaTour Music y funcionalidades existentes. Fuentes actuales revisadas; sin secretos, datos ni medios importados.",
+  "commitBase": "73dbc4b079537a9c1020b940dffd088e5096f7ca",
+  "archivos": [
+    {
+      "archivo": ".dockerignore",
+      "origen": "workspace",
+      "sha256": "08fc56ac19ad6707874359b390e2f4fbd3c77a38a0808cd3c1eeaa9aa744c719",
+      "modo": 420
+    },
+    {
+      "archivo": "Dockerfile",
+      "origen": "workspace",
+      "sha256": "130d3b36fc546901792a6a846a6ed33b344670c66f10f8a9b5ff164751e2c879",
+      "modo": 420
+    },
+    {
+      "archivo": "pom.xml",
+      "origen": "workspace",
+      "sha256": "69935f9f06554f1a848b7f51a138902d352a35419e21ed48cc9603138afd5058",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/.dockerignore",
+      "origen": "workspace",
+      "sha256": "fb435aac66c347b1ede80c420c003db4a77932662d2b418513aa8d95d51e4360",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/.postcssrc.json",
+      "origen": "workspace",
+      "sha256": "6c96a7becce80948b52897a8968a815644d70dbe647227ae627a9cca0edcbabb",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/Dockerfile",
+      "origen": "workspace",
+      "sha256": "48c0024ae92c4f4d6596028ffaf12daba84cf333c0ac061527e76c684bac3acf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/angular.json",
+      "origen": "workspace",
+      "sha256": "e1a1800ad1f5ebccec87b388236c2e04c14f307623a6286a0eac1d93d347221e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/nginx-api.conf",
+      "origen": "workspace",
+      "sha256": "db0894f711f7d59e77fed285f40817af7dbe8fa702cab7ab63a60862572c8d96",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/nginx.conf",
+      "origen": "workspace",
+      "sha256": "a6a0c1e5a380b8929255fc180c35f6448467d834eb0cd9642a585fa881ca4f9d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/package-lock.json",
+      "origen": "workspace",
+      "sha256": "94eb0041af2db73f83223c129d6f2c2af0889915d603bba57911f0b0c24e0a84",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/package.json",
+      "origen": "workspace",
+      "sha256": "21b028918cd6b6ac999d36179ac7e74de4f981e7890bac712884e13a031e9956",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/animations/403-acceso-denegado-LICENSE.txt",
+      "origen": "workspace",
+      "sha256": "7aaabcc88b003267c9685b6c38e9f14cb349068a2dcc3d3eaf9ce7b83b3b2e91",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/animations/403-acceso-denegado.json",
+      "origen": "workspace",
+      "sha256": "15c4eca9dee21d4fbd2fa5471f9a605c28a338d807f41fbe7e1b2e067e204224",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/animations/404-pescador-LICENSE.txt",
+      "origen": "workspace",
+      "sha256": "071952ff45a7141a8c6610ba5e42643a07d0bace8946c3738c06402517ef537a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/animations/404-pescador.json",
+      "origen": "workspace",
+      "sha256": "8a7af990140f01f95f5e68449b1fd06492d67f050b88d9de6b18a4bb6a305282",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/emoji/LICENSE",
+      "origen": "workspace",
+      "sha256": "1ae5884a8cfb63056069ff547f4d1494504402e19536198e67242e1c82cd52c7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/emoji/README.md",
+      "origen": "workspace",
+      "sha256": "d849755948935a14fa0833f5d01591d7ad8b71a416d119b07028a3dab3aed3a7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/emoji/es.json",
+      "origen": "workspace",
+      "sha256": "30aa50aef31f72ed9a9c46e6269c3d7207ca92ba3f536db70ad78026b94d6e9f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/favicon.ico",
+      "origen": "workspace",
+      "sha256": "3e087d5a73a0957441d35080c65d60ef8ecbf22f95feb61cb2f649c9ca4a5a1a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/favicon.svg",
+      "origen": "workspace",
+      "sha256": "ea4a26f9bf9eb72c21ae335798ad8145c346af325e58a609d1c820edb966da42",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/admin/hero-admin.webp",
+      "origen": "workspace",
+      "sha256": "171bdc13ad33e78fcc9fafe9da0c8d60cc4bd1d93332b2f079f7ee882261739b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/auth/fondologin.webp",
+      "origen": "workspace",
+      "sha256": "5562f997a6cc4d5540dfa212f816c014498eab0164a8da5828dee119103cb765",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/dashboard/hero-cliente.webp",
+      "origen": "workspace",
+      "sha256": "b84e78886c2bcdf0e5afafd24382a1feee2a7e6ee4b544c1ab6f634fdf1a5d14",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/experiencias/comunidad-experiencias-bg.webp",
+      "origen": "workspace",
+      "sha256": "98dda6791ec3ba0e4f43a0c905af78d0a77efe00a33058a7458ba490ca0ad857",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/experiencias/historia-mar.webp",
+      "origen": "workspace",
+      "sha256": "b0ee7bf2518bfda8b0f892799febcae974a6c8fa7a899b7a150e0b2e67ea2833",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/inicio/hero-seatour.jpg",
+      "origen": "workspace",
+      "sha256": "300093850de7506f9feb4616ac6900d4ec4fb0b2ef73855bdd3ef44db31fc12c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/pagos/tarjeta.png",
+      "origen": "workspace",
+      "sha256": "aa1d25aae789c11aea2fb4ae6878d31d7cbce31868be36bc0d27fcdb4c656be3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/pagos/yape.png",
+      "origen": "workspace",
+      "sha256": "f9cbb74ddf5083460d6a9d506ef4135894e85ad5cfa39f96d77a620bcb6d9a4a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/tours/ballena.jpg",
+      "origen": "workspace",
+      "sha256": "f312e4d5c3a8f03f9d53ac9e5c61ce75b3e1160dd5a3254ecff2904ee203fcaf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/tours/pesca.jpg",
+      "origen": "workspace",
+      "sha256": "41e95f17138332b3cf1a873fbe4a642d3bb4b578feded8b8bd71002a15060276",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/tours/ruta-costera.jpg",
+      "origen": "workspace",
+      "sha256": "b10dcfb63f9dcbd4c35537203331a2baa37d3dee6f07de5664391b7928b46d37",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/images/tours/tortugas.webp",
+      "origen": "workspace",
+      "sha256": "05c143e8bb3617fc8795779aaa6616cdd4e8628c4dc3f1e72f0fb1e089cddb69",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/vendor/lottie/LICENSE.md",
+      "origen": "workspace",
+      "sha256": "9d8d4d8b4bb99572ee8b51025a30b8493d949798cac465c6c15b1b29420bcb06",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/vendor/lottie/lottie_light.min.js",
+      "origen": "workspace",
+      "sha256": "9588432bec30c8ef8200bac4a67d8aaad881047bc2a6c9fa624d90ec96402410",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/public/videos/hero-seatour.mp4",
+      "origen": "workspace",
+      "sha256": "c2b7b505779455694e5141032caff38fab0667c417a2b92273e91cfcf3dd739c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.config.server.ts",
+      "origen": "workspace",
+      "sha256": "8719e0bf658c4dd14f6228a0d6fc7cc1b2934d8d4e86c4c84da112fa729fefba",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.config.ts",
+      "origen": "workspace",
+      "sha256": "9d634626e3029a8e76551bd89e2ded32714e2404139577d4dc02fca8bdc5ee32",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.css",
+      "origen": "workspace",
+      "sha256": "8e3a33a2c4032e40c71aed48a6c3725d3576d451a15237bfe1c431d68b55ee07",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.html",
+      "origen": "workspace",
+      "sha256": "f848283001e5046ac0b90ddcdeadf2eb6b38a8509951f76b01e23ade3b23e8de",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.routes.server.ts",
+      "origen": "workspace",
+      "sha256": "10df35d62ea697c828440926795ca810fad97cd7a2f6d618165e3ed31aea1274",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.routes.ts",
+      "origen": "workspace",
+      "sha256": "46823f2139c3334f28dbf6509ca5486c1684aa2b3f915224c52fd4f24f943608",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/app.ts",
+      "origen": "workspace",
+      "sha256": "e81a569658111fc194b58dda9c914fc97a891207c4a245f505fb0dccc6d6c72e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-categorias/admin-categorias.css",
+      "origen": "workspace",
+      "sha256": "5f53e0504afb5165bbde366758eb932fa9e20eba89580527543f554438f70fba",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-categorias/admin-categorias.html",
+      "origen": "workspace",
+      "sha256": "82b8a8ad32f6afd9a997c54f4bea0de3ee496fe4ba9384de269fc99da8700828",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-categorias/admin-categorias.ts",
+      "origen": "workspace",
+      "sha256": "fb2d33a285c021d2cb8dd23f0ec0333249adb7802821f6ee551bd8643f2e910c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-dashboard/admin-dashboard.css",
+      "origen": "workspace",
+      "sha256": "a0ee2b883976178d364dcdb183d3b2fb3cb3795dc34f28c1d7fd06224ca77a7b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-dashboard/admin-dashboard.html",
+      "origen": "workspace",
+      "sha256": "728a15cbf61202594b7a5f0bf1f4d995cc95829a1056ed1ac5159aa7a51f113f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-dashboard/admin-dashboard.ts",
+      "origen": "workspace",
+      "sha256": "a5eaf9db8218434181a66f96095fc3251d71461508f85adba89f185e32d98991",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-embarcaciones/admin-embarcaciones.html",
+      "origen": "workspace",
+      "sha256": "69bfa20d19c0a25e5e26b7ceecbe1c4c3edd6cf16ca6a201a6b4de1c95527fb2",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-embarcaciones/admin-embarcaciones.ts",
+      "origen": "workspace",
+      "sha256": "a4460e8301183723752078a5c83e16bf12769540af723ff36d87910b852609fa",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-contenedor.css",
+      "origen": "workspace",
+      "sha256": "6569a10a49338ab35047a0f4cd551353362990be5223288839f45b209c7a88f3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-contenedor.html",
+      "origen": "workspace",
+      "sha256": "bcc00f0271a291de9141f755333752563a48ad012c9c17dfe6648105399cb01c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-contenedor.ts",
+      "origen": "workspace",
+      "sha256": "08246e764f4624825f8d0d3a1e4684c980fc67c3359f7fed27f17c668a2d70ea",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-detalle.css",
+      "origen": "workspace",
+      "sha256": "ad0d067dd34ff2df7f67d2ac62cd3865e7daba8719d9d6e4320305bd92f1bdcc",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-detalle.html",
+      "origen": "workspace",
+      "sha256": "f0cc2fea5da9b26cf3b3c613153289928dc8148108e1d38de220187bd1dd4945",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-detalle.ts",
+      "origen": "workspace",
+      "sha256": "4aafb92276286b8fb44060fba7651fe3ff28ea067cb4a37a9c0514b26b7c1998",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-inspeccion.css",
+      "origen": "workspace",
+      "sha256": "611c10148cef502d6f086a54110c204943e56eb068c7ec5f461c62d962af8266",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-inspeccion.html",
+      "origen": "workspace",
+      "sha256": "252b5b59eb304dd96c45a2370fc15549992b96de809af114efd64e37d3dd6c0c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion-inspeccion.ts",
+      "origen": "workspace",
+      "sha256": "3894ecd0fceb6af047b4e7a2949810b97278e83057f73837ed39f262f9263e14",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion.css",
+      "origen": "workspace",
+      "sha256": "23e1ccee5ec244f40fc44c39323f6a362dc81c90bf9a0ebb3bc1ea2f79e0912a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion.html",
+      "origen": "workspace",
+      "sha256": "9161512604368371b5c1ed234d0e5fb75d99ddf3fb219127bd303b1000ba2f75",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/admin-moderacion.ts",
+      "origen": "workspace",
+      "sha256": "cea7d769b25648ab43c9b836a87fe3fee5f580b2742630d166b8fe577d60d167",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-moderacion/moderacion-presentacion.ts",
+      "origen": "workspace",
+      "sha256": "9e737a4c9fd8e33ec57a473b6f3ca0ca1672e5450e55fd922f840c4316daade4",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/admin-salidas.css",
+      "origen": "workspace",
+      "sha256": "27d648d81dd9820ebebc615c4ee035aff5b8d99dbe28d2f9028fa96c0322b77f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/admin-salidas.html",
+      "origen": "workspace",
+      "sha256": "ef99d9523cc5d4b9adcfdba6b0428649a387830ae2a3ac1ec64b87a7290c0068",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/admin-salidas.ts",
+      "origen": "workspace",
+      "sha256": "10818723e9321d99fdbb47b219f0ca43d91c092d3db8ddd5bc45ea7125d0b3e7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/calendario-salidas.css",
+      "origen": "workspace",
+      "sha256": "c31f3df4e7834be8887bbbf9f70d29387a874588d8074f387be55cca72a37286",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/calendario-salidas.html",
+      "origen": "workspace",
+      "sha256": "6160e3d8df86b6898fc061d2aab0f5174d5f4ea9721808cd497cca3e46afe06d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-salidas/calendario-salidas.ts",
+      "origen": "workspace",
+      "sha256": "304b6a5fe379f903be04c87ba6fca7f2c8f871ad3b9e1cb6337fe78075af7d87",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-tours/admin-tours.css",
+      "origen": "workspace",
+      "sha256": "5f53e0504afb5165bbde366758eb932fa9e20eba89580527543f554438f70fba",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-tours/admin-tours.html",
+      "origen": "workspace",
+      "sha256": "0fa1ed3f01f3df1fc0e1d303745290b4557b670fed390eedb248f3a6a513468c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-tours/admin-tours.ts",
+      "origen": "workspace",
+      "sha256": "61b7ffefdc61e697013b442208b5ee489ee2b9f8d5d17e474122173ff00424e3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-usuarios/admin-usuarios.css",
+      "origen": "workspace",
+      "sha256": "ab32c55d70b6e90f44c19417a0fbf0be2be2c851996accbd8f1ee4e32c700713",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-usuarios/admin-usuarios.html",
+      "origen": "workspace",
+      "sha256": "bcf1c258d12d6e440b411676defc2d68228fb27e196c26432a07030a48370001",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/admin-usuarios/admin-usuarios.ts",
+      "origen": "workspace",
+      "sha256": "4946cf4af28cbc32ae877fb219033022eceb2cb3408ee2b3768fc3c27ee7b95d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/area/area.ts",
+      "origen": "workspace",
+      "sha256": "2842083655cb5d9787a4665ca5130ef8177da8cab24b834bf1be622275be2877",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/avatar-usuario/avatar-usuario.ts",
+      "origen": "workspace",
+      "sha256": "befc1476a6d90d1a949856dd8605eb3005f548d2916c736ddaa9f503c7f7ac4d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/avisos-internos/avisos-internos.html",
+      "origen": "workspace",
+      "sha256": "855631f2ebaa6593a64b785ebe0e19961191d3c664e4d369338c75abcfd513db",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/avisos-internos/avisos-internos.ts",
+      "origen": "workspace",
+      "sha256": "1c74c0180764679afc8e2491280c0626d6cf4580c6bde97a7ebb57095e2a75e7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/cliente-live/cliente-live.html",
+      "origen": "workspace",
+      "sha256": "70ff5835eda8649a280202a67e52d3ccdb7ed6058bf4d26f28ad1cf6e1eff54e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/cliente-live/cliente-live.responsive.scss",
+      "origen": "workspace",
+      "sha256": "10758f5b2a376182b573d5bfa9d24270f789ba61a7d544b9e708d43d550333e3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/cliente-live/cliente-live.ts",
+      "origen": "workspace",
+      "sha256": "44ed989b280a34036c49622b9a8b9e439cf8156b25731090289ab73ef671bb32",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/confirmacion-modal/confirmacion-modal.ts",
+      "origen": "workspace",
+      "sha256": "e3edc0411fcc65f0db4391b3d27972dc49ce68baafd4816731af539e31f148f6",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/dashboard-cliente.css",
+      "origen": "workspace",
+      "sha256": "f9b56c5c45b025340dc886dc4d885dd97161bf298108c776b818819cb9ab6928",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/dashboard-cliente.html",
+      "origen": "workspace",
+      "sha256": "e605b80b6d26aced9b45d4a58763f43e4725abd8e51fb8ef02c2b6e2b3c6925a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/dashboard-cliente.ts",
+      "origen": "workspace",
+      "sha256": "3c374aaeff89efad3f9b46df7d184e4f5c1cdd04a603a1131f225042303dd27a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/live-resumen/live-resumen.html",
+      "origen": "workspace",
+      "sha256": "c6a22c23379950b656985c5b101b438de8b8e6c066381b3b2f1f3b451cb0b4d8",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/live-resumen/live-resumen.ts",
+      "origen": "workspace",
+      "sha256": "ef810053062cc2f5e9a2bd926288a8129d30885f657c051b2d1b0663fbb981cf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/mejor-opcion-hoy/mejor-opcion-hoy.html",
+      "origen": "workspace",
+      "sha256": "1c941b3fb8dc815defad5298d62e5d3754ca6515299bcb0720bc54dd4eafd2e3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/mejor-opcion-hoy/mejor-opcion-hoy.ts",
+      "origen": "workspace",
+      "sha256": "b279d539bddb8c32faab3aff38227ab68b05c3d960f0185c53a8c541244a5de5",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/pronostico-marino/icono-tiempo.ts",
+      "origen": "workspace",
+      "sha256": "8c5613fe53aaec4be9327103f1d951069b9b400a2e5a72f913e907077c1a0dd3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/pronostico-marino/pronostico-marino.html",
+      "origen": "workspace",
+      "sha256": "34fce60329907ef0989dae87d129165f613fbd72ea472b7ef06894d2120286fc",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/pronostico-marino/pronostico-marino.ts",
+      "origen": "workspace",
+      "sha256": "0f52aae526e1e1ba8df0fc56877bb9cafe0d4033774433396c7892be6b6679db",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/cache-galeria.ts",
+      "origen": "workspace",
+      "sha256": "ceb47394cfe28b8f358010db5807213445b94ab2c31bad4ffd6bd7072ea56620",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/checkout-mensajes.ts",
+      "origen": "workspace",
+      "sha256": "68a9bd827189495a2900106bddf7fecc7c58ec80b880ccdab40939c08400ba1f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/foto-galeria.css",
+      "origen": "workspace",
+      "sha256": "e512d69f6694e503a5b1454def0153ab5f64e1d2e64fb28f3bd0fdc355501d05",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/foto-galeria.ts",
+      "origen": "workspace",
+      "sha256": "d6edf55efb0fb2a6653a3b1beb0db76b27a7108482b52aeda906a34cd2db7944",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/pago-validadores.ts",
+      "origen": "workspace",
+      "sha256": "42942bd9feece5c9dbcc3e25e4124b3cfe44bddd055b7282a123d72b7e5a870a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/recomendaciones.css",
+      "origen": "workspace",
+      "sha256": "73130727c629051456a7d5f51bdc21001b13ae3720f2b9fc1f0c47df7eb36762",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/recomendaciones.html",
+      "origen": "workspace",
+      "sha256": "5256aa627f2dc2141bc4b250c3bd152c5e90bf2d2ae5507fd14f0505d8a29c0c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/recomendaciones.responsive.scss",
+      "origen": "workspace",
+      "sha256": "89398f44b5a57ba7f735fc86eae7369a731d3a66dd9feefe9ef78304d5b0aea1",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/recomendaciones.ts",
+      "origen": "workspace",
+      "sha256": "e6c9a7b00bdf9e401e4772d328090a010516022ae8531b0e987f066d5c88fe7c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/reserva-plan.css",
+      "origen": "workspace",
+      "sha256": "ec88c7b3418d1ab6072458aa11ed6b7208c24e6552fe791ab39efeb65cda2be9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/reserva-plan.html",
+      "origen": "workspace",
+      "sha256": "543b3707d985a403d274b47c51513c2cb1637b890142a7992120fbc36af8c6b9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/reserva-plan.responsive.scss",
+      "origen": "workspace",
+      "sha256": "886ee863572423e7fdfc521ff4f2bee669dd8ee6e58834971c1e91aa9000d25d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/recomendaciones/reserva-plan.ts",
+      "origen": "workspace",
+      "sha256": "a70ff290e10c96b456660a87d3f1ec52289b68c72de9a366465d1bb63ed70830",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/dashboard-cliente/zonas-maritimas.ts",
+      "origen": "workspace",
+      "sha256": "5cc9c12d8096005f79f52c6cd7605cdefd2933520f7c154251d423567f6090f6",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/evaluacion-meteorologica/confirmacion-programacion-meteorologica.ts",
+      "origen": "workspace",
+      "sha256": "1f083a0a475041cfe83f5b4ce7ec66819343e849f382a14b47970acefaaed213",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/evaluacion-meteorologica/consulta-salida-meteorologica.ts",
+      "origen": "workspace",
+      "sha256": "531ff7a1016b21535b31613819273cf2f90c8e6d2ffaa74094a810101859c568",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/evaluacion-meteorologica/evaluacion-meteorologica.html",
+      "origen": "workspace",
+      "sha256": "e5dd10ddb8041640db75f4f8c37dc2d696079548fa3c1ce297fcf323ed9300bf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/evaluacion-meteorologica/evaluacion-meteorologica.ts",
+      "origen": "workspace",
+      "sha256": "0b67d516bb86df426c4a3bda5ba60ba37f70d787f14b22b2c462e06621f91ceb",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/evaluacion-meteorologica/simulacion-meteorologica.ts",
+      "origen": "workspace",
+      "sha256": "b6dc731a57f15a549f41e26d0d4bf95e77e554acb98d7e136e716c55349f46d0",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/carrusel-experiencia.css",
+      "origen": "workspace",
+      "sha256": "04098c80a4089dc1e89a1d007f44d507150f52d67a2504a031b360257589c1a8",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/carrusel-experiencia.html",
+      "origen": "workspace",
+      "sha256": "06a3e49131df8e881096e70559b34e4090441d8ce2e08acac7cb28d5c35224f5",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/carrusel-experiencia.responsive.scss",
+      "origen": "workspace",
+      "sha256": "212a9a3f9fc9ba84c6c84e80c0654741af9c33e6df5a7c06468c98ad33c530b7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/carrusel-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "2559dba280cd83cf95cc11a6076ab32bd7c0169ad7a6c539e1373ac38797d0da",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/comentarios-experiencia.css",
+      "origen": "workspace",
+      "sha256": "907deb696215a823a13b5df43dcecbacbdfb1949bc7b40d82e88f11889c0fb40",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/comentarios-experiencia.html",
+      "origen": "workspace",
+      "sha256": "da7a8906af5f2a4995d0b6a605fdecd727d0b84459f7d3cb008e188178cec092",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/comentarios-experiencia.responsive.scss",
+      "origen": "workspace",
+      "sha256": "6911ba41cae3a11dee8417b0a90253582d5c7b16fee820cf2c30cd93cefbc160",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/comentarios-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "2f662fe9e929cf0376aa9a61ef6c27c105739d16d640f13aaa894489fcfd759a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/compartir-experiencia.css",
+      "origen": "workspace",
+      "sha256": "e126243e265ffea081583c893971feda26a8430a02ce1b2067788ab9eedd7675",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/compartir-experiencia.html",
+      "origen": "workspace",
+      "sha256": "ead203201df30e754960db4d4e584f65cf06c09694c384e4ff8c2cb31b081e43",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/compartir-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "52374f72ac7c9aacf91e550db169db848ddf20151b77b8db43e27d09d3833b76",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/editor-experiencia.css",
+      "origen": "workspace",
+      "sha256": "42ca01b0e4d8b867603b377730f675a09ed0fb2e8fcb9a57d996c199e7bfd4bf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/editor-experiencia.html",
+      "origen": "workspace",
+      "sha256": "640278a991daa51482c47c0cb476871c23e98d1f4f4f398fb00360206d7e45c9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/editor-experiencia.responsive.scss",
+      "origen": "workspace",
+      "sha256": "954470dbcbf58156ba21de2cf285a5bac3e32de96b44ac80bb7ace3542dd339f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/editor-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "cfba5ca61269b80c3f3389bad7a410c81d2e95577a0c43bf22fc06d35d0eeb05",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/encabezado-musical.css",
+      "origen": "workspace",
+      "sha256": "fe436dbab7cb17e05cf7cc0c32e83a5d78ce19d3f306a852dbf1603caf59caec",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/encabezado-musical.html",
+      "origen": "workspace",
+      "sha256": "b8edd40437e1a69715efb9ad7b5aa2909bdf6b05c2cd9dbf40027a628f3ca166",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/encabezado-musical.ts",
+      "origen": "workspace",
+      "sha256": "869d433d970978f3c0bc0fa315b83d29f00941db4235f9697cb1590ee6634ced",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/estado-publicacion-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "53d7319e5f6dcb74e3ea6c7512fe5bcabc5bc0f40499749a23176f0259aa743b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencia-detalle.css",
+      "origen": "workspace",
+      "sha256": "9a1a5de4ed9d1424ac6c19293c39e53e2536cf84e8ef60d0f819c009e762c716",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencia-detalle.html",
+      "origen": "workspace",
+      "sha256": "937d0661dc8316d03c65d1f2aefa3de31662d0718967c0a818d749a19ebaeb7a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencia-detalle.responsive.scss",
+      "origen": "workspace",
+      "sha256": "7fb2132af9ef3c3af76a7b6d00a9d004aa9b7646de826894dc16071d8cbbfb89",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencia-detalle.ts",
+      "origen": "workspace",
+      "sha256": "d388f97042617bb334240fe7e425d6c56cc1dcea4a3538bf97acfe254679352e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-feed.css",
+      "origen": "workspace",
+      "sha256": "8dc3135d31a7445b6640b2774ad21723aff0baa6dedf7cd5ee409cf9c6f25864",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-feed.html",
+      "origen": "workspace",
+      "sha256": "37d63ee04c23ef8ad83d4c16beb81b0ece6b0674505d2c5ac856c701364fbeb7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-feed.responsive.scss",
+      "origen": "workspace",
+      "sha256": "b7ade78a316648475291bd6da38ed082787aa1bba888077a1541a2c2bfb1b086",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-feed.ts",
+      "origen": "workspace",
+      "sha256": "ae2533e97abd2f58f2b60615cef0a092c2dd59215a0e6fd29bcd3c384d8b7a83",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-layout.css",
+      "origen": "workspace",
+      "sha256": "2be66d83c2f5bd02740b35587e5690f806aa4ff4aa87d6c30836b1d46dcd7a19",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-layout.html",
+      "origen": "workspace",
+      "sha256": "f851c0dffb572ee3c8b156b879db0150aee21c16af4e61c0dd8b35eaaa907b58",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-layout.ts",
+      "origen": "workspace",
+      "sha256": "b0eea560784e2bafb13f9b88929d80c1001dba608f27f6d407a899025922a10c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/experiencias-tour.service.ts",
+      "origen": "workspace",
+      "sha256": "4393ba4bca4c03d2bf5c9979d24d175cb4c5d5dc566c7bc48780e2e1fd1ab7fc",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/fecha-relativa-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "9cfe9d4b1a369e464ac63b4736f2bd1e4ecd4c2276bb1d49d001fd93d0901619",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/lateral-experiencias.ts",
+      "origen": "workspace",
+      "sha256": "0c255efb924f71b87c68109c493d394b96ee32f6ee982f5215fbbf771dac371e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/me-gusta-experiencia.css",
+      "origen": "workspace",
+      "sha256": "9bdc9255d8adfaa87db4fd9141aedd5537573a3b44853b3fc584d27ea2476647",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/me-gusta-experiencia.html",
+      "origen": "workspace",
+      "sha256": "9f942b0d465e57a1ffb35fd2557dbca6cc5f7db32522e82f8c3551b01fa4c0d3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/me-gusta-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "99e0db4ae850325ef4775e8bb048a95aec7229830228486d409bbf0b7c968fb7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/mi-actividad-experiencias.css",
+      "origen": "workspace",
+      "sha256": "e62576c384261d1752251cf9d46bdc84aa2037ec9cab522225d867d87e70af8e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/mi-actividad-experiencias.ts",
+      "origen": "workspace",
+      "sha256": "085e8a8e24f58eda3beb3d29d165c9356fa6deb2043b03305c7faea14e799369",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/musica-publicacion.css",
+      "origen": "workspace",
+      "sha256": "75ff9ac218aec8c716f668a311f9cf09b4fd6021f500955b4964d1321583b42b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/musica-publicacion.html",
+      "origen": "workspace",
+      "sha256": "7ce6535ab692de849f1fcd40665143273de19477dff3c57cd11fe533c578ba0d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/musica-publicacion.ts",
+      "origen": "workspace",
+      "sha256": "90edae098f5b58dbbae91e6a2536fb2bb75e8c0040edd72b2a8430bb3187c4bf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/progreso-publicacion.ts",
+      "origen": "workspace",
+      "sha256": "ea2a4a72f8f670a5e689e57f04ae9edaa71ae09c245b6741d7fbc0933a765286",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/publicacion-experiencia.css",
+      "origen": "workspace",
+      "sha256": "6e3f0fd63435d51f1e48d8a934362f68071829e0c1b46c7bed19bb5bc8ae3b31",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/publicacion-experiencia.html",
+      "origen": "workspace",
+      "sha256": "99e55ee6a6e782d14d9a41b8a0004f240d30a8c46ac5ce87e4e3c0a5da332c8b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/publicacion-experiencia.responsive.scss",
+      "origen": "workspace",
+      "sha256": "9a8ab1cc14c5d4c111c5f3472b98d702dbd99e31d4705502653d425dc91e0bf9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/publicacion-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "398df7b8891904b49bf42a4dcc342f7828535d438ccbfe305fd016ad01914e16",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/reportar-experiencia.ts",
+      "origen": "workspace",
+      "sha256": "e4ff0438782cd545430b4a6b291c88a075373d3ba0ce3acf452baa4c60e64866",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-emojis.css",
+      "origen": "workspace",
+      "sha256": "cdaa8d12c649ad038c356629f14bc58283f3cc724ad894f722fa0760beddec29",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-emojis.html",
+      "origen": "workspace",
+      "sha256": "daa1b0dcc0c00c1e3c9791021192a9f325765df378fe8ba3a6e8c89b626af5d0",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-emojis.ts",
+      "origen": "workspace",
+      "sha256": "7f2b2458e872761978023483c83187c0cadc6b74b200480bb648d7ea477f43fd",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-musica.css",
+      "origen": "workspace",
+      "sha256": "5a519a82308bfb0c993397c2d010d2f529055aa29e0baa7db7db722b978c2e78",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-musica.html",
+      "origen": "workspace",
+      "sha256": "1a3ccee590b69c96b7bf9ab8d0782b2e9be460eb9fccc9799f78f379aa158683",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/experiencias/selector-musica.ts",
+      "origen": "workspace",
+      "sha256": "53850efa7769f5dc94c047decc2988cc1314420d90e1fcce79e5379cb39f7730",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/informacion-legal/informacion-legal.css",
+      "origen": "workspace",
+      "sha256": "d67e9db1b4971bb604333e4ff220e5abc7e9f59aa97a414852f41a761a0e2029",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/informacion-legal/informacion-legal.html",
+      "origen": "workspace",
+      "sha256": "e3753587e50d98168c08ed988b4f749ad6ab7bcc00983f2259781b1d2b17ad0d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/informacion-legal/informacion-legal.ts",
+      "origen": "workspace",
+      "sha256": "06a09891b56aff53d373518e415e2dc4a853f104147a187ccd59740a4da4611d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/inicio/home.css",
+      "origen": "workspace",
+      "sha256": "23d6f104b1a42457640c560a964bfe5c1a0e02803889691562cfc38b2476548d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/inicio/inicio.html",
+      "origen": "workspace",
+      "sha256": "f671f7b02368ec740939c0cdabbcf358c28b5dbf300976f8ebb59b655cefb435",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/inicio/inicio.ts",
+      "origen": "workspace",
+      "sha256": "32bf04569553c36b395bc4c9eb08d672e2ca27989f954b9fafe3b733e01325a6",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/intelligence-onboarding/intelligence-onboarding.css",
+      "origen": "workspace",
+      "sha256": "65f8f26551115bced08346a01c06a77b72b4311f072c4f4dee1e01a3bc259af1",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/intelligence-onboarding/intelligence-onboarding.html",
+      "origen": "workspace",
+      "sha256": "6efdfccecbdfde97b5b9b09ed4ec122bb0e35772048c0900dcaf6a0422cbafea",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/intelligence-onboarding/intelligence-onboarding.ts",
+      "origen": "workspace",
+      "sha256": "084dea6355e9c80ccf1fa8768f64a08fd51a5d04f2e1f1764cc88581c48e23a7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/live-chat/live-chat.css",
+      "origen": "workspace",
+      "sha256": "fe5ebdb068c5159ebffb5a003e6f21a54d0d2aa0bfdca1698fe725e69409914e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/live-chat/live-chat.html",
+      "origen": "workspace",
+      "sha256": "f988024f472fcd6c4a088d753a1d283962dd7ca8976aedec2c628e29c9448d8d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/live-chat/live-chat.ts",
+      "origen": "workspace",
+      "sha256": "d7f82ac53641e6a1bde2cf08db811effdb57802c686d7230056ee0675d991b74",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/login/login.css",
+      "origen": "workspace",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/login/login.html",
+      "origen": "workspace",
+      "sha256": "9ad965b617d6a1f68d77a1072a94f03529cdbe6c42e45f3ff8a2900cd41a57ed",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/login/login.responsive.scss",
+      "origen": "workspace",
+      "sha256": "34efd29485d664f6ab0adf1351d8783c56f280c1625e19a48851a73d1ca7722f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/login/login.ts",
+      "origen": "workspace",
+      "sha256": "a6d3f8e7e0226ca518537f9fcf2262c9dcc8b60d3ec50db8b913ce74c2cabc5b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-hoy/operador-hoy.css",
+      "origen": "workspace",
+      "sha256": "db6879c32f3eb6d6d45502013d6218dccc4c8c2f528ab6243fad31e97ffd53e2",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-hoy/operador-hoy.html",
+      "origen": "workspace",
+      "sha256": "92ef9a4920608130d85d60a442e362a8eb6a020e9fb3e4bb3b59884cff64e573",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-hoy/operador-hoy.ts",
+      "origen": "workspace",
+      "sha256": "3466a0eb210d74b19bcb3d04aa6e76db99041d243bbecea90faa80a1bd16133d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-live/operador-live.ts",
+      "origen": "workspace",
+      "sha256": "9327447dadae58eb235be4469de9f41e847ae5e00084ac12e018e59504b18057",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-mis-salidas/operador-mis-salidas.css",
+      "origen": "workspace",
+      "sha256": "d0aabbe72d94ca60af8c8d220ebe83e7a4680a7725a16a44a7b58b64c48832c0",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-mis-salidas/operador-mis-salidas.html",
+      "origen": "workspace",
+      "sha256": "c7daba72170429da92fc2d20e73ff406f05b269286b9d83ab8bc3db29c026482",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-mis-salidas/operador-mis-salidas.ts",
+      "origen": "workspace",
+      "sha256": "2b6ad1771eb55fa785ebc41015233a21131101ded1827ca87f9b1b0e54a58e4c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-salida-detalle/operador-salida-detalle.css",
+      "origen": "workspace",
+      "sha256": "fb8da52e211aabad6354bd3b195590c68d353119a4b927692c1082ee8b31a75c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-salida-detalle/operador-salida-detalle.html",
+      "origen": "workspace",
+      "sha256": "bd4212ef553d04fe29b91ab2520e96cbe77fdb960d42c73a8c786e0c81bd8540",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/operador-salida-detalle/operador-salida-detalle.ts",
+      "origen": "workspace",
+      "sha256": "e88c3cac9a72a12120e91df8de4e0f883e800a8bfc2c901d047b3854ad5b12d8",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pagina-no-encontrada/pagina-no-encontrada.css",
+      "origen": "workspace",
+      "sha256": "5f53e0504afb5165bbde366758eb932fa9e20eba89580527543f554438f70fba",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pagina-no-encontrada/pagina-no-encontrada.html",
+      "origen": "workspace",
+      "sha256": "5364ebe4585327275b3b5e648fc7d9618865ad8cfb77af895d8fd21621454ab4",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pagina-no-encontrada/pagina-no-encontrada.ts",
+      "origen": "workspace",
+      "sha256": "d31991b9cd74121867078aa56f4268a99bfbad3cb8f789e2e9efec324ad5993a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pago-yape/pago-yape.css",
+      "origen": "workspace",
+      "sha256": "9f4c90eecf6ddbbe643c0a369c053ac94cb85e24798a44e063d7751ee1ad2d06",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pago-yape/pago-yape.html",
+      "origen": "workspace",
+      "sha256": "d3499bdfb5dbb4ea4af09bc405a49d1b826752dd5bfd8ed7a780d446a11ad087",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/pago-yape/pago-yape.ts",
+      "origen": "workspace",
+      "sha256": "436f63a87503adbe556cc956a62e688d001197e5c9c0015e8628da94a546f8c3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/perfil-cliente/perfil-cliente.css",
+      "origen": "workspace",
+      "sha256": "cc7c5986fcc5cf9dae50ca6cdd73af7a4834356993fabe7402350ac66367ce90",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/perfil-cliente/perfil-cliente.html",
+      "origen": "workspace",
+      "sha256": "1e5f015df1406ffc0b0a6c09f9f9d3c78da6cf94c7f5c9b5ed9e24561f06e0e4",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/perfil-cliente/perfil-cliente.responsive.scss",
+      "origen": "workspace",
+      "sha256": "3db49d8c11dadee5e10d03821de260b490860256dd7b386dd2646e7145738f99",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/perfil-cliente/perfil-cliente.ts",
+      "origen": "workspace",
+      "sha256": "e082b4ae8ab93d70b266725e8ea79fa50d9cbcf7d730f67a5be681943781e162",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/registro/registro.html",
+      "origen": "workspace",
+      "sha256": "f83c2dcd6754bf48c2f0f9af68b0a59c7e3371e8fee2e5875685e8d63b4b9843",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/registro/registro.responsive.scss",
+      "origen": "workspace",
+      "sha256": "a04d00a646c3fbc14deeb2bd2a22eeef029bdfb5357f33ad92d7df42ff639e9d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/registro/registro.ts",
+      "origen": "workspace",
+      "sha256": "e8a60077e78a0fa16c2d30ac4a139a5bfe0ac5588c94948c861c3569712fb4cb",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/resenas/calificaciones-pendientes.ts",
+      "origen": "workspace",
+      "sha256": "dfb385d5c802e1c048f541baf833f76bf4f94d33ed98ddc7cd7ea0e06950b042",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/resenas/calificar-reserva.ts",
+      "origen": "workspace",
+      "sha256": "bc6da9382a1d418df13d943708ff248f7e9425c361652b2ccb5594350e3067ea",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/resenas/resenas-tour.ts",
+      "origen": "workspace",
+      "sha256": "f2dc8ae56eaaed98ca9544dc833d00475bbcf4999349379202e631bf44ee4f4d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/resenas/resenas.css",
+      "origen": "workspace",
+      "sha256": "84c47edff288755a8f79fb930cd1b5f987352312ead68653dd1e6d4fbe679ec4",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/consulta-reserva-publica.ts",
+      "origen": "workspace",
+      "sha256": "931c378a255d6f93a22be029b7e9aea147a1c4c970c2166fb2f7b3c37964ab29",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/historial-economico.ts",
+      "origen": "workspace",
+      "sha256": "211faade8a49304e35c91d84179d2978521f869c33975b69f34cc0360521d499",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reserva-edicion.html",
+      "origen": "workspace",
+      "sha256": "f7ad58862ad864a1b90a00e0e1ab1c4df580bf6af521d8f65d30381522e9db91",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reserva-edicion.responsive.scss",
+      "origen": "workspace",
+      "sha256": "628785853dddefa98802f0b74c6842034008fa6cf98dbd78360095ee834bf8ad",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reserva-edicion.ts",
+      "origen": "workspace",
+      "sha256": "b99ea8cceab4314e7fed55a7da10ee8cd3e2fd87bf098cb8e18b5c1cffd08794",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservar.html",
+      "origen": "workspace",
+      "sha256": "1f5f900c70a40d974e0c5ecccb5eaca3d6e0cf6176f3c9f2658f021823a10137",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservar.ts",
+      "origen": "workspace",
+      "sha256": "3676830316ee23f9e0703af2b0d97de8066ab4e74ac5910e721f7139a4263d64",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-lista.css",
+      "origen": "workspace",
+      "sha256": "dead7e0fbda6fc332bd7aaffc9a2b9a7a4fe4b2cb7316bf835b6e26839610f0d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-lista.html",
+      "origen": "workspace",
+      "sha256": "f4d9a49d8294c3824118ea2c2444b98521866415ea8d65ef333975fe54563a67",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-lista.responsive.scss",
+      "origen": "workspace",
+      "sha256": "4172cd45f0888c8722e5d603749783bfcdde933587350bd926fb70183d508106",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-lista.ts",
+      "origen": "workspace",
+      "sha256": "956cbb5975b625ec74a49be27cc36f825407fd0f4d98622442cdaaadfcea7d23",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-nav.mobile.scss",
+      "origen": "workspace",
+      "sha256": "cdaf60659afbcc16bc892096cb5d6d30a517b51d811a3c9add7bcc8b09a001f7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas-nav.ts",
+      "origen": "workspace",
+      "sha256": "2da0a91230e1ac4ff5634a8c044340ea0fce925b77cc515cdb790965cafe0aaf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/reservas.css",
+      "origen": "workspace",
+      "sha256": "b69cc5a5a7dc21454d0531d33595f9afb38c18a3feb2400e9734912baa3a9a79",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/salidas.ts",
+      "origen": "workspace",
+      "sha256": "ff74f1113fb6c3f3ed3e882312a33567875e41eb0269deab135c2a261200d5ca",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/sin-acceso.css",
+      "origen": "workspace",
+      "sha256": "5f53e0504afb5165bbde366758eb932fa9e20eba89580527543f554438f70fba",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/sin-acceso.html",
+      "origen": "workspace",
+      "sha256": "d9e60f0dc6e9417ec02ffed42fb7ce49dee70eeab2f78142598ea302a44d3e1c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/reservas/sin-acceso.ts",
+      "origen": "workspace",
+      "sha256": "0b26ec099b41bf70fea83499f54aab4dfc69abcbd2c35389ecb8e93cf3a6cf3c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/numero-tarjeta.directive.ts",
+      "origen": "workspace",
+      "sha256": "7ee8ddf8fdb6ddf317628f4bf1ec57eb675f7fc38d39aecabb83af833d1585a2",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/tarjeta-bancaria.css",
+      "origen": "workspace",
+      "sha256": "72d5f2ad4b3fac084dc7dc0ed211e6480b2c25a4be47d18d519785e9a582eebe",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/tarjeta-bancaria.html",
+      "origen": "workspace",
+      "sha256": "23e7156849655153b64c82e6c687f4d39c4ddfb871e7e9d60129a4cfc79a28f6",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/tarjeta-bancaria.responsive.scss",
+      "origen": "workspace",
+      "sha256": "30d307a6301380d44f38cb1231874270a9c670efa6f54d7abeb31fcef0bc3c46",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/tarjeta-bancaria.ts",
+      "origen": "workspace",
+      "sha256": "acba6112fd6a0b24b7e498e62341ec002368fb55b60c546212ad9c77b3a5a6fc",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tarjeta-bancaria/tarjeta-formato.ts",
+      "origen": "workspace",
+      "sha256": "fe53133c0f205e332925246d3a5ccd4a802c5d1c89635b324b1decc58ed5e292",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/toast-container/toast-container.css",
+      "origen": "workspace",
+      "sha256": "6f32e7fd4443c15a6e8a391f6bbc6f33ecca7e00685765f23740cae0c297446c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/toast-container/toast-container.ts",
+      "origen": "workspace",
+      "sha256": "36db001ce31a68e5fe17185f35c9d4e32a4da79475adef1370ab5713df3b9286",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tour-detalle/tour-detalle.css",
+      "origen": "workspace",
+      "sha256": "e08d3fcf6442612a192e1408968382f58d588f7b16284b47d612ea800c87e4f3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tour-detalle/tour-detalle.html",
+      "origen": "workspace",
+      "sha256": "f3c1ef386cc4bea781209088d70100c9b321b28c18c0e28d967611eed36d4d24",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tour-detalle/tour-detalle.ts",
+      "origen": "workspace",
+      "sha256": "7f1710ba9b1dddee6a4e4a7b1803bada114aa869dc82e434933eb6ceafb985e5",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/disponibilidad-tours.ts",
+      "origen": "workspace",
+      "sha256": "f8d707cfff1c483a5e8c56f963a2bf6179b4620143e85f9749b5fd0d4e947404",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/tours-cliente.css",
+      "origen": "workspace",
+      "sha256": "174279a7c7cd9afc7d191877f1a52c56ed2ed9e6fc9f7abccf9975325947ce9e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/tours-cliente.disponibilidad.scss",
+      "origen": "workspace",
+      "sha256": "3f02ecd6ee0446a4a360bcd582ee792ce8e1704e3d308ce200a0aa1399f9e923",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/tours-cliente.html",
+      "origen": "workspace",
+      "sha256": "b19b3f7b9f8aa86378c92263e386466ac0086e0df0bba55efdaa4dbb448b9e62",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/tours-cliente.responsive.scss",
+      "origen": "workspace",
+      "sha256": "efe3b0c56c5b94872415ae44bd1314c8bf5d4c402810cb253efbfa9864242b7e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/tours-cliente/tours-cliente.ts",
+      "origen": "workspace",
+      "sha256": "1161cd7990e33d504f20427a9423d78ea8af6cf2dffba0ac1d65eb2cf3fd9f73",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/ubicacion-tour/clima-tour.ts",
+      "origen": "workspace",
+      "sha256": "45a1e523c2eb9689d4f806f7ee2c63e42a23159bf293a0894fbfc4d1d0776673",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/components/ubicacion-tour/ubicacion-tour.ts",
+      "origen": "workspace",
+      "sha256": "062aca4494b917877a0c9f1b9feca6c74129f6c128f98d719ff6c24a71ed19dd",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/directives/contenido-carga.ts",
+      "origen": "workspace",
+      "sha256": "4f7bca57e6f0546077b934de0133829713970185d4a393503122bcf5b32c8e24",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/directives/entrada-seccion.ts",
+      "origen": "workspace",
+      "sha256": "55a7b545fb3aed75d23ce8bcdf65d87efcfb94472cdb5b09f32f99b34f0b634e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/directives/indicador-seleccion.ts",
+      "origen": "workspace",
+      "sha256": "c613b6c67f364f577f7371ad98c586fa13970a082bde3c27148878897343fd76",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/directives/scroll-reveal.ts",
+      "origen": "workspace",
+      "sha256": "8207b469f71ab95286aa631bbc3e4714b3e8af6084081871c233f3fcf818d47b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/guards/auth.guard.ts",
+      "origen": "workspace",
+      "sha256": "4c08cea474b841578bc9893ea6a9ead026f436913fd91c3a87eadcd832e81a4b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/guards/role.guard.ts",
+      "origen": "workspace",
+      "sha256": "25d12dcba714964c4a6dd74588c36c055173e26a5e56cd1366ce01b0b6980b94",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/interceptors/auth.interceptor.ts",
+      "origen": "workspace",
+      "sha256": "4d202aa01ca70ba510b98cbb7776a30a2643a0ba6ea9942086bbcf30fb66762e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/admin-layout/admin-layout.css",
+      "origen": "workspace",
+      "sha256": "3126ebe4e3ee47fbc5cf864bea2dc1521783fad8d3959c9022b728e0341ba580",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/admin-layout/admin-layout.html",
+      "origen": "workspace",
+      "sha256": "646462276c7c034f1c39ef16a67f5bb65482c44378f81396e47ac1d858dbd911",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/admin-layout/admin-layout.ts",
+      "origen": "workspace",
+      "sha256": "6316be10709ba66315d472ab631403e77f72aaf96dd0bf3d329f8de18f0efba9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/cliente-shell/cliente-shell.css",
+      "origen": "workspace",
+      "sha256": "69387d7853a8580436b2ba11abafece739dfd52ee96340aba4aee50c922c4a63",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/cliente-shell/cliente-shell.responsive.scss",
+      "origen": "workspace",
+      "sha256": "4dda729cb409bb80e2aba4c1c10fe4c4efb23f82075e420909fd519e7d1a1691",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/cliente-shell/cliente-shell.ts",
+      "origen": "workspace",
+      "sha256": "46e5817d306e8858342f20c0ee94c51bb05ab071ce7e082aa489ba53fe6737b7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/layouts.ts",
+      "origen": "workspace",
+      "sha256": "d23bdfcdb598f849ae8b09cfac5bf1157343e7f9c1c9d18ad4296bb3980d8d8b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/operator-layout/operator-layout.ts",
+      "origen": "workspace",
+      "sha256": "c27a3774f1552a24825595d57e0ee0fdba6bdbcda4d55dd052e95faf4eadf64c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/layouts/private-layout.mobile.scss",
+      "origen": "workspace",
+      "sha256": "28d4634123d50418869a44c5e95a3c7b65928ca158511219b1dc48748b5a0364",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/cabecera-cliente/cabecera-cliente.html",
+      "origen": "workspace",
+      "sha256": "2946cb1eceb9cb3a081d6dabd9c89e70e52f2ffa33a69a96afa6df32f2929d39",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/cabecera-cliente/cabecera-cliente.scss",
+      "origen": "workspace",
+      "sha256": "5a6ca424dbea0921bb909d53689676039efa827f82fe4783f0a6740c7257373c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/cabecera-cliente/cabecera-cliente.ts",
+      "origen": "workspace",
+      "sha256": "b7083f06d7a39b5981b446f95268cdeea2c4cdf31dca08b7d4c42b292fa56d8d",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/cabecera-cliente-port.ts",
+      "origen": "workspace",
+      "sha256": "a05de2f3f57b95b3add85817fef83c77e9aab263b030793a1b3cd370230b5cc6",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/dashboard-mobile-preview.ts",
+      "origen": "workspace",
+      "sha256": "819249162698457e6c2d7a386db88aac609fa65a80a2e881f370171198900f89",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/dashboard-mobile.html",
+      "origen": "workspace",
+      "sha256": "158b5fe03f8f571bf5b57fec4573079d03b193c3ff8d7d00bd38623419b10324",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/dashboard-mobile.scss",
+      "origen": "workspace",
+      "sha256": "b0ce30bd73198d4c9ee454feb45a79a472232b108c9e1d2e0064716cc2e6530a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/dashboard-mobile.ts",
+      "origen": "workspace",
+      "sha256": "bf73e8c5adf6c9ca38f97d996fc79189fde6c18343b41b9ea823fad33161bd5e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/dashboard-responsive.ts",
+      "origen": "workspace",
+      "sha256": "6fbbe3acc547c306d1956260f8a7cdf3ba3407d7ecffa6cf0bb9719e0c2846f9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/perfil-cliente-port.ts",
+      "origen": "workspace",
+      "sha256": "cf801f8ddedc24dfc2a2201d73a9254947a3258dd1786c75a6de8bd42b092fca",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/plan-dia-mobile.html",
+      "origen": "workspace",
+      "sha256": "c734ed28db4eeadd4177922ffa94ddf0ed8fd6cad732f17a48449fb771e60116",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/plan-dia-mobile.scss",
+      "origen": "workspace",
+      "sha256": "634ff4606dccee130b396d42de47be4cdaa0a4b1e8bb69634749a76ff91e6522",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/dashboard-cliente/plan-dia-mobile.ts",
+      "origen": "workspace",
+      "sha256": "72d5258cb11a1e472a90d0940445125bbadc4a32dada861edadc4b1cd810a8a3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/inicio-publico/inicio-publico-mobile.html",
+      "origen": "workspace",
+      "sha256": "643a9ebdf857a749b9a9ad3bf2d99368b0029149b3d684450d2a5880c56840fd",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/inicio-publico/inicio-publico-mobile.scss",
+      "origen": "workspace",
+      "sha256": "dd8b56ec4e77b48cda27a8fff3034165689f4efddd81ed46f885a71b7cfe7b0c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/inicio-publico/inicio-publico-mobile.ts",
+      "origen": "workspace",
+      "sha256": "24bc8e84be96fa39a99326a23a4dd7634e23e80d540833e8f9f44e50d6786121",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/inicio-publico/inicio-publico-responsive.scss",
+      "origen": "workspace",
+      "sha256": "009518fc551a3f4db5ee96cb4c889676019c4bf1a436b5f222945cf13daa0591",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/mobile/inicio-publico/inicio-publico-responsive.ts",
+      "origen": "workspace",
+      "sha256": "96885b3b15fdd10d15339245980daa6883b938335f10a68eea75c044c9f95bad",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/navigation.ts",
+      "origen": "workspace",
+      "sha256": "0606686412abac68b72e0f96d15c053e4e088b71232fdd4fdd30d5225038dd50",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/audiencia-live.ts",
+      "origen": "workspace",
+      "sha256": "7262c6da5dad7ab28d71d680b3646885e98fd207b646bd3ff8ae56945577cd87",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/auth.service.ts",
+      "origen": "workspace",
+      "sha256": "a1e51a109d21833863fde2ed7a14694a3d1158faee5d8d79aa274ae12e653129",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/avatares-experiencias.service.ts",
+      "origen": "workspace",
+      "sha256": "15ece02a06f7e651b0ef047453a45d0627b90ede6807e2b4b941994246631518",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/categorias.service.ts",
+      "origen": "workspace",
+      "sha256": "6ef6f6eff702e3b1b7358862c0ad6bf6d26b1665e2206fe5351dad0b94c342bf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/cliente-live-salidas.service.ts",
+      "origen": "workspace",
+      "sha256": "edec1e910283f02b9dc511475b988d0e05cd42a09c095c0ff265b2f9af306cf7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/comentarios-live.ts",
+      "origen": "workspace",
+      "sha256": "dd84006856f727272266c66852c242a08b235093368cb86e24f5d1451e993d68",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/composicion-pasajeros.ts",
+      "origen": "workspace",
+      "sha256": "c7529565ac2b9bc0e6231a9913a3c74d85a8b71d9883e0a1da93c8796d06afed",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/confirmacion.service.ts",
+      "origen": "workspace",
+      "sha256": "e05b1802eeccf4bdbe6e30303000da5e39820e72a04f593b214c7e102fad5e76",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/dashboard.service.ts",
+      "origen": "workspace",
+      "sha256": "586b1663e92095b024b2da40f4951a9a45a17b13737793e467bdc31a4ebe1335",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/embarcaciones.service.ts",
+      "origen": "workspace",
+      "sha256": "508da6fe92292dbae243dd693082f9b80d3877912489097f2dfbaa58b98dfcb8",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/evaluacion-meteorologica.models.ts",
+      "origen": "workspace",
+      "sha256": "2176bda7564085a4d41558c9c110bfefd3371ef1db777d9136fb3e7780df7a7a",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/corazon-vuelo.service.ts",
+      "origen": "workspace",
+      "sha256": "94e4fc152ccb0ae8c1cc5efbb1bfbfa22e1e79b88d745c5e320020e03155fee3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-denuncias.service.ts",
+      "origen": "workspace",
+      "sha256": "872ff8809e2dbc2e47b900dec845489d83cb55d979e0ffebadd11a7531d11aa5",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-envios.service.ts",
+      "origen": "workspace",
+      "sha256": "cd2512615fa9102f678114d23bb7f6dc3ec36fc5bf96ce577bb07aa89426f508",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-error.ts",
+      "origen": "workspace",
+      "sha256": "226eadbe0b1a698ed2010b5f9122cf7882e2be73cf9f7abbf27019e27c25d42c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-incidentes.models.ts",
+      "origen": "workspace",
+      "sha256": "fa36fd4cbb9d2f9c054cdfdb905053bd5f67fde5748023bffb3cef03e34003fd",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-incidentes.service.ts",
+      "origen": "workspace",
+      "sha256": "b46e105f7c599ae4f6ecee263e9e408f2f65a29c8ac1b6db19a203c6d70196f7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-interacciones.service.ts",
+      "origen": "workspace",
+      "sha256": "8fd20bff5e04b8ced37b1c4b48b9f3c347ea8c478c85a7440556c5d3eea4da2f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-permisos.service.ts",
+      "origen": "workspace",
+      "sha256": "b94b5e53abd06da431170244f0ea7dbe853dc80b5b3a47b02e2bb1a9d050f99f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias-privadas.service.ts",
+      "origen": "workspace",
+      "sha256": "13e217f37a2088a6f97bf2cb53f04231ab8894d089d5d8e71f7e8895cbf38816",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias.models.ts",
+      "origen": "workspace",
+      "sha256": "bfe9a8db7c70dd730947a02103f6b7df63724ff0473b4f4af2c06400f96afefe",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/experiencias/experiencias.service.ts",
+      "origen": "workspace",
+      "sha256": "1ef9637b60ca90ae928aeaf7cce23022024e66bd2136af5615791116d5f24d6b",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/foto-perfil.service.ts",
+      "origen": "workspace",
+      "sha256": "945f81d7ce476862fe67a4aff4674b5eafd8397eac89ada69f9f7af97cbd1307",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/galeria-guardada.ts",
+      "origen": "workspace",
+      "sha256": "2d2f511ef59a8e0d05b379d75600619b158e3fea0ed12ca17ce7aa7cfd71f8c7",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/intelligence.service.ts",
+      "origen": "workspace",
+      "sha256": "6f195f60674a3f5308eeea5e2fe87106148ee176a36ab259452c4e4bafb3ff65",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/live-error.ts",
+      "origen": "workspace",
+      "sha256": "2d2d964beee159fb81b7c321c46ab2bfa1c7fdabbc4c2b5b3532091d1f7864bb",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/live.service.ts",
+      "origen": "workspace",
+      "sha256": "5e2369ff9180940e0e0342a147f3de5c90bd89866e314eef0354006333130010",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/modo-demo.service.ts",
+      "origen": "workspace",
+      "sha256": "d36bcdcb466391a7fd75a884d3c380508c666209104ca174507c6c9495a1a648",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/music/music.models.ts",
+      "origen": "workspace",
+      "sha256": "a2c8966997fafcbef76fd9be384a3eec6ea66e3f623516c7878c9b5184ad2446",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/music/music.service.ts",
+      "origen": "workspace",
+      "sha256": "059b7c0c2e4d8b6fec1e106e434a2c609ae10a6d9a0584d34c85d736dd7ad869",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/music/ondas-music.procesamiento.ts",
+      "origen": "workspace",
+      "sha256": "854c28cf5a557c0a75d286d6ab233fb8eb356f2e46aeba22fd6687fa69268d8f",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/music/ondas-music.service.ts",
+      "origen": "workspace",
+      "sha256": "3cd72e2b3a1675ba419b61b2f76b00979ee40fc02612d712302b7848184a71a3",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/music/reproductor-music.service.ts",
+      "origen": "workspace",
+      "sha256": "974d8d75a8f589a486dad1076ed44886278c24907218a1123442ed8066106114",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/notificaciones.service.ts",
+      "origen": "workspace",
+      "sha256": "e3d79977e228fb0796058ff5d7138b38e38a3393c72c8b3a2066d148a665445e",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/ocean.service.ts",
+      "origen": "workspace",
+      "sha256": "9f0fd51ff8a5d416336288c18e98bb3eac606ca0d6e6d9e3e518da9852939e2c",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/orden-listados.ts",
+      "origen": "workspace",
+      "sha256": "e3efee5476002bb3c51e0115e4ad7ff181532af520a7be0b4bc0a92bbad3c6ce",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/pagos.service.ts",
+      "origen": "workspace",
+      "sha256": "b6ecf901c81143070372753d17e690f647089470946cadf0d3924209d9ee3f17",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/preferencias-opciones.ts",
+      "origen": "workspace",
+      "sha256": "46995c67ec9fb34562d672a294b75ac8cbefedbcdb42f2fa298bf97155e2ac35",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/preferencias.service.ts",
+      "origen": "workspace",
+      "sha256": "9421e89283175feedc180f8202185ce46466ed2b4a66f027fd7b11be5b89d4bb",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/resenas.service.ts",
+      "origen": "workspace",
+      "sha256": "0532f1a5548f72b783a3ea00d108a6c36efa8cc8379d8dca6339ca6785926673",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/reserva-plan.service.ts",
+      "origen": "workspace",
+      "sha256": "0ccc2dfa4c54cfe68c6a43f51ce5d170680f7c5248407b2557b0784e9fff3408",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/reservas.service.ts",
+      "origen": "workspace",
+      "sha256": "1d5e9c67c0ccf610869879b3c1cb2fb33c3fa9c72a3d0d841eaeeb0da2c953dc",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/salidas.service.ts",
+      "origen": "workspace",
+      "sha256": "4277523b02bf126b980f3396cd018059fcd99755009658c7a5708d73e3c18942",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/simulacion-meteorologica.service.ts",
+      "origen": "workspace",
+      "sha256": "a394b4bb4b5ed892aaab88b1209e3a0ff4a8329bda053e57fc2d66b425a705f2",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/toast.service.ts",
+      "origen": "workspace",
+      "sha256": "5e779f32f53195d9deaadf8a9ac7a2a07ee7ebf3b8f0b95ccf3e5c6673d985ce",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/tours.ts",
+      "origen": "workspace",
+      "sha256": "f66f558962009f6c160bcdfb445bc5ae9375901b37eb34c25ede26632b4dc066",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/app/services/usuarios.service.ts",
+      "origen": "workspace",
+      "sha256": "8e906b784c1136577d0d64b033b69dea7368e2be2e0e241e3e5bdd317be97ad9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/cliente-acciones-motion.css",
+      "origen": "workspace",
+      "sha256": "efa8f3bec4fdbbb9a7967e548609dde7c9bb737e7981bf39a16d7a3018817b97",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/cliente-carga-motion.css",
+      "origen": "workspace",
+      "sha256": "739ddf52077b34c3b8884ba85062ae66f7e5153bae7b625f3eb1258bd555fbea",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/cliente-microinteracciones.css",
+      "origen": "workspace",
+      "sha256": "ce2900ed839522e50d83237dffd680699bcd9bf757c92f30417014fdc3734828",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/index.html",
+      "origen": "workspace",
+      "sha256": "bf28a1d5c61de038ea1614c65ada0c59753b0f6ed4921e26706954e3ab2d30bf",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/main.server.ts",
+      "origen": "workspace",
+      "sha256": "b95eeb5c0a5e99418bc618576cfb7a3deef9411c74d5eb9db52f4d7f7894bc71",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/main.ts",
+      "origen": "workspace",
+      "sha256": "a53d8bf50034149a8d8b171377d40bfa2cb72535f30894af63a4429355332c76",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/proxy.conf.json",
+      "origen": "workspace",
+      "sha256": "f16ac52c9374bae011d5a9176d5b01bd5ae49ec324bc21a829a2ca91bbe467b9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/scroll-reveal.css",
+      "origen": "workspace",
+      "sha256": "6edf078aecf3f495954f78b8103dbbe1f6c73642c338db13c1b6ad61af0c9d94",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/server.ts",
+      "origen": "workspace",
+      "sha256": "00e410897c2e918bf853f323ba304d44cf68ba1439d2c4ef6498ac8df24713ee",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/styles.css",
+      "origen": "workspace",
+      "sha256": "68741807c70d97001461afd2152443fefd08689ebfb3db43b1f4ea95e5ec58f5",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/testing/fixtures-http.ts",
+      "origen": "workspace",
+      "sha256": "e58e6081abf5e3621610ee9ee90ada9089b42a862708a9005367fe5fce89fd64",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/src/tour-motion.css",
+      "origen": "workspace",
+      "sha256": "0eab117be7a69142598a5e1eadf3b1fdbdb56f3537ba24629749829e576040a9",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/tsconfig.app.json",
+      "origen": "workspace",
+      "sha256": "2f8960ddb791088cffd301440ca08ba11b09a3d38fac06c6b19fc0c8c4d66d67",
+      "modo": 420
+    },
+    {
+      "archivo": "seatour-frontend-angular/tsconfig.json",
+      "origen": "workspace",
+      "sha256": "2031c6eeaaa0d915996282c0ee05cbb8fb54ca2323ccc83f696eaf1e3b39a745",
+      "modo": 420
+    },
+    {
+      "archivo": "sql/20261125_embarcacion_imagenes_adicionales.sql",
+      "origen": "workspace",
+      "sha256": "932690bb98b8f2c1990c76d4f401437d16ff06c4f24b91ac39d2bfcd89cec0c0",
+      "modo": 420
+    },
+    {
+      "archivo": "sql/20261126_music_publicaciones.sql",
+      "origen": "workspace",
+      "sha256": "97852cc8d8af55cad21e5aeca85b0a2c4098419d668c330d1d7bc67a4cbe56d2",
+      "modo": 420
+    },
+    {
+      "archivo": "sql/20261126_seatour_music.sql",
+      "origen": "workspace",
+      "sha256": "83471084248bc6debd594836f53550034901f32294976b484c91fd0046b51d43",
+      "modo": 420
+    },
+    {
+      "archivo": "sql/20261126_tour_imagenes_adicionales.sql",
+      "origen": "workspace",
+      "sha256": "fa4c8ff7f023c981cc3d97ea2f350082c25f5d738b06fcfce279d8ee9a9f7e54",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/SeatourApplication.java",
+      "origen": "workspace",
+      "sha256": "f138112e35410cd4202aa87ec71d21606575ba1e551d360aa6a928ac0c4b7efd",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/calibracion/CalibracionModeracionLocal.java",
+      "origen": "workspace",
+      "sha256": "183d367a0fb7bd10441244eade75c7e1c3d3ac3fe376adefa692606cf2007a1e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/calibracion/PoliticaCandidataV3.java",
+      "origen": "workspace",
+      "sha256": "e757acf04f6bde04f39f04bdfa9c65e46b48f6a1ae358e9822baf22e9bff9161",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/AdicionalesIniciales.java",
+      "origen": "workspace",
+      "sha256": "d4f1e2d9d84987469423d33e739052ef104952a754d159990f09826937c595b8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/AdminInicial.java",
+      "origen": "workspace",
+      "sha256": "5200548a752e84064cddf1f4643bace2edd69e50b366446f268c745d1d7d9e6b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/CorreoDiagnostico.java",
+      "origen": "workspace",
+      "sha256": "dac00774b8500215cabc586cf9b6ea69aeff59b7ee1332c54a99058c5640aea2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/CorsConfig.java",
+      "origen": "workspace",
+      "sha256": "cf29eaf3dd5418fc828cf39dfd9c78a2c8c55f104bfd8676f64af9ac6bc982b3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/ModoDemoAccionesFilter.java",
+      "origen": "workspace",
+      "sha256": "528e1d2e000b6b5243010cf9cb9ca7b177a71ad05c230bee606bf967ee938895",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/PasswordConfig.java",
+      "origen": "workspace",
+      "sha256": "3451aeb4d34a31ea2408cc261331076718f0a507d275563969ac39b8b284996c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/ReservaVencimientoWebConfig.java",
+      "origen": "workspace",
+      "sha256": "eb261fe21fc940fae4ca83064e70aa29c7a8d83816d0a078705c6cddb4149c55",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/RolesIniciales.java",
+      "origen": "workspace",
+      "sha256": "06b06befc72c8559c11ffc68e4a553ee62841b50e0fc2d815929d2ee99adc657",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/config/SecurityConfig.java",
+      "origen": "workspace",
+      "sha256": "f8948b76a7e6c9ca41e8c0823c9f0715467f6bb82cf86b480b8ca195cf913859",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/AdicionalController.java",
+      "origen": "workspace",
+      "sha256": "7be755bdb3d858507fb8db1d3c9ba94e441ba5f9c8b6fd18d463c78c1cfe97ea",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ApiErrores.java",
+      "origen": "workspace",
+      "sha256": "86e0e5b50896200570ede5de383f0582a04faaaac98da72097c017d3b37f60b8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/AuthController.java",
+      "origen": "workspace",
+      "sha256": "d92ab181afc5a8f3933002f8fbafe9a4d6482334cd5c4fae47653405c8e61fbb",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/AvisoMeteorologicoController.java",
+      "origen": "workspace",
+      "sha256": "8d96dff9e854dc5cf0bcce9e2e43e4d5198f0b93f291ddb09beafac999335f00",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/CategoriaTourController.java",
+      "origen": "workspace",
+      "sha256": "7bfa455a975debe58e6fe5b5c8ad341d10a7a7b3d4401706ea17276c9aa32028",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ConsultaReservaPublicaController.java",
+      "origen": "workspace",
+      "sha256": "0209142b10e4bc1b1632d7d02e091c4d8ff7ce1f4eaaa84cfbf84818f8512337",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/DashboardAdminController.java",
+      "origen": "workspace",
+      "sha256": "5c52e1cf719d3cd6b133b398ed0ff126195c7df53de2fe0b99d7b1f7b63acf37",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/DisponibilidadRecursosController.java",
+      "origen": "workspace",
+      "sha256": "e3b63f47b6efdf0cfe573a6f0d1a4470e955c4e38442a8abe5572b73cb0b631d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/EmbarcacionController.java",
+      "origen": "workspace",
+      "sha256": "94092daf20f62209cad575a57962d227cb09bb313b0bd6f17db64dc95ae17995",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/EmbarcacionPublicaController.java",
+      "origen": "workspace",
+      "sha256": "b78141f52d65d3828501e9c4a7999f18aa7f5aa4dd7f09f180274de8df29a9c1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/EvaluacionMeteorologicaController.java",
+      "origen": "workspace",
+      "sha256": "83b34b010c2615f9178e5a0d8987e19ac6fd037ed560695b974129fd6084c9d4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/FotoPerfilController.java",
+      "origen": "workspace",
+      "sha256": "00e4512eaaa7ab20cac7d7864e216c9257616eafbdc4edc0f1238554607bac12",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ImagenEmbarcacionController.java",
+      "origen": "workspace",
+      "sha256": "9f383e8cdc1a165122a56cee49f69fb1818ce8c7dc122784adbc310d008ad0f8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ImagenTourController.java",
+      "origen": "workspace",
+      "sha256": "4c7ebce3c139320d7b0abcd546256279bb1b62d9b1ceb8b5fbbbb13a00fc6fa9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/IntelligenceController.java",
+      "origen": "workspace",
+      "sha256": "4c3c7a9652224ab1ad31a9e15a13512e1c4fe8ac600e0e11b654b009f5d40e91",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/LenguajeOfensivoErrores.java",
+      "origen": "workspace",
+      "sha256": "461580c52a15a02219c6df5c3f5123c25cbe408b41d5c2427ee047db7b34a479",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/LiveController.java",
+      "origen": "workspace",
+      "sha256": "c0c10b1b61c11f27bf64f23f57af3bc2b333c65da4f53b5f988a9a87628cb9f5",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ModoDemoController.java",
+      "origen": "workspace",
+      "sha256": "8890b4953bf665e7ac312e75211a41c5322634e7469e9342ed280ad4b3128078",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/NotificacionController.java",
+      "origen": "workspace",
+      "sha256": "c05a2f9aa8d319b36c2224dff05a702e25458e2b8a4f7981102a73322e3bdf02",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/PagoController.java",
+      "origen": "workspace",
+      "sha256": "015b091cac31346efae412c902bc52386c895399e508d881b4f9f2356c0a0b73",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/PlanReservaController.java",
+      "origen": "workspace",
+      "sha256": "38cbe954405bc639550cb9885f53ae2a44a2a20bf04c3d7a0ca0e77da394965f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ResenaController.java",
+      "origen": "workspace",
+      "sha256": "5bdd51e553e184679ec032d58c22de92daacf503c53fc0afa723f5193df26ff2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/ReservaController.java",
+      "origen": "workspace",
+      "sha256": "1bf274f6c4ba9f75ea2577fef89bc69c748eac2e270455dfe1556ffaa317e92e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/SalidaProgramadaController.java",
+      "origen": "workspace",
+      "sha256": "acebe9684a713293d873da63fbfcd1ea6a502210b9e2bae10417c74df127f174",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/SalidaProgramadaLoteController.java",
+      "origen": "workspace",
+      "sha256": "7c91c5b5e0973efcdaecdb4a8b7e9ceef0d3e0abd753492ee23b188f3330550a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/TourController.java",
+      "origen": "workspace",
+      "sha256": "0db9f74fd74415a85fc641774ca36558f9817ed58ec26eec6446315e5e4ce7c1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/UsuarioController.java",
+      "origen": "workspace",
+      "sha256": "3b3f99b19d7aba49f314f6c41bdf81c0c264704369780f53bdea9286a7f4846a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/AvatarExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "8c3d5dcf949a5694017bcd696344540ad85c042c6e5628c159be1f3700cf8f14",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/ComentarioExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "2fb69c71be65624a23b6540334eeeb0efa6eb1a5b160dde155f7d008f8b91c47",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/ConsultaModeracionAdminController.java",
+      "origen": "workspace",
+      "sha256": "7ee4f84b867985b733046c296776531df7ce2d2c1cab10b752bd5f334ee2799e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/DenunciaExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "9e9a6f65b79f70773ef642d30707e27a01d90e14e86cfdc1da92902e181dedc1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/EstadoPreventivoController.java",
+      "origen": "workspace",
+      "sha256": "c870b4e3378fd2d259da1f1d5db065d369f4070b445da3932a17a000313ef0e0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/ExperienciasErrores.java",
+      "origen": "workspace",
+      "sha256": "179aa7b7409c4b06ec4dac5f8f3951f65a223bcb687e92ff3d3ecc50ecafbe9a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/FotografiaExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "24575a4776f9122d04518d41c7ada30c9375a07b66ac92ec5b4b7f4ddf329bad",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/IncidenteExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "44cc1998c69baca19977ebbb13409791b1457bd45af3a0eccd4b7eddaa3329a8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/MeGustaExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "79983ae04a8ced559a18cbdabfafc885fa12bc18ec0ac59c40a4b0914d62d094",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/ModeracionExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "ac75fbb23e211a2ea62990e55ca9e523f9352c516c1e4d97cc1281836093123f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/experiencias/PublicacionExperienciaController.java",
+      "origen": "workspace",
+      "sha256": "d109aa9478eaa35e1a662bf8d12ecc954a3ef714973a6d057b552cf49e357d6a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/controller/music/CatalogoMusicController.java",
+      "origen": "workspace",
+      "sha256": "0faa8740a539c8c3f9c47a03f0d6c031144575ad1c318c678526398ac34f2ff2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ActividadMaritimaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "4da24ae64e19674d96cefdec2bf0c1872ce0b4745a6cceeae632fa3e0485dc26",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ActualizarPreferenciasCliente.java",
+      "origen": "workspace",
+      "sha256": "dff4ba572b8f08fcb7a7adc999c9355ca274c2b152abaa5da533d50ad93e54b8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/AdicionalRespuesta.java",
+      "origen": "workspace",
+      "sha256": "854c8ff2d8ee05858ab496f893c13d437bc3496445b95c131f68ffa6fdd20820",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/AdicionalSolicitud.java",
+      "origen": "workspace",
+      "sha256": "c5e0294ccfc6b179120a412afe25393ad4877bbc9bfb474c5f75475c95fbfd1d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/AfinidadRespuesta.java",
+      "origen": "workspace",
+      "sha256": "4d40ddc869de1cc62f28921034348a202839e826b387788e8429821e8bbc9526",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/AvisoMeteorologico.java",
+      "origen": "workspace",
+      "sha256": "e25b408652733034a914398bd7adeb2476f7e77b61907494536d4c5b235824cc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/CategoriaTourActualizacion.java",
+      "origen": "workspace",
+      "sha256": "64a6788bf4af33febbc3b5b9496c0f3c1c01334340e27c24229720dbb4058322",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/CategoriaTourCreacion.java",
+      "origen": "workspace",
+      "sha256": "458248acec812f75c8d90746b6b64a2e28920d29472e6974c58aa2b17114d54e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/CategoriaTourEstado.java",
+      "origen": "workspace",
+      "sha256": "7f193d0a24092bdfe493db1ceceec51a84d834f6892b88ddd4be5583c6a00593",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/CategoriaTourRespuesta.java",
+      "origen": "workspace",
+      "sha256": "1a179ed87c6e5f5aedd6efededfa7ebfea6473088ae65ee7c8797de54578f328",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ComposicionPasajeros.java",
+      "origen": "workspace",
+      "sha256": "fa7e63294d13ce3114b80ee45dda21cfee5d09cec452fdb831b2faeef041f76b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ConsultaReservaPublicaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "714cb39eeb20f94ccc37277af0c6f63b0fbe638a13f606726c496ac077b17a88",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/DashboardAdminRespuesta.java",
+      "origen": "workspace",
+      "sha256": "0b207344016d491c62749316a6c29c0bbcc7dfe5a7b995af3ea5a4a04404a332",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/DisponibilidadRecursosRespuesta.java",
+      "origen": "workspace",
+      "sha256": "7dbc747258cd8664448b4ae5af9d4652266f33d474e36dd12b5bd0cb040d69d8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/EmbarcacionEstado.java",
+      "origen": "workspace",
+      "sha256": "63bb7ca8af9796bb048f615036035b8984bc3bc80e294a0c7892f7c9c3855099",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/EmbarcacionPublicaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "0fb9a69f1f573687776d3c73002e964859effde1a4452d90e7473c557a3314e0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/EmbarcacionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "e90b76f5394358be4b8647d7c78a36faa4dd22afaa720f72f47fc0595675960e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/EmbarcacionSolicitud.java",
+      "origen": "workspace",
+      "sha256": "796e02cd0280ac3a2226bef447c1f003799cedf8735c88368eb3635c50dfe31a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/EvaluacionMeteorologicaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "810819f4c25f15845b8e60e1908c5c34d12eef9aeef7df11d2a0a46cef6f58fc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/LiveSalidaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "b2f4e841868bbf99b1143af74d8039db659ce771135cf9cf872dd673f35029f6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/LiveTokenRespuesta.java",
+      "origen": "workspace",
+      "sha256": "ae95c8bea749a672bddd92d56222fcba87b467048b4ed939acfbc53350ba043b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/LoginRespuesta.java",
+      "origen": "workspace",
+      "sha256": "b597b7de4ccb8c713665bd229ea0eb710f6367d41abf4023c108b7f4db6f2c5c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/LoginSolicitud.java",
+      "origen": "workspace",
+      "sha256": "553d7f04eb40305a6d7a98955bc5036c3a1976fbb7accc8c76e54d1456af354c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/LoginTokenRespuesta.java",
+      "origen": "workspace",
+      "sha256": "79f591873e76447a61ffb6abab1ed6dfe96f787a489c0cb1f6021b13c87f8893",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/MejorOpcionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "3ff2132f95d9eabbe1e1087454e94d066ab197f7a56e9c09e8b0b48bff658745",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ModificacionReservaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "86f10fd466fb6953555e1001b69cb99d40a750012cfa24f0abfe5639f2189859",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/NotificacionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "878fb1e932d7e9a6fa37a4a64fac381897c6787f4a1d5758ade4d1bc25563fa5",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/NotificacionesContadorRespuesta.java",
+      "origen": "workspace",
+      "sha256": "848c91a3a01382cad9eb5544bd62b3fd2016c60d4c0ffbac2674fae5b5d4fee8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/NotificacionesPaginaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "a0142acc613f238105dcf8716ae8def20bbf592d286825a2f899e7720b2b378c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/OperadorEdicion.java",
+      "origen": "workspace",
+      "sha256": "eb200286fbf47e0033da70e74d16626e1e30dd67448930faf95d261aa4b598a3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/OperadorPassword.java",
+      "origen": "workspace",
+      "sha256": "6c5fa8d749bf14951b47b209adbf1473a0ee219e7f905b4c295f1e4cd362dca0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PagoRespuesta.java",
+      "origen": "workspace",
+      "sha256": "ee17c969ce542677448941ad700242b85405867faa2bae522e6cbaeab28ca70f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PagoSolicitud.java",
+      "origen": "workspace",
+      "sha256": "b18c2e678ce7006e9c4208f54f284a6301ebb37f8313a4c6b3a5b28716041ff9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PlanDiaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "ff03214136f9c2c8c2c1aa1cb33b2a3f0efee203a3b813dd5dde181e146580c4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PlanReservaPagoRespuesta.java",
+      "origen": "workspace",
+      "sha256": "a51e024d114dde2d36750cbdfcf5bad1b884703496cc510b136c9697582bacf9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PlanReservaPagoSolicitud.java",
+      "origen": "workspace",
+      "sha256": "34fd26d294049563a1d4c11f60d420e5bde70d8a53119bf98942db22b6ddf89f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PlanReservaResumen.java",
+      "origen": "workspace",
+      "sha256": "1820605a7801aff6755082bdddcaf597b857b378e0debfc3dd7040f0cf5c4209",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PlanReservaSeleccion.java",
+      "origen": "workspace",
+      "sha256": "68f954aa6f54412e652da0278b85441b57757bbac0f911a62d23dd6e963a72ea",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/PreferenciasCliente.java",
+      "origen": "workspace",
+      "sha256": "0c76532e9268c01c7c1deeb3496171b4d2511d58afcc195e70062b161f488999",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/RecomendacionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "bb4b84b67e90ed7bda9fc1bcd8439123b9640cef06c40831de0d4b4f37cf19df",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ResenaCreacion.java",
+      "origen": "workspace",
+      "sha256": "9c41c804ef3d9190eba44949832ef5a8c1dfb6252cf92b66f005c5bbf839bf60",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ResenaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "550696c606e9e9122e4bdb1ed916ad831dfc18f2986ac63ad48c9c3de6085761",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ResenasTourRespuesta.java",
+      "origen": "workspace",
+      "sha256": "883e7c887c267a6483b2aabccb9878dbe3b0fc9d767d7a68480b6c26ba9cbb11",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ReservaAdicionalRespuesta.java",
+      "origen": "workspace",
+      "sha256": "a3fcb809a1d81c7b9b27000bcd85733afabfac6991987ecc77741bb494623721",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ReservaCreacion.java",
+      "origen": "workspace",
+      "sha256": "5e260bf01254a07937c12311763c6c5cf11c98add4982753ca903c8f085aa62e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ReservaModificacion.java",
+      "origen": "workspace",
+      "sha256": "810aa723c1485ca8b8c2ada95dd3714e62fef05684c42eb99addf794a8d8ba75",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/ReservaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "9640ac194ed43e6c49fcbcfd189157d8f7174fee880e973bc312bfb7e440aab9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/SalidaCambioEmbarcacion.java",
+      "origen": "workspace",
+      "sha256": "28b0235cb95287f38f265a784872aa68ba5631f3301a74535b68034853c4b06c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/SalidaProgramadaCreacion.java",
+      "origen": "workspace",
+      "sha256": "e3c6f6bc4cd9d81b58a51852dcdd87df406fea72ea31a05b9decea2f11b6da29",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/SalidaProgramadaEstado.java",
+      "origen": "workspace",
+      "sha256": "930acf79c492f0c0de261c2d2d4906e94fb64d8fedae1214e8a8a11221a5eb8c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/SalidaProgramadaLote.java",
+      "origen": "workspace",
+      "sha256": "f621ff7d1002f1f15629424bbe59932f0a2b7837bc10391f3c5313d5325a3cb8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/SalidaProgramadaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "e2867c1f742923c3026d1d0c4cab0ff4cd7380a294110d4569119037c72d1155",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/TarifaPasajeroRespuesta.java",
+      "origen": "workspace",
+      "sha256": "9bcbff73ceb5c7f331a4dfe770ad2973833a6f3897cfe915271ea2cf1ec0095f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/TourActualizacion.java",
+      "origen": "workspace",
+      "sha256": "f6256d411ecaf5f5ea43691157c0f40c82fda5984d522527043bb2eb34a5798c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/TourCreacion.java",
+      "origen": "workspace",
+      "sha256": "52d63014ca214d5a30a7958e349efbff3178c230391da650c73c1ae7d08df47d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/TourEstado.java",
+      "origen": "workspace",
+      "sha256": "c59bacc03c48e8e9e26163117dd914be6c6331649250d15fbbc9e92a05468d18",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/TourRespuesta.java",
+      "origen": "workspace",
+      "sha256": "55d333030c892190a09a36f43ba5319eecf51ccd00ffdd393321d625b26964f5",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/UsuarioCreacion.java",
+      "origen": "workspace",
+      "sha256": "1e5deacd8dd495b631dd3807fa42df17ada2df70b6eff7ee52e84975df121f12",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/UsuarioEstado.java",
+      "origen": "workspace",
+      "sha256": "fd0b2b8b6d2ea0a78e86e07a93d59557d46a1ff17bac5c39ceefce78c8040052",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/UsuarioRespuesta.java",
+      "origen": "workspace",
+      "sha256": "0ad07cccf3ea80a96a477b1d0c05b19c3c0edefca6b5f1930d78588f35922627",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/contextual/ContextualDtos.java",
+      "origen": "workspace",
+      "sha256": "a30712eda4c3d6373e12f382440821560f459f0d6644e94b2eb0386cc98320c7",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ActividadExperienciaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "344fc10f44c1b63e999d86bcee140e8f9aa911a9d6a973c0d947e1d4a938591c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ComentarioEdicion.java",
+      "origen": "workspace",
+      "sha256": "2c5b92d22032a3b96659b8a348119dac5b42feb88f1cd8ed37ae4d7837af0320",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ComentarioModeracionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "0b0514b98dde7b8ff0dc719b581250ee8df52b24d944f03fe318b4114c992011",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ComentarioRespuesta.java",
+      "origen": "workspace",
+      "sha256": "266dfafac68995a3f4790b57a667d0e9221942efbda939bac8c52dd20dc5269c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ComentarioSolicitud.java",
+      "origen": "workspace",
+      "sha256": "7c1103d8545669767a1e29164e57156455358322433a57fb9e9974890ec3d09a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ComentariosPagina.java",
+      "origen": "workspace",
+      "sha256": "2cf7fd4a5c6039fe889b4417d3a97d3b06809520cb59848924b620532ec4ae68",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/EstadoPreventivoRespuesta.java",
+      "origen": "workspace",
+      "sha256": "0f3911872908b72795a3fe2ed77c86b95aafdd6cdb9aabe96b76b8658640178a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/FotografiaAdminRespuesta.java",
+      "origen": "workspace",
+      "sha256": "5d7ebdebfa562c0496af136f2f9618a9ace4c60006738b4382267bd1de21bb63",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/FotografiaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "356e7c48c4856a58116e56bd87c086f3cfe1200d1c9e75da4ea38aae2c510d40",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/IncidentesDtos.java",
+      "origen": "workspace",
+      "sha256": "13815bbdbd077e5af66292856ba217e23b030f7ac9804c3e3b46dd2cdd496074",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/MeGustaRespuesta.java",
+      "origen": "workspace",
+      "sha256": "c2cc7338b9ec7f16baaa1480d581f247f7a413da49195ad30a336c94517c52ba",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ModeracionCoordinadaDtos.java",
+      "origen": "workspace",
+      "sha256": "077fe74439012338ab0ec1cd02715782bb735a273c07ea81737b9b27c196b976",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/ModeracionSolicitud.java",
+      "origen": "workspace",
+      "sha256": "43eadee56e99498e1cf066ddd5286de0cf94c6aaf247781b3a5aa754d31a61f6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/PublicacionCreacion.java",
+      "origen": "workspace",
+      "sha256": "e3d5f4141b4c2ae60cc422f8b2bcaa652e0cac4d344d5da9132c1e3ed3863370",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/PublicacionEdicion.java",
+      "origen": "workspace",
+      "sha256": "6ffbaae951dbfcfd46271330604affaf96d0dea8db52e3b9b465612099c1deaf",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/PublicacionModeracionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "911737bcf326d3e2b0cb77bba9b0eb8a23c4cf689eac6deb3924659b1d242f10",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/PublicacionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "f15048e71cf1c27809951a62db247f71ed2753ea90959f3fb70b9736ca075e82",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/PublicacionesPagina.java",
+      "origen": "workspace",
+      "sha256": "532e305f77ec2e665bd42e05940b81b8c6c77bcaf7b1503de97a512c15595c82",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/experiencias/TourMasCompartidoRespuesta.java",
+      "origen": "workspace",
+      "sha256": "d9bda302de9b9f8c8f64f7581542ba0b84d0ac0f71b176f8653258f1e242c624",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/music/CancionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "d797a0030b0fa72d451cbececc4b221c97352d915f5f0a873b2377c32489308b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/music/CancionesPagina.java",
+      "origen": "workspace",
+      "sha256": "32f3837d80226c84df67f8cd3b8dd7b0d89d84c4269face283d7434f8b21d9e2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/music/MusicaPublicacionCambio.java",
+      "origen": "workspace",
+      "sha256": "7e8d3e6fded3048908e092b7a606a3176045e9ae5592c3400452271006a8ebc3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/dto/music/MusicaPublicacionRespuesta.java",
+      "origen": "workspace",
+      "sha256": "225829a20eea8ef7b37c8d4ff5947236efb0e228601ffb9b3529462d260598b2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/ActividadMaritima.java",
+      "origen": "workspace",
+      "sha256": "92f1701aed8605dbab0dd31f89d72df9b4d0ba717d07aceea20a411fd505d807",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Adicional.java",
+      "origen": "workspace",
+      "sha256": "621109dacb587af5a6988ff9d893a1e98aba60f2972fa12e18f7a8e145e34e9f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/CambioEmbarcacionSalida.java",
+      "origen": "workspace",
+      "sha256": "6a96cb463c08e6bbd84c91a8c8af40d085599e7bb14e08524e2bdaafd1f156ba",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/CategoriaTour.java",
+      "origen": "workspace",
+      "sha256": "0df6c3f10828e4153d4b27f84cbfae9180a637afd1be20f0c2acc1cde764c2ce",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/ComprobanteReserva.java",
+      "origen": "workspace",
+      "sha256": "f77a5cd8cc467c321700651e2184d8f1a470eea87c2630569e4f6530045c1bd1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Embarcacion.java",
+      "origen": "workspace",
+      "sha256": "925466f12743329111ed21a088c3fd8248e40360dd510b1dcc3c3196eeb416e8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/EstadoPago.java",
+      "origen": "workspace",
+      "sha256": "5bec1226010bade44b717a0167b196991a6e261dfd2718f2b5278b48fe694eab",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/EstadoReserva.java",
+      "origen": "workspace",
+      "sha256": "09b10346b526a46e7e4fd3dbcd628e4f5b59fd9d7851fe47d6d983fa0c4641f9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/EstadoSalida.java",
+      "origen": "workspace",
+      "sha256": "f040212a4e7c061c6026afb6dd29c615b432bbad819004652c53c81de296f512",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/FotoPerfil.java",
+      "origen": "workspace",
+      "sha256": "82eb9111af42e00f085154d8ba4750736adde4f7b8152319820df3ab18280bd1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/IntentoLogin.java",
+      "origen": "workspace",
+      "sha256": "410100def8d654c6b1589f22c6de4e182183966c929ebdf1c161c1ea26d8eab8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/MetodoPago.java",
+      "origen": "workspace",
+      "sha256": "2cfed1becf86d1337d7f0352dc0f1e0cb475e15c074ee03370c51b9d2f7aecdc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/ModificacionReserva.java",
+      "origen": "workspace",
+      "sha256": "9e4d2f5c2018c64227861e4d8ef5631404800c85b0aa546fa6b47d40d1c223ad",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Notificacion.java",
+      "origen": "workspace",
+      "sha256": "6d7f38049ef299776265cc6e5ef3aeaa53ffb20296f86ea27e3eb90a4d517422",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Pago.java",
+      "origen": "workspace",
+      "sha256": "9284a145234678075bef073059fc4c07265cb2d44821c2de84c2c9a601eedc39",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Resena.java",
+      "origen": "workspace",
+      "sha256": "9a41c6bec76cd0b7f384320b8d6c9f1cc3e4b5981af2f52569f199b03ad49aad",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Reserva.java",
+      "origen": "workspace",
+      "sha256": "333e16c9249eb0d8c1064aebaf4de3d38206fe28a7db9ec64a62149628874c14",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/ReservaAdicional.java",
+      "origen": "workspace",
+      "sha256": "fc647b87c9a455c165e42f3dde14152b8f2d7ee9ffce6db7719eea38a488c681",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Rol.java",
+      "origen": "workspace",
+      "sha256": "17160727fe985ac8ed0f0ccfe92fe4725264293571bbba1f81f0aac70f5cd239",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/SalidaProgramada.java",
+      "origen": "workspace",
+      "sha256": "ae78cc286a98b32d86e1d4a99751ffb1a6209687ec4fe243099680a60b6b8291",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/TipoCobro.java",
+      "origen": "workspace",
+      "sha256": "ed140034f5456ff8376952171437925239c0e44188c63f2b54c34588b12053c1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/TipoPasajero.java",
+      "origen": "workspace",
+      "sha256": "17784856b7e132f47835caa52464be4c0da63476251dd19fc0bc9e3473b50fdb",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/TokenRevocado.java",
+      "origen": "workspace",
+      "sha256": "140092f9b98d03049fa9c066fea509b29627a891a03c574c2c84bec54ec577ac",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Tour.java",
+      "origen": "workspace",
+      "sha256": "b9153251e71eafd9602fdff33e1a81f3c65b2742261c0bd8d260ebdea0fb46c9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/Usuario.java",
+      "origen": "workspace",
+      "sha256": "e8d0100663a52c2dd7baa803ebd16c843d821a5695654313977c95bdeae24945",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/ZonaMaritima.java",
+      "origen": "workspace",
+      "sha256": "0f1d1ed03980b3845a9e4ee7b27f9e0b273f8c85792bf955d1e139ce9aa26ef7",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/CategoriaModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "7d0c7afc094312d62e6dd9e9d099b0e76126f836150fa881cfaa3df73dd2e13e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/ComentarioExperiencia.java",
+      "origen": "workspace",
+      "sha256": "7235b77888a68c42a1d6ccb8943c8674dd4992b47542d2cf0256a02f57444fce",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/DenunciaExperiencia.java",
+      "origen": "workspace",
+      "sha256": "757c3b41b23af968e879cadd43fc424d4c0702bcc53382f321f4fffd02b747f6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/EstadoPublicacionIA.java",
+      "origen": "workspace",
+      "sha256": "917040aedbe86a24674f80cf21cda483dbb4bfb455bd6bb95f7ab17c487933f2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/EvaluacionContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "ae0f8687459f7701ac3aa8c57d0ebec41ea6858757ea837b83577d574ea074a0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/EvaluacionModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "d25a7c20a2b5e149cf9867d3c7cf0f843878e4a30b30bcf2b5f48f8308000841",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/EventoModeracionExperiencia.java",
+      "origen": "workspace",
+      "sha256": "c0279bfe594fd19b48e4243759caf0942f583e8757869aba63f1418db6077d20",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/FotografiaExperiencia.java",
+      "origen": "workspace",
+      "sha256": "0d4e512698bd74e4f5f92292ddf933ae82944a81532fe23d78e2314cc55adc2a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/IncidenteExperiencia.java",
+      "origen": "workspace",
+      "sha256": "c0ce5e267e151b58d7c7a76217c25e2d56cde3964768bbd38dc3c2f9ab07fa80",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/MeGustaExperiencia.java",
+      "origen": "workspace",
+      "sha256": "5e95478373238637e0bf4dee0d53b27223c551d55571b59a9f125a1b09b3af2f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/experiencias/PublicacionExperiencia.java",
+      "origen": "workspace",
+      "sha256": "fced68f9d8de1faff8a9bd1b6e573e6af9898fbf0d18ef5d7bfabeaf36f815ed",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/model/music/Cancion.java",
+      "origen": "workspace",
+      "sha256": "f597ef4f70417663a996d471a609f4f286a8f306a4c3a793188de3e88852d1eb",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/ActividadMaritimaRepository.java",
+      "origen": "workspace",
+      "sha256": "800d7e8596c94f503c25221f1653e2cd37b12f1d87c3ebd5f90f6cab4266b21a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/AdicionalRepository.java",
+      "origen": "workspace",
+      "sha256": "80a41f2ccecdab34875e1c7c9029fee9af5403d5fa93527c89c1edd7d461b488",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/CategoriaTourRepository.java",
+      "origen": "workspace",
+      "sha256": "015f132b52e45a141b21844253a1cdc78ca1ed168bb1ab38fffd0f1acb5d0be8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/ComprobanteReservaRepository.java",
+      "origen": "workspace",
+      "sha256": "8d34978bc45628745dc6f0db6499fe3a1124f0d5630ceef5a61c528fa946ae6c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/EmbarcacionRepository.java",
+      "origen": "workspace",
+      "sha256": "b608a314f9eb4291b81b21e95cb397dd2ad466ad62631cd5914d9b917da59c57",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/FotoPerfilRepository.java",
+      "origen": "workspace",
+      "sha256": "6ed71400831e95cdf67f6683ecaf3166da4e1b5bc8a1e09e96d8275744d4f4b3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/IntentoLoginRepository.java",
+      "origen": "workspace",
+      "sha256": "87984e2504c1bf6f445b36ddb638c179881ab948aea757e8f51c350982deb841",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/ModificacionReservaRepository.java",
+      "origen": "workspace",
+      "sha256": "63152c1cac80021b77ea3eee80ff09bcc8eceb23769f11c1cc3f1b400febb4a4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/NotificacionRepository.java",
+      "origen": "workspace",
+      "sha256": "ad8a6b9f04d7752431646180f6b7679d1eda7e3f33db28ac3f25728365b54053",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/PagoRepository.java",
+      "origen": "workspace",
+      "sha256": "b973d0daecd4dfcf8e09958c7335ff6744a1b538bc393d3fed3d67ea07ab5f07",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/ResenaRepository.java",
+      "origen": "workspace",
+      "sha256": "5a86282adc7b1b23e5d4db3b54c8df5df8c724fe69711329b8f30a9d33e38eea",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/ReservaRepository.java",
+      "origen": "workspace",
+      "sha256": "e33c51443d535d52d83682f01620e15764c6c0802a2259dc8b04f0fce536c26b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/RolRepository.java",
+      "origen": "workspace",
+      "sha256": "0c666e1331db51a126465da60450f64de5340158ce138998352764aa48cb8a97",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/SalidaProgramadaRepository.java",
+      "origen": "workspace",
+      "sha256": "d17f30e584a2e1d9cbe1855513ff4d11fa470ac849822745301541c31ba62b09",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/TokenRevocadoRepository.java",
+      "origen": "workspace",
+      "sha256": "0eafad9888576ea649eed20a72bf08df8a225646d8dc2e39838dd71123b51fb6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/TourRepository.java",
+      "origen": "workspace",
+      "sha256": "18f35ae93af08766f35d099f8d61c5ff91ab1456663da2d6ba2ea949aadd774c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/UsuarioRepository.java",
+      "origen": "workspace",
+      "sha256": "ef9eb530f84c55a7cff10cb7994f14e84a0f337afee7c06579a65387446585ba",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/ActividadExperienciaFila.java",
+      "origen": "workspace",
+      "sha256": "56f46c38d113d2bcf8ee8f6ee26d93f4ff6c19bc372f9a029b7e5f91415f6c25",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/ComentarioExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "7ec36d6d1fbb1172ca659bde3e055d22b18c15e539e04cbfb5d423301a86232d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/ConteoExperiencia.java",
+      "origen": "workspace",
+      "sha256": "ef47bd6f4705dd48f3bd193ddf53dae9b95b87bcbad488d029a94ca1c04f4ac8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/DenunciaExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "31ddd3fa8e3c0f3310a425d2ae88867114035cf95ac130956a0ce0d0838d985d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/EvaluacionContextualGroqRepository.java",
+      "origen": "workspace",
+      "sha256": "55054957fd11d536be6b3d7e12a4e4bf10700f5df10843bd6553f00415d9021d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/EvaluacionModeracionIARepository.java",
+      "origen": "workspace",
+      "sha256": "d0354c81754223077c6034a20d8131b19799a57de47cbdcb447e88c601e154e3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/EventoModeracionExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "52ea1ad64e9bb77dde38f7c37e9faa88d3795c2e241a3732f6cfc85862bb5b0b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/FotografiaExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "9d7e913602a827437021f996d849974d68580a27988dc6f5f250d0aa6c913b08",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/IncidenteExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "6bcf364e311edff16630349438c9b153eeb90d8f198b7f6fd65ae39e60bf1806",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/MeGustaExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "48bdc471439a1666849686e471cfa5c27f2f2ca06eaf03da1141deda13cd35cc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/ParticipanteAvisoExperiencia.java",
+      "origen": "workspace",
+      "sha256": "6ee3a44b23577de9ba3e4fb2b02035e0ae9168ec2a0be8258f29dba49fd2303b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/experiencias/PublicacionExperienciaRepository.java",
+      "origen": "workspace",
+      "sha256": "5586f99f7b4a089e19ec1ac5fd57a1944ff3a4d55329b6d91e29f34d3e816f14",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/repository/music/CancionRepository.java",
+      "origen": "workspace",
+      "sha256": "5fba449d247d1afee9f51e64c2460e8caf6d8b65c18a640e3f8d5f24d4139213",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/security/ApiAuthenticationEntryPoint.java",
+      "origen": "workspace",
+      "sha256": "8cc56e53ab2fe27164970402e2a6e17f509f5c114378d65c3a719ee853fdea79",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/security/JwtAuthenticationFilter.java",
+      "origen": "workspace",
+      "sha256": "bdd6883016e521ba16580e0b9d4e296da7a3de126b23bbc3c3a5921456ab9795",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/security/JwtService.java",
+      "origen": "workspace",
+      "sha256": "a5556cc81f205d72e9cbcee3393560f3bdd182b71f2d25939ffb7b5181b64a6c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/security/LoginBloqueadoException.java",
+      "origen": "workspace",
+      "sha256": "afc674d14261c4443d22a295998cebcf38b5d3259b9c3eaee3a56acb599b9b0d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/security/UsuarioPrincipal.java",
+      "origen": "workspace",
+      "sha256": "ee70cc8d52512fb1bf15fecbf0c939c02ec19d1b7f79eedbe48753f9455406dd",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/AdicionalService.java",
+      "origen": "workspace",
+      "sha256": "6d942fa39a5859de1915e1a1b5ce00b7f436ca1c7fe82ecf04edb25e7dae4ef5",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/AdicionalesBaseService.java",
+      "origen": "workspace",
+      "sha256": "f7d72c0f8b1be294a21f7798f8222a184bf7b14fc57c4861068168d4dfe202ae",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/AvisoMeteorologicoService.java",
+      "origen": "workspace",
+      "sha256": "1b63497fcb22b3f628b697c7ce5e606ca82a537bd1295da4ac4ca052a2e8655f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/CategoriaTourService.java",
+      "origen": "workspace",
+      "sha256": "55d1440fd73ea85e6fadbae8afdadb237f9543540c2dece0da66e5d092b93cf5",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ComprobanteReservaService.java",
+      "origen": "workspace",
+      "sha256": "03e6efca1df73d08cafaf8aa11eec4fc1337ad1c455f21a4cca7c93d0c467823",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ConfiguracionPerfilesMeteorologicos.java",
+      "origen": "workspace",
+      "sha256": "c634b0d0104e5cb8d47becce38ba101b332ea8f8ca16b4f6a32a229f2816cfcc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/CorreoReservaJob.java",
+      "origen": "workspace",
+      "sha256": "faca57cf4df89a76d55a6e84e9f84f1fb91a36e73857d9cd1452d1db2dfb1758",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/CriteriosMarinos.java",
+      "origen": "workspace",
+      "sha256": "4b8cf185f20a8239bad88f2bf42a3c41bfc695dcdcb25ddca5ef73a6d5c6dd5c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/DashboardAdminService.java",
+      "origen": "workspace",
+      "sha256": "e48e28e684a2c9ec6bc2311e7d8e6c65ac8b4a181c5d5eaf01bbb60096df49d9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/EmbarcacionService.java",
+      "origen": "workspace",
+      "sha256": "528cd65d67aeb5e14f0b9552e7271a592270ee1dad60f7a92b73916c3cb89427",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/EscenarioMeteorologicoDemo.java",
+      "origen": "workspace",
+      "sha256": "3f13f541285917ab0699f3de072dc913fb64cd33d7efc44740d1989f9858bbfc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/EvaluacionMeteorologicaService.java",
+      "origen": "workspace",
+      "sha256": "9578a4f6c9e0b968a83e9b30683d73beb34b3fdaaa56e378d99143c77e820ec4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/FotoPerfilService.java",
+      "origen": "workspace",
+      "sha256": "0fcf0888957ea567880c3e3b6c20a2191f629e4716f6f6d032e016ef1e8c1b8a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/HorizonteOperativo.java",
+      "origen": "workspace",
+      "sha256": "0644b4be862437f769ef4c3415cbec4a81cdd569d4bf5c4e1d3f9f5325a9a784",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ImagenEmbarcacionService.java",
+      "origen": "workspace",
+      "sha256": "49b14863021efaa926fa9b259f7b6f43681e60abe2b0b5edc05237cb2691464f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ImagenTourService.java",
+      "origen": "workspace",
+      "sha256": "a8d405f718c7f2cc886574634f5ec35e409fbaaf52757a206248e57b2afc2d38",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/InicioAutomaticoSalidas.java",
+      "origen": "workspace",
+      "sha256": "117e4f3acb9c422f5519b73145356fecf503b4f5657f91381e7a3755d3f76c8e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/IntelligenceService.java",
+      "origen": "workspace",
+      "sha256": "186a8ab82f2559c78a3b612f8bf1176039423a9718b4f7deb7f78d6183b6b355",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/LimpiezaDemoService.java",
+      "origen": "workspace",
+      "sha256": "19995ed8b624b56d22f155a443a1f20287568df063a533ce19bd95b46ceefbd9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/LimpiezaIntentosLoginService.java",
+      "origen": "workspace",
+      "sha256": "1cb2b93e9438d6520b8faf838a5a128ea4f6a0db2bd99aa0ea2b2acb76b32b75",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/LiveService.java",
+      "origen": "workspace",
+      "sha256": "f3213966e89f95ac47e1d02c366ad4f6f5d1ea900c9d096f9bd092eafcd23f85",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/LoginProtegidoService.java",
+      "origen": "workspace",
+      "sha256": "addde7edb0f2d647c63331068bb455fbe5f4e944db81ee446fb1f76a95965f87",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ModoDemoService.java",
+      "origen": "workspace",
+      "sha256": "66a0798436f260162ade145708bcc2d16c6c85773aa81771760ff8f9e6804ef1",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/NotificacionService.java",
+      "origen": "workspace",
+      "sha256": "0608e4a05496806a7b92c8529d8f866c514a363b9b658b80c30bb57e0e792eb0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/OptimizadorImagenWeb.java",
+      "origen": "workspace",
+      "sha256": "ecafc4dcd06dd930eb5e36b2a74f9572715e2136ae6bb650be20ff81e92f5b3e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/PagoPendienteService.java",
+      "origen": "workspace",
+      "sha256": "5367c0b9ff8e7fc6e42a9c177879bc93eafb4a770f333a2263034f7e58e835c7",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/PagoService.java",
+      "origen": "workspace",
+      "sha256": "df838dddd564eaf2d58915420eff987f549f1a2ab3887c37c7f55bfc1d43adef",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/PlanReservaService.java",
+      "origen": "workspace",
+      "sha256": "bee41c2bf9eb35ca9950dedc734d5849235480ef140e2827b020160da5e3ae2c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/PreferenciasClienteService.java",
+      "origen": "workspace",
+      "sha256": "e9333aa642f06127fc69b4917d7c9379d7e8fa3a5cefc6226f5698e9d6fa37df",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/PronosticoMarinoService.java",
+      "origen": "workspace",
+      "sha256": "1733daca1b0370440f7ac655d9ac7eb612ba4b8bb9689bc3abdaa1295ae34eba",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ResenaService.java",
+      "origen": "workspace",
+      "sha256": "de5bb875d2a1fd05245b6a07536b8bd0be3e9dc67ea6e4aaa45927f2d7108de3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ReservaService.java",
+      "origen": "workspace",
+      "sha256": "33f9268f427aac2b01ddaee798d7635c639fdc3c67130e2a36baeec8256dde73",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ReservaVencimientoJob.java",
+      "origen": "workspace",
+      "sha256": "b3438f267469087582d7540ce4b0df53e6cb1930034480813e445512c01996f8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/ReservaVencimientoService.java",
+      "origen": "workspace",
+      "sha256": "f88cd6fd0f8c723c31241ef28e73f54740a39a57536ebbc6c7d06ee2b2e5fe47",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/SalidaLoteException.java",
+      "origen": "workspace",
+      "sha256": "f2e2b714bbe80c5add9d07082c49ed59bab6f064faa7ca95b6f7262d8e9a1b51",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/SalidaProgramadaService.java",
+      "origen": "workspace",
+      "sha256": "c476fef064fb4124c953d6563eeed78743bcbfe41b9a06645dcb2b806fc13510",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/SalidasDemoModificadas.java",
+      "origen": "workspace",
+      "sha256": "5d7172c190560be4b8166dcefe49cda8b417ad4aafd582e89ef9fd64fcc7f070",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/SimulacionMeteorologicaService.java",
+      "origen": "workspace",
+      "sha256": "11f1972dac0b819990c85a66559bd2db60608dd0d6161f24ba42a7e5a9227cbc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/TarifasPasajerosService.java",
+      "origen": "workspace",
+      "sha256": "253b05fbc2d96d4ddf0e679c46e3b679d7d0eec728bd2e2f5797c8eab12d4e3b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/TokenRevocadoService.java",
+      "origen": "workspace",
+      "sha256": "b9e5c50957318898f100ccbe0a7859f0f898d91703681895159efaab10ccbafc",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/TourService.java",
+      "origen": "workspace",
+      "sha256": "2e0fd82cf7558a185ed341c8cb9cac76cf212ec25d83fde9bc17ed4dbc7aa83b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/UsuarioDetailsService.java",
+      "origen": "workspace",
+      "sha256": "ae317fe3ee777d29aa4b865a2a0a2186df0b23f56e16dadd17f64a1be3f4ed59",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/UsuarioService.java",
+      "origen": "workspace",
+      "sha256": "f5561210068f54288efa1e691179c24a7eae58ec2c44b562f2e6fa53cac0527a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/VentanaReservas.java",
+      "origen": "workspace",
+      "sha256": "197038f579c7ba5c8380bc94a868dc8faad7047cb128bdf5d21a29d0c78413c4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/ConfiguracionContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "d352c165766b739c15c211e075c2b7cd008efe1a451bf56c745768019fbb72ec",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/CoordinacionContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "28a86fb356cb60c41f9cda2b71a8d1811da5aa1a4d63dd013b32b627fa66e77a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/CuotaContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "8766d79014dbd44966dd71b62b9873b36f658381b8b97de84b9dba0bb495703b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/FalloContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "b948c20d95e52fdebe54f68ede468049f626d1de32eb6a4a17311500e61671b0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/RegistroContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "746f6179a9f2fb5b5b0a049295094a1069400ba9ac4ca27254b76856ec42f0f2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/ServicioContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "cc7f6a5f1d47292fc42c92e9b9dd30b9d2d2c11c8b2bdd53380a508391f63ad6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/contextual/TrabajadorContextualGroq.java",
+      "origen": "workspace",
+      "sha256": "d64ee71535446ddae9e1cc99dbda52381c2607ba1d9ad287c5e2494a8d7fc86b",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/AgrupacionAvisoExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "c7291ac108a17175ca4ca091ee9951b6dce8fc44a87f90331984ad31aae965d3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/AlmacenFotografiaExperiencia.java",
+      "origen": "workspace",
+      "sha256": "ff5835fccc4856427c31b1fbd8d5214eb90e73f405717eb5916d167092f0512a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/AuditoriaModeracionExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "d04f3f07c90e2e460d9049fb52284c5ff20f46a7add04c0517c1eea9f4d47467",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/AvisoExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "8fe24fcb682b993f434895ab01b11950b300fb8b1bd2ab03789e79608b365594",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/AvisosPreventivosService.java",
+      "origen": "workspace",
+      "sha256": "266737c948a22ca34847dc7fc0a0f609b34fccaf890c9b300640492972e009a8",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ComentarioExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "51bfe512058c41204a40f8e0f6b77b462cac573bcfddbc281622a20e1ba61c92",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ConsultaFotografiaService.java",
+      "origen": "workspace",
+      "sha256": "ef92f6f4972fd51f3a5908f67603660c1326499edbe5023f09c96c1a19c54267",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ConsultaModeracionCoordinadaService.java",
+      "origen": "workspace",
+      "sha256": "86908dedbb4ebd0a748fad27ec244a6b209aef773d4c7436cf079305d92b97ad",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ConsultaModeracionIaService.java",
+      "origen": "workspace",
+      "sha256": "a05da30f6ca208c8710677bb4daa8526342accb88bf42c418a3ea13702e1d727",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ConsultaPublicacionService.java",
+      "origen": "workspace",
+      "sha256": "bfcf4cb2ef55ee309ac05ea06ee974aefc1cac8dc8905e6784a605dafadbcff9",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ElegibilidadExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "14b1f26b948bd52283be28257d5ebeee595c322bfb77cb0c451b32755ebcd2ef",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/EscrituraPublicacionService.java",
+      "origen": "workspace",
+      "sha256": "3193a74643241c0e9d9ab85b7ff9cac40b231bab1ddda39d88f10c843ef9bc3d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/EstadoPreventivoConsultaService.java",
+      "origen": "workspace",
+      "sha256": "3595be7d70eb762e1bdb5f2f4fc0eca530324589032f247a8e4ff8c8dcfb787c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/EvaluacionModeracionIAService.java",
+      "origen": "workspace",
+      "sha256": "35000575d6241b3889dd0f694bb63c0fd96c3af5f425a59a4700a2035cc10cba",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/FotografiaPublicacionService.java",
+      "origen": "workspace",
+      "sha256": "bfe639905a8309af472e34b14877a19467a635a307bf2e53af8f376de351f1c2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/HuellaContenidoExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "8574630a6cb541094602da1e32ce05e56281f7441c75f5dee4b936552c98891f",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/IncidenteExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "9917ff5a8dbcf495c23cf8946e052b85bfe188b6afed86e18f6e0a5977ba4a64",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/LenguajeExperienciaValidator.java",
+      "origen": "workspace",
+      "sha256": "df4211f3a0ade02b3837a8b7130a60bae0006db1abc056d3553766c19bd98cfb",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/LenguajeOfensivoException.java",
+      "origen": "workspace",
+      "sha256": "33268fdf21865ccb2c76f650888e4f48cf8d9bb7bdacf2b9ef0aef09c2f51eb2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/MeGustaExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "b695037f04adf705bf56004d1a99d3caa8459553733f0dba1e8a6fc382d9383e",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ModeracionExperienciaService.java",
+      "origen": "workspace",
+      "sha256": "940a79ade2852c3448498bea6ec0272fd4f6aadb8850ae66b727cec5bca2ae93",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/NotificacionResolucionDenunciaService.java",
+      "origen": "workspace",
+      "sha256": "25f6ca15cc084ed5eb9f0d19a1d470d37e2ea9735c9df36b68522f8dc586fb26",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/PreviaFotografiaModerada.java",
+      "origen": "workspace",
+      "sha256": "8d7ba629321baf75fe7188954fa502efe772ca5fa1be83247b9c1b731bc67fa0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/PropiedadPublicacionService.java",
+      "origen": "workspace",
+      "sha256": "03692b3e12ecc36c751509e1ebc3faee3a6f0b3ae0c722c7887f9f9e649f8670",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/PublicacionCondicionadaService.java",
+      "origen": "workspace",
+      "sha256": "70162121c16ec5a61c661ff7c9bf95a5ab656840bea40d84cd27cdd351ec7c5c",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/PublicacionRespuestaService.java",
+      "origen": "workspace",
+      "sha256": "d78705dca52cb34f7366ab3416fe4ad5b79ee7b1b2acc0af8d997d73bb59276a",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/TextoNotificacionModeracion.java",
+      "origen": "workspace",
+      "sha256": "4d9cc7cbd85185d7b4d201e8454c9d49d309f8164503142310649431f2c80189",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/ColaModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "eb08a708c97d89b02773bceab0dcfcd4770b13609f2ec082a5e1c7353513fcc6",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/ConfiguracionModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "1a0b533f1b2bcfcf51540f818dbfd48d83b81cd5785b455a3aea5bc030dd688d",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/CuotaModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "6f08b8aed8aa6763adac2e1f046da7a6aa7de891f3d3a1c8477ce96258d2f889",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/EjecutorModeracionIAService.java",
+      "origen": "workspace",
+      "sha256": "abdd17e2672741b8bf3cb9be6b10a1450c7577da1fd1a3b0e367087e166e0baa",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/EntradaModeracionIAService.java",
+      "origen": "workspace",
+      "sha256": "f879a367929384e5301bf65b3a92d78406366bd769ebcf8d1e07c53e67342cce",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/FalloModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "cffcaf50a9dd68f1aa354e328b6224aa0c8c02f619abcb44102d7c9d45bb1028",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/PoliticaModeracionConjuntaIA.java",
+      "origen": "workspace",
+      "sha256": "9f80197b3862583cbf8c27d6812da01bce73d862f0e84e8ab702d6a2e36cc6a3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/PoliticaModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "51238bfab40bffd6740bca2f4f722634f01403ef9583e3dabbfb058dc57f5f35",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/ProveedorModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "62cc22a4f6998afc41e8b22510c13cac9a084ea9bc2fe00b302b7964441fcaab",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/ProveedorModeracionIADesconectado.java",
+      "origen": "workspace",
+      "sha256": "4fe57c9cdb014fe0705ce2b3804ffbd8ac474e90529f1b7dea579f1ecb09a8a2",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/ProveedorModeracionOpenAI.java",
+      "origen": "workspace",
+      "sha256": "2dbf580c702347be79cc64a157bc5113e770cca7dd2e9dfe6f800b2f4862a8f3",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/experiencias/ia/TrabajadorModeracionIA.java",
+      "origen": "workspace",
+      "sha256": "33e1df7c94aa9f243a344f845154487b647233546d3daee8b120f9893c6234f0",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/music/CatalogoMusicService.java",
+      "origen": "workspace",
+      "sha256": "21ee0b1fe3f4ade17ac24f4e797051339d1f5fe310205fd3fc2f8d2fb7e1b724",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/java/com/seatour/seatour/service/music/MusicaPublicacionService.java",
+      "origen": "workspace",
+      "sha256": "dadb4302b98eb3d0a5a90557691e3808be09b54e502f5dac91712d46323504f4",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/resources/application.properties",
+      "origen": "workspace",
+      "sha256": "f901d9be587e764b4d742ab8c30e989135b7ca21b81f0720f56a0cd45d699548",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/resources/contextual-groq/politica.txt",
+      "origen": "workspace",
+      "sha256": "dce03d8fcdb0458347e4b8fa92ba2b21a06313905a08f8c38b415f66aceb1638",
+      "modo": 420
+    },
+    {
+      "archivo": "src/main/resources/experiencias/lenguaje-ofensivo.txt",
+      "origen": "workspace",
+      "sha256": "26deb158ad5597054b715021cd983c6014182ca54f229696fa23589813cc1751",
+      "modo": 420
+    }
+  ]
+}

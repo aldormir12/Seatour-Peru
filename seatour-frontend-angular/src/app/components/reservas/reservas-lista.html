@@ -1,7 +1,7 @@
 <main class="relative min-h-screen text-[#102d41]">
   <header class="hero relative isolate overflow-hidden px-6 pb-9 pt-[112px] sm:px-7 sm:pb-10 lg:px-[max(4vw,28px)]"
     [class.reservas-hero-local]="!clienteShell">
-    <div class="relative mx-auto w-full max-w-[1120px]">
+    <div data-entrada-seccion class="relative mx-auto w-full max-w-[1120px]">
       <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-cyan-300">EL MAR TE ESPERA</p>
       <h1 class="mt-3 text-[clamp(2.2rem,4vw,3.25rem)] font-bold leading-tight tracking-[-0.045em] text-white">Mis reservas</h1>
       <p class="mt-3 max-w-[610px] text-sm leading-6 text-white/75">
@@ -14,16 +14,16 @@
     <div class="mx-auto w-full max-w-[1120px]">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-4 sm:mb-6">
       @if (auth.usuario()?.rol === 'CLIENTE') {
-        <div class="flex w-full border-b border-slate-200 sm:w-auto sm:min-w-[320px]" role="tablist" aria-label="Periodos de reservas">
+        <div appIndicadorSeleccion='[aria-selected="true"]' indicadorMargen="20" class="flex w-full border-b border-slate-200 sm:w-auto sm:min-w-[320px]" role="tablist" aria-label="Periodos de reservas">
           @for (tab of pestanas; track tab.id) {
             <button type="button" role="tab" [id]="'tab-reservas-' + tab.id"
               aria-controls="panel-reservas" [attr.aria-selected]="pestana() === tab.id"
               [attr.tabindex]="pestana() === tab.id ? 0 : -1"
               (click)="cambiarPestana(tab.id)" (keydown)="navegarPestanas($event, tab.id)"
-              class="relative min-h-12 flex-1 px-6 text-sm font-semibold transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087dab]"
+              class="motion-accion relative min-h-12 flex-1 px-6 text-sm font-semibold transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087dab]"
               [class.text-[#087dab]]="pestana() === tab.id" [class.text-slate-500]="pestana() !== tab.id">
               {{ tab.nombre }}
-              @if (pestana() === tab.id) { <span class="absolute inset-x-5 bottom-0 h-[3px] rounded-t-full bg-[#087dab]" aria-hidden="true"></span> }
+              @if (pestana() === tab.id) { <span class="motion-indicador-original absolute inset-x-5 bottom-0 h-[3px] rounded-t-full bg-[#087dab]" aria-hidden="true"></span> }
             </button>
           }
         </div>

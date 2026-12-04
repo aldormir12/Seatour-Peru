@@ -22,22 +22,26 @@ public class EscrituraPublicacionService {
     private final PropiedadPublicacionService propiedad;
     private final PublicacionRespuestaService respuestas;
     private final LenguajeExperienciaValidator lenguaje;
+    private final com.seatour.seatour.service.music.MusicaPublicacionService musica;
     private final ColaModeracionIA colaIA;
     private final com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA;
     public EscrituraPublicacionService(PublicacionExperienciaRepository publicaciones,
             ElegibilidadExperienciaService elegibilidad, PropiedadPublicacionService propiedad,
             PublicacionRespuestaService respuestas, LenguajeExperienciaValidator lenguaje,
-            ColaModeracionIA colaIA, com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA) {
+            ColaModeracionIA colaIA, com.seatour.seatour.service.experiencias.ia.ConfiguracionModeracionIA configIA,
+            com.seatour.seatour.service.music.MusicaPublicacionService musica) {
         this.publicaciones = publicaciones; this.elegibilidad = elegibilidad;
         this.propiedad = propiedad; this.respuestas = respuestas;
         this.lenguaje = lenguaje;
         this.colaIA = colaIA;
         this.configIA = configIA;
+        this.musica = musica;
     }
     public PublicacionRespuesta crear(@Valid PublicacionCreacion datos, LoginRespuesta actor) {
         var reserva = elegibilidad.exigirParaPublicar(datos.reservaId(), actor);
         lenguaje.validar(datos.descripcion());
         var publicacion = new PublicacionExperiencia(reserva, datos.descripcion());
+        musica.aplicar(publicacion, datos.musica());
         publicacion.iniciarModeracionPreventiva(configIA.isEvaluacionHabilitada());
         publicaciones.saveAndFlush(publicacion);
         colaIA.registrar(publicacion.getId(), null);
@@ -51,6 +55,7 @@ public class EscrituraPublicacionService {
         lenguaje.validar(datos.descripcion());
         boolean cambiaTexto = !publicacion.getDescripcion().equals(datos.descripcion().strip());
         publicacion.editar(datos.descripcion());
+        musica.aplicar(publicacion, datos.musica());
         if (cambiaTexto || publicacion.isRetenidaIA()) publicacion.reevaluarPreventivamente(configIA.isEvaluacionHabilitada());
         publicaciones.flush();
         colaIA.registrar(publicacion.getId(), null);

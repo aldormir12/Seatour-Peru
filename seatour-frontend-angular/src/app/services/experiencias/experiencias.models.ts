@@ -1,3 +1,4 @@
+import { MusicaPublicacion } from '../music/music.models';
 export interface FotografiaExperiencia { id: number; posicion: number; url: string; protegida?: boolean; }
 export type EstadoPublicacionIA = 'PUBLICADO' | 'PENDIENTE_OPENAI' | 'PENDIENTE_GROQ' | 'REVISION_ADMIN';
 export interface EstadoPreventivoRespuesta {
@@ -5,6 +6,7 @@ export interface EstadoPreventivoRespuesta {
   retenido: boolean; oculto: boolean; visiblePublicamente: boolean; contextoRetenido: boolean;
 }
 export interface PublicacionExperiencia {
+  musica?: MusicaPublicacion | null;
   id: number; autorId: number | null; autorNombre: string; tourId: number; tourNombre: string;
   zonaMaritima: string | null;
   descripcion: string; creadaEn: string; actualizadaEn: string; fotografias: FotografiaExperiencia[];

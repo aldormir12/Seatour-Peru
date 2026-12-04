@@ -1,4 +1,5 @@
 import { RecomendacionesComponent } from '../dashboard-cliente/recomendaciones/recomendaciones';
+import { IndicadorSeleccion } from '../../directives/indicador-seleccion';
 import { mensajeCheckout } from '../dashboard-cliente/recomendaciones/checkout-mensajes';
 import { ToastService } from '../../services/toast.service';
 import { compararFechaViaje } from '../../services/orden-listados';
@@ -43,7 +44,7 @@ import { ClienteShell } from '../../layouts/cliente-shell/cliente-shell';
   selector: 'app-reservas-lista',
   standalone: true,
 
-  imports: [RecomendacionesComponent, CalificarReserva, ResenasTour, ReservaEdicionComponent,
+  imports: [IndicadorSeleccion, RecomendacionesComponent, CalificarReserva, ResenasTour, ReservaEdicionComponent,
     CurrencyPipe,
     DatePipe,
     RouterLink

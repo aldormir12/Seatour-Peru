@@ -11,6 +11,7 @@ export interface Embarcacion {
   capacidad: number;
   activo: boolean;
   imagenUrl: string;
+  imagenesAdicionales?: string[];
 }
 
 export interface EmbarcacionPublica {
@@ -19,6 +20,7 @@ export interface EmbarcacionPublica {
   tipo: string | null;
   capacidad: number;
   imagenUrl: string | null;
+  imagenesAdicionales?: string[];
 }
 
 export interface EmbarcacionSolicitud {
@@ -28,6 +30,7 @@ export interface EmbarcacionSolicitud {
   capacidad: number;
   activo: boolean;
   imagenUrl: string;
+  imagenesAdicionales?: string[];
 }
 
 export interface EmbarcacionEstado {
@@ -36,6 +39,7 @@ export interface EmbarcacionEstado {
 
 export interface ImagenEmbarcacionRespuesta {
   imagenUrl: string;
+  imagenesAdicionales?: string[];
 }
 
 @Injectable({

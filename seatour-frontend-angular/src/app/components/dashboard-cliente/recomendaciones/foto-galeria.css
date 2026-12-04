@@ -1,0 +1,16 @@
+:host { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.foto-nueva { opacity: 0; transition: opacity 220ms ease-out; }
+.foto-lista { opacity: 1; }
+.foto-base { opacity: 1; transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .foto-destacada { animation: foto-destacada-entrada 450ms cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes foto-destacada-entrada {
+  from { clip-path: inset(0 0 6% 0); }
+  to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-nueva { transition: none; }
+  .foto-destacada { animation: none; }
+}

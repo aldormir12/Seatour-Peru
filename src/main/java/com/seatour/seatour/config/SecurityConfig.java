@@ -50,6 +50,11 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class)
 
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/music/canciones", "/api/music/clasificaciones",
+                                "/api/music/canciones/{id}", "/api/music/canciones/{id}/audio", "/api/music/canciones/{id}/portada").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/music/canciones", "/api/music/clasificaciones",
+                                "/api/music/canciones/{id}", "/api/music/canciones/{id}/audio", "/api/music/canciones/{id}/portada").permitAll()
+                        .requestMatchers("/api/music", "/api/music/**").denyAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/usuarios").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/publico/reservas/consulta").permitAll()
                         .requestMatchers(HttpMethod.HEAD, "/api/publico/reservas/consulta").permitAll()

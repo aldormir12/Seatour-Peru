@@ -1,5 +1,9 @@
 import { SelectorEmojis } from './selector-emojis';
-import { afterEveryRender, Component, computed, DestroyRef, effect, ElementRef, inject, output, signal, untracked, viewChild } from '@angular/core';
+import { SelectorMusica } from './selector-musica';
+import { AvatarUsuario } from '../avatar-usuario/avatar-usuario';
+import { MusicaPublicacion } from '../../services/music/music.models';
+import { ReproductorMusicService } from '../../services/music/reproductor-music.service';
+import { afterEveryRender, afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, output, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,14 +17,20 @@ import { ToastService } from '../../services/toast.service';
 import { ExperienciasPrivadasService } from '../../services/experiencias/experiencias-privadas.service';
 import { ExperienciasEnviosService } from '../../services/experiencias/experiencias-envios.service';
 
+type FotoGaleria = { clave: string; url: string | null } & (
+  { origen: 'guardada'; id: number } | { origen: 'nueva'; indice: number }
+);
+
 @Component({
-  selector: 'app-editor-experiencia', standalone: true, imports: [FormsModule, DatePipe, SelectorEmojis],
+  selector: 'app-editor-experiencia', standalone: true, imports: [FormsModule, DatePipe, SelectorEmojis, SelectorMusica, AvatarUsuario],
   templateUrl: './editor-experiencia.html',
   styleUrls: ['./editor-experiencia.css', './editor-experiencia.responsive.scss']
 })
 export class EditorExperiencia {
   readonly permisos = inject(ExperienciasPermisosService);
   readonly abierto = signal(false);
+  readonly musica = signal<MusicaPublicacion | null>(null);
+  private readonly reproductorMusic = inject(ReproductorMusicService);
   readonly publicacion = signal<PublicacionExperiencia | null>(null);
   readonly reservas = signal<Reserva[]>([]);
   readonly cargandoReservas = signal(false);
@@ -31,6 +41,17 @@ export class EditorExperiencia {
   readonly fotografias = computed(() => (this.publicacion()?.fotografias ?? []).filter(f => !this.fotosEliminadas().has(f.id)));
   readonly esEdicion = computed(() => this.publicacion() !== null);
   readonly cuposFotos = computed(() => 5 - this.fotografias().length - this.pendientes().length);
+  readonly galeriaEscritorio = signal(false);
+  private readonly claveFotoActiva = signal<string | null>(null);
+  readonly fotosGaleria = computed<FotoGaleria[]>(() => [
+    ...this.fotografias().map(foto => ({ clave: `guardada-${foto.id}`, origen: 'guardada' as const,
+      id: foto.id, url: this.publicacion()?.estadoPublicacionIA === 'PUBLICADO' ? foto.url : null })),
+    ...this.pendientes().map((foto, indice) => ({ clave: `nueva-${foto.preview}`, origen: 'nueva' as const,
+      indice, url: foto.preview }))
+  ]);
+  readonly fotoActiva = computed<FotoGaleria | null>(() => this.fotosGaleria().find(foto => foto.clave === this.claveFotoActiva())
+    ?? this.fotosGaleria()[0] ?? null);
+  readonly indiceFotoActiva = computed(() => this.fotosGaleria().findIndex(foto => foto.clave === this.fotoActiva()?.clave));
   readonly actualizada = output<PublicacionExperiencia>();
   readonly guardada = output<PublicacionExperiencia>();
   readonly cerrado = output<void>();
@@ -50,9 +71,38 @@ export class EditorExperiencia {
     this.avisoContenidoId.set(null);
   }
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+  private readonly campoDescripcion = viewChild<ElementRef<HTMLTextAreaElement>>('campoDescripcion');
+  private ultimaDescripcion: string | null = null;
   private apertura = 0;
   private readonly cambioUsuario = new Subject<void>();
   constructor() {
+    effect(onCleanup => {
+      const campo = this.campoDescripcion()?.nativeElement;
+      if (!campo) return;
+      if (!this.galeriaEscritorio()) {
+        campo.style.removeProperty('height');
+        campo.style.removeProperty('overflow-y');
+        this.ultimaDescripcion = null;
+        return;
+      }
+      if (typeof ResizeObserver === 'undefined') return;
+      let ancho = -1;
+      const observador = new ResizeObserver(entradas => {
+        const actual = entradas[0]?.contentRect.width ?? campo.clientWidth;
+        if (actual === ancho) return;
+        ancho = actual;
+        this.ajustarDescripcion();
+      });
+      observador.observe(campo);
+      onCleanup(() => observador.disconnect());
+    });
+    afterNextRender(() => {
+      const media = window.matchMedia('(min-width: 1024px)');
+      const actualizarGaleria = () => this.galeriaEscritorio.set(media.matches);
+      actualizarGaleria();
+      media.addEventListener('change', actualizarGaleria);
+      this.destroyRef.onDestroy(() => media.removeEventListener('change', actualizarGaleria));
+    });
     let usuarioAnterior = this.permisos.usuario()?.id;
     effect(() => {
       const usuario = this.permisos.usuario()?.id;
@@ -68,7 +118,23 @@ export class EditorExperiencia {
       const dialogo = this.dialogo().nativeElement;
       if (this.abierto() && !dialogo.open) dialogo.showModal();
       else if (!this.abierto() && dialogo.open) dialogo.close();
+      if (this.abierto() && this.galeriaEscritorio() && this.campoDescripcion()?.nativeElement.value !== this.ultimaDescripcion) {
+        this.ajustarDescripcion();
+      }
     });
+  }
+
+  experienciaVinculada(): boolean {
+    return this.esEdicion() || this.reservas().some(reserva => reserva.id === this.reservaId);
+  }
+  ajustarDescripcion(): void {
+    const campo = this.campoDescripcion()?.nativeElement;
+    if (!this.galeriaEscritorio() || !campo) return;
+    campo.style.height = '0px';
+    const altura = campo.scrollHeight;
+    campo.style.height = `${Math.max(120, Math.min(280, altura))}px`;
+    campo.style.overflowY = altura > 280 ? 'auto' : 'hidden';
+    this.ultimaDescripcion = campo.value;
   }
 
   async abrirCrear(reservaId: number | null = null): Promise<void> {
@@ -88,11 +154,14 @@ export class EditorExperiencia {
       return;
     }
     this.abierto.set(true);
+    this.reproductorMusic.detener();
   }
   abrirEditar(publicacion: PublicacionExperiencia): void {
     if (this.guardando() || this.envios.ocupado(publicacion.id) || !this.permisos.puedeEditarPublicacion(publicacion.autorId)) return;
     this.reiniciar();
     this.publicacion.set(publicacion); this.descripcion = publicacion.descripcion; this.abierto.set(true);
+    this.musica.set(publicacion.musica ?? null);
+    this.reproductorMusic.detener();
   }
   cerrar(): void {
     if (this.guardando() || !this.abierto()) return;
@@ -121,6 +190,26 @@ export class EditorExperiencia {
     const input = evento.target as HTMLInputElement;
     if (input.files) this.agregarFotos(Array.from(input.files));
     input.value = '';
+  }
+  seleccionarFotoGaleria(clave: string): void {
+    if (this.fotosGaleria().some(foto => foto.clave === clave)) this.claveFotoActiva.set(clave);
+  }
+  navegarFotos(direccion: -1 | 1): void {
+    const foto = this.fotosGaleria()[this.indiceFotoActiva() + direccion];
+    if (foto) this.claveFotoActiva.set(foto.clave);
+  }
+  quitarFotoGaleria(foto: FotoGaleria): void {
+    if (this.guardando()) return;
+    const fotos = this.fotosGaleria();
+    const indice = fotos.findIndex(actual => actual.clave === foto.clave);
+    if (indice < 0) return;
+    const actual = fotos[indice];
+    if (this.fotoActiva()?.clave === foto.clave) {
+      this.claveFotoActiva.set(fotos[indice + 1]?.clave ?? fotos[indice - 1]?.clave ?? null);
+    }
+    // Conservar los mecanismos existentes: ID persistido o indice de archivo nuevo.
+    if (actual.origen === 'guardada') this.eliminarFoto(actual.id);
+    else this.quitarPendiente(actual.indice);
   }
   agregarFotos(archivos: File[]): void {
     if (this.guardando()) return;
@@ -154,7 +243,7 @@ export class EditorExperiencia {
     try {
       const recibida = await this.envios.guardar({
         publicacion: this.publicacion(), reservaId: this.reservaId, descripcion: this.descripcion,
-        archivos: this.pendientes().map(f => f.archivo), eliminarFotos: [...this.fotosEliminadas()]
+        archivos: this.pendientes().map(f => f.archivo), eliminarFotos: [...this.fotosEliminadas()], musica: this.musica()
       });
       if (this.destroyRef.destroyed || apertura !== this.apertura || usuario !== this.permisos.usuario()?.id) return;
       this.publicacion.set(recibida);
@@ -182,6 +271,7 @@ export class EditorExperiencia {
   }
   private actualizar(publicacion: PublicacionExperiencia): void {
     this.publicacion.set(publicacion);
+    this.musica.set(publicacion.musica ?? null);
     this.privadas.guardarPublicacion(publicacion);
     this.actualizada.emit(publicacion);
   }
@@ -190,6 +280,8 @@ export class EditorExperiencia {
   }
   private limpiarPreviews(): void { this.pendientes().forEach(f => URL.revokeObjectURL(f.preview)); this.pendientes.set([]); }
   private reiniciar(): void {
+    this.claveFotoActiva.set(null);
+    this.musica.set(null);
     this.fotosEliminadas.set(new Set());
     this.cerrarAvisoContenido();
     this.apertura++; this.limpiarPreviews(); this.publicacion.set(null); this.reservas.set([]);

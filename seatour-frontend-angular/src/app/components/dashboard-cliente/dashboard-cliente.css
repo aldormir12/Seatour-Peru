@@ -643,3 +643,6 @@
   pointer-events: none;
   z-index: 4;
 }
+.zona-arrow { transition: rotate 170ms ease; }
+.zona-trigger[aria-expanded='true'] .zona-arrow { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .zona-arrow { transition: none; } }

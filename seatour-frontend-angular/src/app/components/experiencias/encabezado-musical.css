@@ -1,0 +1,36 @@
+:host { display: block; min-width: 0; margin-top: .25rem; }
+.metadatos { position: relative; height: 1.25rem; overflow: hidden; color: #64748b; font-size: .75rem; line-height: 1.25rem; }
+.linea { position: absolute; inset: 0; display: flex; align-items: center; gap: .375rem; min-width: 0; }
+.linea-tour { animation: tour-ascendente 8.9s infinite; }
+.linea-musica { animation: musica-ascendente 8.9s infinite; }
+button, .ubicacion, .cancion { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button { flex: 0 1 auto; max-width: 50%; padding: 0; border: 0; background: none; color: #0369a1; font: inherit; font-weight: 500; cursor: pointer; }
+button:hover { text-decoration: underline; }
+button:focus-visible { outline: 2px solid #0284c7; outline-offset: -2px; border-radius: 2px; }
+.ubicacion { flex: 0 1 auto; }
+time, .separador, .nota { flex-shrink: 0; }
+.separador { color: #94a3b8; }
+.nota { width: .9375rem; height: .9375rem; color: #0877c6; }
+.cancion { flex: 1; color: #526b7d; }
+.artista { font-weight: 500; }
+strong { color: #254b62; font-weight: 600; }
+/* 4000 ms quietos + 450 ms ascendiendo por cada línea. El reinicio
+   ocurre fuera de la ventana recortada, siempre sin recorrido inverso. */
+@keyframes tour-ascendente {
+  0%, 44.94382% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  50% { transform: translateY(-100%); opacity: 0; }
+  50.001%, 94.94382% { transform: translateY(100%); opacity: 0; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes musica-ascendente {
+  0%, 44.94382% { transform: translateY(100%); opacity: 0; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  50%, 94.94382% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+/* El foco deja todos los datos quietos y accesibles por teclado. */
+.metadatos:focus-within { height: auto; }
+.metadatos:focus-within .linea { position: static; animation: none; transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .metadatos { height: auto; }
+  .linea { position: static; animation: none; transform: none; opacity: 1; }
+}

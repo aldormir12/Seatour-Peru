@@ -30,12 +30,14 @@ export class EntradaSeccion {
       afterNextRender(() => {
         if (this.destroyRef.destroyed || activacion !== this.activacion || !pagina.isConnected || movimientoReducido.matches) return;
         const marcados = Array.from(pagina.querySelectorAll<HTMLElement>('[data-entrada-seccion]'));
-        const objetivos = marcados.length ? marcados : [pagina];
+        // Explicit regions keep persistent navigation, media and scroll reveals outside.
+        const objetivos = (marcados.length ? marcados : [pagina]).filter(objetivo =>
+          !objetivo.closest('[appScrollReveal]') && typeof objetivo.animate === 'function');
         this.animations = objetivos.map(objetivo => {
           const animation = objetivo.animate([
-            { opacity: 0, translate: '0 -6px' },
+            { opacity: 0, translate: '0 10px' },
             { opacity: 1, translate: 'none' }
-          ], { duration: 350, easing: 'ease-out' });
+          ], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
           // Sin fill persistente: no deja un contexto transformado para diálogos o sticky.
           animation.onfinish = () => animation.cancel();
           return animation;

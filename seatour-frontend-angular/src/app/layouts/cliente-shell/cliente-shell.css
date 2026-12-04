@@ -32,7 +32,7 @@
       rgba(3, 31, 44, 0.12) 74%,
       rgba(0, 0, 0, 0.02) 100%
     ),
-    url('/images/dashboard/hero-cliente.png') center 80% / cover no-repeat;
+    url('/images/dashboard/hero-cliente.webp') center 80% / cover no-repeat;
   pointer-events: none;
 }
 

@@ -18,7 +18,7 @@
       rgba(3, 31, 44, 0.12) 74%,
       rgba(0, 0, 0, 0.02) 100%
     ),
-    url('/images/dashboard/hero-cliente.png') center 80% / cover no-repeat;
+    url('/images/dashboard/hero-cliente.webp') center 80% / cover no-repeat;
 }
 
 /* Mismo lienzo del hero: recortar arriba, sin volver a encuadrar en 110px.
@@ -65,7 +65,7 @@
         rgba(3, 31, 44, 0.12) 74%,
         rgba(0, 0, 0, 0.02) 100%
       ),
-      url('/images/dashboard/hero-cliente.png') 58% center / cover no-repeat;
+      url('/images/dashboard/hero-cliente.webp') 58% center / cover no-repeat;
   }
 
   :host ::ng-deep app-reservas-nav#experiencias-navbar.nav-solido::before { height: 760px; }

@@ -6,7 +6,7 @@
   class="hero relative z-[2] flex h-[320px] items-end overflow-hidden px-[max(28px,calc((100%-1200px)/2))] pb-11 text-white max-[700px]:h-[285px] max-[700px]:px-5 max-[700px]:pb-8"
   aria-labelledby="titulo-seatour-live"
 >
-  <div class="relative z-10 max-w-[680px]">
+  <div data-entrada-seccion class="relative z-10 max-w-[680px]">
     <div class="mb-3 flex items-center gap-2.5">
       <span
         class="h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_0_5px_rgba(239,68,68,0.13),0_0_16px_rgba(239,68,68,0.55)]"
@@ -511,7 +511,7 @@
         <!-- ================================================= -->
 
         <div class="min-w-0 space-y-5">
-        <app-live-chat [servicio]="comentarios" />
+        <app-live-chat [servicio]="comentarios" [animarMensajes]="true" />
         <aside
           class="overflow-hidden rounded-[22px] border border-[#dce9ef] bg-white shadow-[0_10px_32px_rgba(16,45,65,0.05)]"
         >

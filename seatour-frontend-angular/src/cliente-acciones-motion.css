@@ -1,0 +1,53 @@
+/* Opt-in surfaces only; scale never replaces positioning transforms. */
+.motion-accion, .motion-nav .nav-shell button {
+  transition: scale 170ms ease-out, color 170ms ease, background-color 170ms ease, border-color 170ms ease;
+}
+.motion-accion:active:not(:disabled), .motion-nav .nav-shell button:active:not(:disabled) { scale: .96; }
+.motion-enlace { position: relative; }
+.motion-enlace::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: left;
+  transition: transform 180ms ease-out; pointer-events: none;
+}
+.motion-enlace:is(:focus-visible, .active-link)::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .motion-enlace:hover::after { transform: scaleX(1); }
+  .motion-nav .notification-btn:hover > svg { rotate: -6deg; }
+}
+.motion-nav .notification-btn > svg { transition: rotate 180ms ease-out; }
+.motion-nav .cliente-popover-entrando { animation: cliente-popover-entrada 170ms cubic-bezier(.22,1,.36,1); }
+.motion-nav .cliente-popover-saliendo { animation: cliente-popover-salida 170ms ease-in; pointer-events: none; }
+.motion-nav .notifications-panel.cliente-popover-entrando { animation: seatour-notificacion-entrada 180ms cubic-bezier(.22,1,.36,1); }
+.motion-nav .notifications-panel.cliente-popover-saliendo { animation: seatour-notificacion-salida 150ms ease-in; }
+@keyframes seatour-notificacion-entrada { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: none; } }
+@keyframes seatour-notificacion-salida { from { opacity: 1; } to { opacity: 0; } }
+[appIndicadorSeleccion] { position: relative; }
+.motion-indicador::after {
+  content: ''; position: absolute; left: 0; top: 0; height: var(--motion-indicador-grosor, 3px); pointer-events: none;
+  width: var(--motion-indicador-ancho); background: var(--motion-indicador-color, #087dab); border-radius: 3px 3px 0 0;
+  transform: translate(var(--motion-indicador-x), var(--motion-indicador-y));
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), width 180ms ease;
+}
+/* Original indicators remain the fallback when measurement APIs are unavailable. */
+.motion-indicador > button > .motion-indicador-original { visibility: hidden; }
+.motion-indicador > .experiencias-vista-activa { border-bottom-color: transparent; }
+.motion-menu::details-content {
+  opacity: 0;
+  transition: opacity 170ms ease, content-visibility 170ms allow-discrete;
+}
+.motion-menu[open]::details-content { opacity: 1; }
+.motion-menu nav { translate: 0 -3px; transition: translate 170ms ease; }
+.motion-menu[open] nav { translate: none; }
+@starting-style {
+  .motion-menu[open]::details-content { opacity: 0; }
+  .motion-menu[open] nav { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-accion, .motion-nav .nav-shell button, .motion-enlace::after,
+  .motion-indicador::after, .motion-nav .notification-btn > svg, .motion-menu::details-content, .motion-menu nav { transition: none; }
+  .motion-accion:active:not(:disabled), .motion-nav .nav-shell button:active:not(:disabled) { scale: 1; }
+  .motion-nav .notification-btn:hover > svg { rotate: none; }
+  .motion-menu nav { translate: none; }
+  .motion-nav :is(.cliente-popover-entrando, .cliente-popover-saliendo),
+  .motion-nav .notifications-panel:is(.cliente-popover-entrando, .cliente-popover-saliendo) { animation: none; }
+}

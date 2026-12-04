@@ -110,3 +110,6 @@
   .yape-casillas { gap: 5px; }
   .yape-casilla { border-radius: 8px; }
 }
+
+.yape-legal-links { margin: 12px 0 0; font-size: 11px; line-height: 1.6; }
+.yape-legal-links a { color: inherit; text-underline-offset: 3px; }

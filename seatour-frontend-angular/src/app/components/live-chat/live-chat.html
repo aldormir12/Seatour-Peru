@@ -7,7 +7,7 @@
   </header>
   <ul #lista class="chat-lista" (scroll)="revisarScroll()" aria-label="Comentarios recientes" tabindex="0">
     @for (mensaje of servicio().mensajes(); track mensaje.autor.identidadConexion + ':' + mensaje.id) {
-      <li class="chat-mensaje" [class.chat-propio]="mensaje.propio">
+      <li [animate.enter]="animarMensajes() ? 'live-mensaje-entrada' : ''" class="chat-mensaje" [class.chat-propio]="mensaje.propio">
         <div class="chat-autor">
           <strong>{{ mensaje.autor.nombrePublico }}</strong>
           @if (mensaje.autor.rol === 'OPERADOR') { <span class="chat-operador">Operador</span> }

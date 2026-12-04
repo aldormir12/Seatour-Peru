@@ -94,8 +94,9 @@
         >
           @if (experiencia.fotografias.length > 0) {
             <div class="w-full overflow-hidden">
-              <app-carrusel-experiencia [fotografias]="experiencia.fotografias"
-                (meGustaSolicitado)="reaccion()?.dar()" />
+              <app-carrusel-experiencia [fotografias]="experiencia.fotografias" [musica]="experiencia.musica"
+                [destinoMeGusta]="reaccion()?.destinoCorazon() ?? null"
+                (corazonLlegado)="reaccion()?.pulsarLlegada()" (meGustaSolicitado)="reaccion()?.dar()" />
             </div>
           } @else {
             <div
@@ -116,6 +117,7 @@
                 <path d="m21 15-5-5L5 21" />
               </svg>
               <span class="text-xs">Un recuerdo de SeaTour</span>
+              <app-musica-publicacion class="w-full" [musica]="experiencia.musica" [sobreFoto]="false" [soloControl]="true" />
             </div>
           }
         </section>
@@ -160,6 +162,12 @@
                   </span>
                 </div>
 
+                @if (experiencia.musica; as musica) {
+                  <app-encabezado-musical [musica]="musica" [tour]="experiencia.tourNombre"
+                    [ubicacion]="experiencia.zonaMaritima" [creadaEn]="experiencia.creadaEn"
+                    [fecha]="fechaPublicacion().texto" [fechaCompleta]="fechaPublicacion().completa"
+                    (abrirTour)="consultaTour.abrir(experiencia.tourId)" />
+                } @else {
                 <button type="button" (click)="consultaTour.abrir(experiencia.tourId)" class="mt-1 cursor-pointer text-left text-xs font-medium text-sky-700 hover:text-sky-900">
                   {{ experiencia.tourNombre }}
                 </button>
@@ -181,6 +189,7 @@
                     </svg>
                     {{ experiencia.zonaMaritima }}
                   </p>
+                }
                 }
               </div>
 

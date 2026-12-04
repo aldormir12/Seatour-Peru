@@ -1,0 +1,79 @@
+-- PREPARADO, NO EJECUTADO. Solo base NUEVA, despues de Hibernate y con backend parado.
+-- Usar psql -X -v ON_ERROR_STOP=1 -f /opt/seatour/deploy/production/inicializar-base-nueva.psql
+-- Los \ir son relativos a ESTE archivo, no al directorio de la terminal.
+\set ON_ERROR_STOP on
+SET search_path TO public;
+
+-- Defensa contra su uso como migracion de una instalacion que ya atiende usuarios.
+DO $$
+DECLARE tabla text; hay_filas boolean;
+BEGIN
+    IF current_database() <> 'seatour_db' OR current_user <> 'seatour_user' THEN
+        RAISE EXCEPTION 'Destino inesperado: se requiere la base y usuario del Compose de produccion';
+    END IF;
+    -- Estos datos solo pueden existir por el bootstrap Java autorizado.
+    IF (SELECT count(*) FROM public.roles) <> 3
+       OR (SELECT count(*) FROM public.usuarios) <> 1
+       OR (SELECT count(*) FROM public.usuarios u JOIN public.roles r ON r.id = u.rol_id
+           WHERE r.nombre = 'ADMIN' AND u.activo) <> 1 THEN
+        RAISE EXCEPTION 'Se requieren los tres roles y un unico ADMIN activo creado por Java';
+    END IF;
+    FOREACH tabla IN ARRAY ARRAY[
+        'categorias_tour', 'tours', 'embarcaciones', 'salidas_programadas',
+        'reservas', 'pagos', 'fotos_perfil', 'experiencias_publicaciones',
+        'experiencias_comentarios', 'experiencias_incidentes',
+        'experiencias_denuncias', 'experiencias_eventos_moderacion',
+        'experiencias_evaluaciones_ia', 'experiencias_evaluaciones_contextuales'
+    ] LOOP
+        EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I)', tabla) INTO hay_filas;
+        IF hay_filas THEN
+            RAISE EXCEPTION 'La base ya contiene datos operativos; detener y revisar, no usar este procedimiento';
+        END IF;
+    END LOOP;
+END $$;
+
+-- Orden explicito: NO ordenar alfabeticamente ni montar en docker-entrypoint-initdb.d.
+\ir ../../sql/20261018_fotos_perfil.sql
+\ir ../../sql/20261018_ampliar_foto_perfil_5mb.sql
+\ir ../../sql/20261018_experiencias_respuestas.sql
+\ir ../../sql/20261019_reservas_vencimiento.sql
+\ir ../../sql/20261021_experiencias_denuncias_incidentes.sql
+\ir ../../sql/20261021_experiencias_destinatario_respuesta.sql
+\ir ../../sql/20261021_experiencias_moderacion_ia_preparacion.sql
+\ir ../../sql/20261021_experiencias_moderacion_ia_ejecucion.sql
+\ir ../../sql/20261022_experiencias_contextual_groq.sql
+\ir ../../sql/20261022_experiencias_contextual_groq_ajuste.sql
+\ir ../../sql/20261022_experiencias_evidencia_revelada.sql
+-- publicacion_condicionada ya esta incorporada en contextual_groq: no duplicar.
+\ir ../../sql/20261116_actividades_maritimas_tours.sql
+\ir ../../sql/20261125_embarcacion_imagenes_adicionales.sql
+\ir ../../sql/20261126_tour_imagenes_adicionales.sql
+
+-- El script original de El Nuro presupone el nombre de una restriccion previa.
+-- Hibernate puede asignar otro nombre. Si no existe, preparar exactamente la
+-- misma restriccion final antes de que el original la reemplace. No borrar otras.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.tours'::regclass
+                     AND conname = 'tours_zona_maritima_check') THEN
+        ALTER TABLE public.tours ADD CONSTRAINT tours_zona_maritima_check
+            CHECK (zona_maritima IN ('MANCORA','LOS_ORGANOS','CABO_BLANCO','TALARA','EL_NURO'));
+    END IF;
+END $$;
+\ir ../../sql/20261117_zona_maritima_el_nuro.sql
+
+-- CREATE TABLE IF NOT EXISTS no completa checks de tablas creadas por Hibernate.
+\ir restricciones-post-hibernate.sql
+\ir ../../sql/20261126_seatour_music.sql
+\ir ../../sql/20261126_music_publicaciones.sql
+
+-- Comprobaciones internas de este procedimiento, sin datos de usuarios ni secretos.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM public.experiencias_ia_cuota WHERE id = 1)
+       OR (SELECT count(*) FROM public.actividades_maritimas WHERE activo AND codigo IN
+           ('AVISTAMIENTO_FAUNA_MARINA','PASEO_EMBARCACION','PESCA_RECREATIVA','OTRA_ACTIVIDAD')) <> 4
+       OR (SELECT count(*) FROM public.adicionales) <> 3 THEN
+        RAISE EXCEPTION 'La inicializacion de cuotas o catalogos esta incompleta';
+    END IF;
+END $$;
+\echo Preparacion SQL completada. Falta el arranque normal sin override y la verificacion posterior autorizada.

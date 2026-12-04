@@ -12,6 +12,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ToastService } from '../../services/toast.service';
 import { ConfirmacionService } from '../../services/confirmacion.service';
+import { errorGaleriaGuardada } from '../../services/galeria-guardada';
+
+interface ImagenAdicional {
+  url: string;
+  preview: string;
+  archivo?: File;
+}
 
 interface FormularioEmbarcacion {
   nombre: string;
@@ -43,6 +50,8 @@ export class AdminEmbarcaciones implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.urlsImagenes.forEach(url => URL.revokeObjectURL(url));
       this.imagenes.clear();
+      this.limpiarAdicionales();
+      this.limpiarPreviewPrincipal();
     });
   }
 
@@ -63,6 +72,7 @@ export class AdminEmbarcaciones implements OnInit {
 
   readonly archivoImagen = signal<File | null>(null);
   readonly previewImagen = signal('');
+  readonly adicionales = signal<ImagenAdicional[]>([]);
 
   readonly errorFormulario = signal('');
 
@@ -153,6 +163,8 @@ export class AdminEmbarcaciones implements OnInit {
   }
 
   abrirCrear(): void {
+    this.limpiarAdicionales();
+    this.limpiarPreviewPrincipal();
     this.modoEdicion.set(false);
     this.embarcacionSeleccionada.set(null);
 
@@ -166,6 +178,11 @@ export class AdminEmbarcaciones implements OnInit {
   }
 
   abrirEditar(embarcacion: Embarcacion): void {
+    this.limpiarAdicionales();
+    this.limpiarPreviewPrincipal();
+    this.adicionales.set((embarcacion.imagenesAdicionales ?? []).map(url => ({
+      url, preview: ''
+    })));
     this.modoEdicion.set(true);
     this.embarcacionSeleccionada.set(embarcacion);
 
@@ -192,8 +209,50 @@ export class AdminEmbarcaciones implements OnInit {
     }
 
     this.modalAbierto.set(false);
+    this.limpiarAdicionales();
+    this.limpiarPreviewPrincipal();
     this.errorFormulario.set('');
     this.archivoImagen.set(null);
+    this.previewImagen.set('');
+  }
+
+  seleccionarAdicionales(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivos = Array.from(input.files ?? []);
+    input.value = '';
+    if (this.guardando() || !archivos.length) return;
+    if (archivos.length + this.adicionales().length > 4) {
+      this.errorFormulario.set('Puedes agregar hasta cuatro imágenes adicionales.');
+      return;
+    }
+    if (archivos.some(archivo => !['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)
+        || archivo.size === 0 || archivo.size > 5 * 1024 * 1024)) {
+      this.errorFormulario.set('Selecciona imágenes JPG, PNG o WebP no vacías, de hasta 5 MB cada una.');
+      return;
+    }
+    this.adicionales.update(actuales => [...actuales, ...archivos.map(archivo => ({
+      url: '', archivo, preview: URL.createObjectURL(archivo)
+    }))]);
+    this.errorFormulario.set('');
+  }
+
+  quitarAdicional(indice: number): void {
+    if (this.guardando()) return;
+    const imagen = this.adicionales()[indice];
+    if (!imagen) return;
+    if (imagen.preview.startsWith('blob:')) URL.revokeObjectURL(imagen.preview);
+    this.adicionales.update(actuales => actuales.filter((_, posicion) => posicion !== indice));
+  }
+
+  private limpiarAdicionales(): void {
+    this.adicionales().forEach(imagen => {
+      if (imagen.preview.startsWith('blob:')) URL.revokeObjectURL(imagen.preview);
+    });
+    this.adicionales.set([]);
+  }
+
+  private limpiarPreviewPrincipal(): void {
+    if (this.previewImagen()) URL.revokeObjectURL(this.previewImagen());
     this.previewImagen.set('');
   }
 
@@ -229,12 +288,14 @@ export class AdminEmbarcaciones implements OnInit {
       return;
     }
 
+    this.limpiarPreviewPrincipal();
     this.archivoImagen.set(archivo);
     this.previewImagen.set(URL.createObjectURL(archivo));
     this.errorFormulario.set('');
   }
 
   async guardar(): Promise<void> {
+    if (this.guardando()) return;
     this.errorFormulario.set('');
 
     const error = this.validarFormulario();
@@ -267,15 +328,29 @@ export class AdminEmbarcaciones implements OnInit {
     }
 
     imagenUrl = respuestaImagen.imagenUrl;
+    this.formulario.imagenUrl = imagenUrl;
+    this.archivoImagen.set(null);
   }
 
+      for (const imagen of this.adicionales()) {
+        if (!imagen.archivo) continue;
+        this.subiendoImagen.set(true);
+        const subida = await firstValueFrom(this.embarcacionesService.subirImagen(imagen.archivo));
+        if (!subida?.imagenUrl) throw new Error('El servidor no devolvió la URL de una imagen adicional.');
+        imagen.url = subida.imagenUrl;
+        imagen.archivo = undefined;
+      }
+      this.subiendoImagen.set(false);
       const datos: EmbarcacionSolicitud = {
         nombre: this.formulario.nombre.trim(),
         matricula: this.formulario.matricula.trim(),
         tipo: this.formulario.tipo.trim(),
         capacidad: Number(this.formulario.capacidad),
         activo: this.embarcacionSeleccionada()?.activo ?? true,
-        imagenUrl
+        imagenUrl,
+        imagenesAdicionales: this.modoEdicion()
+          && this.embarcacionSeleccionada()?.imagenesAdicionales === undefined && !this.adicionales().length
+            ? undefined : this.adicionales().map(imagen => imagen.url)
       };
 
       const seleccionada = this.embarcacionSeleccionada();
@@ -286,6 +361,7 @@ export class AdminEmbarcaciones implements OnInit {
           .actualizar(seleccionada.id, datos)
           .subscribe({
             next: actualizada => {
+              if (!this.confirmarGaleria(actualizada, datos.imagenesAdicionales)) return;
               this.embarcaciones.update(lista =>
                 lista.map(item =>
                   item.id === actualizada.id
@@ -319,6 +395,10 @@ export class AdminEmbarcaciones implements OnInit {
 
       this.embarcacionesService.crear(datos).subscribe({
         next: creada => {
+          // Conservar el ID evita duplicar la embarcación al reintentar la galería.
+          this.embarcacionSeleccionada.set(creada);
+          this.modoEdicion.set(true);
+          if (!this.confirmarGaleria(creada, datos.imagenesAdicionales)) return;
           this.embarcaciones.update(lista => [
             ...lista,
             creada
@@ -454,6 +534,19 @@ export class AdminEmbarcaciones implements OnInit {
       });
   }
 
+  private confirmarGaleria(embarcacion: Embarcacion, esperadas: string[] | undefined): boolean {
+    const error = errorGaleriaGuardada(esperadas, embarcacion.imagenesAdicionales);
+    if (!error) return true;
+    this.embarcaciones.update(lista => [...lista.filter(item => item.id !== embarcacion.id), embarcacion]);
+    this.embarcacionSeleccionada.set(embarcacion);
+    this.modoEdicion.set(true);
+    this.guardando.set(false);
+    this.subiendoImagen.set(false);
+    this.errorFormulario.set(error);
+    this.toast.error(error);
+    return false;
+  }
+
   cambiarBusqueda(valor: string): void {
     this.busqueda.set(valor);
   }
@@ -469,7 +562,10 @@ export class AdminEmbarcaciones implements OnInit {
   }
 
   imagenDe(embarcacion: Embarcacion): Observable<string> {
-    const ruta = embarcacion.imagenUrl;
+    return this.imagenDeRuta(embarcacion.imagenUrl);
+  }
+
+  imagenDeRuta(ruta: string): Observable<string> {
     let imagen = this.imagenes.get(ruta);
     if (!imagen) {
       imagen = ruta ? this.embarcacionesService.obtenerImagen(ruta).pipe(
@@ -533,7 +629,7 @@ export class AdminEmbarcaciones implements OnInit {
 
     if (
       !this.modoEdicion() &&
-      !this.archivoImagen()
+      !this.archivoImagen() && !this.formulario.imagenUrl
     ) {
       return 'Selecciona una imagen de la embarcación.';
     }

@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 @Validated
 @Transactional(readOnly = true)
 public class TourService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ImagenTourService imagenes;
     private final TourRepository tours;
     private final CategoriaTourRepository categorias;
     private final SalidaProgramadaRepository salidas;
@@ -63,6 +65,7 @@ public class TourService {
         aplicar(tour, datos.nombre(), datos.descripcion(), datos.duracionMinutos(),
                 datos.precioBase(), datos.activo(), datos.categoriaId());
         aplicarActividadMaritima(tour, datos.actividadMaritimaCodigo());
+        aplicarImagenesAdicionales(tour, datos.imagenesAdicionales());
         tour = tours.saveAndFlush(tour);
         adicionalesBase.garantizarPara(List.of(tour));
         return TourRespuesta.desde(tour);
@@ -78,6 +81,7 @@ public class TourService {
         aplicar(tour, datos.nombre(), datos.descripcion(), datos.duracionMinutos(),
                 datos.precioBase(), datos.activo(), datos.categoriaId());
         aplicarActividadMaritima(tour, datos.actividadMaritimaCodigo());
+        aplicarImagenesAdicionales(tour, datos.imagenesAdicionales());
         return respuestas(List.of(tours.saveAndFlush(tour))).get(0);
     }
 
@@ -115,6 +119,17 @@ public class TourService {
     private Tour buscar(Long id) {
         return tours.bloquearPorId(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour no encontrado"));
+    }
+
+    private void aplicarImagenesAdicionales(Tour tour, List<String> urls) {
+        if (urls == null) return; // Los clientes anteriores conservan la galería existente.
+        if (urls.size() > 4 || new java.util.HashSet<>(urls).size() != urls.size()
+                || urls.contains(ImagenTourService.urlPublica(tour.getImagenUrl()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Selecciona hasta cuatro imágenes adicionales distintas de la principal y entre sí");
+        }
+        for (String url : urls) imagenes.validarUrl(url);
+        tour.setImagenesAdicionales(urls);
     }
 
     private void aplicarActividadMaritima(Tour tour, String codigo) {

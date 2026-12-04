@@ -16,7 +16,6 @@ $paper: #fff;
   stroke-linejoin: round;
 }
 
-// El selector existente controla el montaje; no hay presentacion de escritorio.
 :host { display: none; }
 
 @media (width < 1024px) {

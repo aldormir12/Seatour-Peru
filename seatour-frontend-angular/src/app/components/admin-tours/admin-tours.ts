@@ -29,6 +29,7 @@ import {
 
 import { ToastService } from '../../services/toast.service';
 import { ConfirmacionService } from '../../services/confirmacion.service';
+import { errorGaleriaGuardada } from '../../services/galeria-guardada';
 
 @Component({
   selector: 'app-admin-tours',
@@ -46,6 +47,7 @@ export class AdminTours {
   private readonly destroyRef = inject(DestroyRef);
   private archivoImagen: File | null = null;
   readonly previewImagen = signal('');
+  readonly adicionales = signal<{ url: string; preview: string; archivo?: File }[]>([]);
 
   urlImagen(ruta: string): string { return this.toursService.urlImagen(ruta); }
 
@@ -54,6 +56,41 @@ export class AdminTours {
     if (preview) URL.revokeObjectURL(preview);
     this.previewImagen.set('');
     this.archivoImagen = null;
+  }
+
+  seleccionarAdicionales(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivos = Array.from(input.files ?? []);
+    input.value = '';
+    if (this.guardando() || !archivos.length) return;
+    if (archivos.length + this.adicionales().length > 4) {
+      this.errorFormulario.set('Puedes agregar hasta cuatro imágenes adicionales.');
+      return;
+    }
+    if (archivos.some(archivo => !['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)
+        || archivo.size === 0 || archivo.size > 5 * 1024 * 1024)) {
+      this.errorFormulario.set('Selecciona imágenes JPG, PNG o WebP no vacías, de hasta 5 MB cada una.');
+      return;
+    }
+    this.adicionales.update(actuales => [...actuales, ...archivos.map(archivo => ({
+      url: '', archivo, preview: URL.createObjectURL(archivo)
+    }))]);
+    this.errorFormulario.set('');
+  }
+
+  quitarAdicional(indice: number): void {
+    if (this.guardando()) return;
+    const imagen = this.adicionales()[indice];
+    if (!imagen) return;
+    if (imagen.preview.startsWith('blob:')) URL.revokeObjectURL(imagen.preview);
+    this.adicionales.update(actuales => actuales.filter((_, posicion) => posicion !== indice));
+  }
+
+  private limpiarAdicionales(): void {
+    this.adicionales().forEach(imagen => {
+      if (imagen.preview.startsWith('blob:')) URL.revokeObjectURL(imagen.preview);
+    });
+    this.adicionales.set([]);
   }
 
   seleccionarImagen(evento: Event): void {
@@ -162,7 +199,7 @@ export class AdminTours {
   });
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.limpiarSeleccion());
+    this.destroyRef.onDestroy(() => { this.limpiarSeleccion(); this.limpiarAdicionales(); });
     this.cargarDatos();
   }
 
@@ -347,6 +384,7 @@ export class AdminTours {
   nuevo(): void {
     if (this.guardando()) return;
     this.limpiarSeleccion();
+    this.limpiarAdicionales();
     this.tourEditando.set(null);
 
     this.nombre = '';
@@ -366,6 +404,8 @@ export class AdminTours {
   editar(tour: Tour): void {
     if (this.guardando()) return;
     this.limpiarSeleccion();
+    this.limpiarAdicionales();
+    this.adicionales.set((tour.imagenesAdicionales ?? []).map(url => ({ url, preview: '' })));
     this.tourEditando.set(tour);
 
     this.nombre = tour.nombre;
@@ -388,6 +428,7 @@ export class AdminTours {
     }
 
     this.modalAbierto.set(false);
+    this.limpiarAdicionales();
     this.limpiarSeleccion();
     this.errorFormulario.set(null);
   }
@@ -417,6 +458,20 @@ export class AdminTours {
       }
     }
 
+    try {
+      for (const imagen of this.adicionales()) {
+        if (!imagen.archivo) continue;
+        const subida = await firstValueFrom(this.toursService.subirImagen(imagen.archivo));
+        if (this.destroyRef.destroyed) return;
+        if (!subida?.imagenUrl) throw new Error('No se recibi? la URL de la imagen.');
+        imagen.url = subida.imagenUrl;
+        imagen.archivo = undefined;
+      }
+    } catch (error) {
+      this.guardando.set(false);
+      this.toast.error(this.obtenerMensajeError(error as HttpErrorResponse, 'No se pudo subir una imagen adicional.'));
+      return;
+    }
     const datos = {
       nombre: this.normalizarNombre(this.nombre),
       descripcion: this.normalizarTexto(this.descripcion),
@@ -426,7 +481,11 @@ export class AdminTours {
       categoriaId: this.categoriaId as number,
       actividadMaritimaCodigo: this.actividadMaritimaCodigo,
       zonaMaritima: this.zonaMaritima as ZonaMaritimaTour,
-      imagenUrl: this.imagenUrl.trim() || null
+      imagenUrl: this.imagenUrl.trim() || null,
+      // Una respuesta antigua sin galería no debe convertirse en una orden de borrado.
+      imagenesAdicionales: this.tourEditando()
+        && this.tourEditando()!.imagenesAdicionales === undefined && !this.adicionales().length
+          ? undefined : this.adicionales().map(imagen => imagen.url)
     };
 
     this.guardando.set(true);
@@ -439,6 +498,7 @@ export class AdminTours {
         .actualizar(editando.id, datos)
         .subscribe({
           next: actualizado => {
+            if (!this.confirmarGaleria(actualizado, datos.imagenesAdicionales)) return;
             this.tours.update(lista =>
               lista.map(tour =>
                 tour.id === actualizado.id
@@ -449,6 +509,7 @@ export class AdminTours {
 
             this.guardando.set(false);
             this.modalAbierto.set(false);
+    this.limpiarAdicionales();
 
             this.toast.success(
               'Tour actualizado correctamente.'
@@ -466,6 +527,9 @@ export class AdminTours {
       .crear(datos)
       .subscribe({
         next: creado => {
+          // Si solo se guardó el registro, el reintento debe editarlo, no duplicarlo.
+          this.tourEditando.set(creado);
+          if (!this.confirmarGaleria(creado, datos.imagenesAdicionales)) return;
           this.tours.update(lista => [
             ...lista,
             creado
@@ -473,6 +537,7 @@ export class AdminTours {
 
           this.guardando.set(false);
           this.modalAbierto.set(false);
+    this.limpiarAdicionales();
 
           this.toast.success(
             'Tour creado correctamente.'
@@ -482,6 +547,17 @@ export class AdminTours {
         error: error =>
           this.manejarErrorFormulario(error)
       });
+  }
+
+  private confirmarGaleria(tour: Tour, esperadas: string[] | undefined): boolean {
+    const error = errorGaleriaGuardada(esperadas, tour.imagenesAdicionales);
+    if (!error) return true;
+    this.tours.update(lista => [...lista.filter(item => item.id !== tour.id), tour]);
+    this.tourEditando.set(tour);
+    this.guardando.set(false);
+    this.errorFormulario.set(error);
+    this.toast.error(error);
+    return false;
   }
 
   async cambiarEstado(tour: Tour): Promise<void> {
